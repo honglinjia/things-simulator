@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ThingsSimulator.UI.Views.TrendView"
+             x:DataType="vm:TrendViewModel"
+             xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
+             xmlns:sp="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia">
+
+    <UserControl.Styles>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="panel">
+        <Grid RowDefinitions="Auto,Auto,*">
+
+            <!-- ==================== 工具条 ==================== -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,11,14,11">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                    <TextBlock Text="实时曲线" Classes="h2" VerticalAlignment="Center"/>
+                    <TextBlock Text="LIVE TRENDS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                    <Border Classes="pill" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding SummaryText}" Classes="pill-text"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="窗口" Classes="field-label" VerticalAlignment="Center"/>
+                    <ComboBox Width="104" ItemsSource="{Binding WindowOptions}" SelectedItem="{Binding SelectedWindow}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WindowOption">
+                                <TextBlock Text="{Binding Label}" FontSize="12"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <CheckBox Content="归一化" IsChecked="{Binding Normalized}" ToolTip.Tip="{Binding NormalizedHint}"/>
+                    <Button Content="{Binding PauseText}" Command="{Binding TogglePauseCommand}" Width="62"/>
+                    <Button Content="全选" Command="{Binding ShowAllCommand}" Width="54"/>
+                    <Button Content="清空" Classes="danger" Command="{Binding ClearCommand}" Width="54"/>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1" Height="1" Background="#132234"/>
+
+            <!-- ==================== 图表 + 图例 ==================== -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,268" Margin="12,10,12,12">
+
+                <Border Background="#060E1A" BorderBrush="#16283D" BorderThickness="1" CornerRadius="10"
+                        ClipToBounds="True">
+                    <Grid>
+                        <sp:AvaPlot x:Name="Plot"/>
+                        <TextBlock Text="等待采样数据…" FontSize="12.5" Foreground="#4A6382"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   IsVisible="{Binding !HasSeries}"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Margin="10,0,0,0" Background="#0A1626"
+                        BorderBrush="#16283D" BorderThickness="1" CornerRadius="10">
+                    <Grid RowDefinitions="Auto,Auto,*">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="10,7,8,6">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="点位" Classes="h3" VerticalAlignment="Center"/>
+                                <TextBlock Text="双击只看单条" Classes="dim" VerticalAlignment="Center" Margin="2,1,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="全不选" Classes="ghost" FontSize="10.5"
+                                    Command="{Binding HideAllCommand}"/>
+                        </Grid>
+
+                        <Border Grid.Row="1" Height="1" Background="#132234"/>
+
+                        <ListBox Grid.Row="2" Padding="4,4" Background="Transparent"
+                                 ItemsSource="{Binding Series}"
+                                 SelectedItem="{Binding SelectedSeries}"
+                                 DoubleTapped="Legend_DoubleTapped">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PointTrendSeries">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" Height="20"
+                                          Opacity="{Binding RowOpacity}">
+                                        <CheckBox IsChecked="{Binding IsVisible}" MinWidth="0" MinHeight="0"
+                                                  Padding="0" Margin="0" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Width="9" Height="9" CornerRadius="2"
+                                                Background="{Binding Brush}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="11.5"
+                                                   Foreground="#B9CDE4" TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" ToolTip.Tip="{Binding KindText}"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding LatestText}" Classes="mono"
+                                                   FontSize="10.5" Foreground="#7DE3F4" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

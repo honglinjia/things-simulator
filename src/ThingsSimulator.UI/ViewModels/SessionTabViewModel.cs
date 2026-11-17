@@ -13,6 +13,8 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
     private readonly IProtocolSession _session;
     private LinkState _state;
     private PointItem? _selectedPoint;
+    private TrendViewModel? _trend;
+    private bool _isTrendView;
 
     protected SessionTabViewModel(IProtocolSession session, string title, string subtitle)
         : base(title, subtitle)
@@ -36,6 +38,31 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
     public ObservableCollection<PointItem> Points { get; } = new();
     public ObservableCollection<FrameLog> Frames { get; } = new();
     public ObservableCollection<string> Events { get; } = new();
+
+    /// <summary>
+    /// 实时曲线。首次访问才创建（只有主站页面绑定了它），
+    /// 因此从站标签页不会有采样计时器在跑。
+    /// </summary>
+    public TrendViewModel Trend => _trend ??= new TrendViewModel(() => Points);
+
+    /// <summary>页内视图：false = 运行监视，true = 实时曲线。</summary>
+    public bool IsTrendView => _isTrendView;
+
+    public bool IsLiveView => !_isTrendView;
+
+    [RelayCommand]
+    private void ShowLive() => SwitchView(false);
+
+    [RelayCommand]
+    private void ShowTrend() => SwitchView(true);
+
+    private void SwitchView(bool trend)
+    {
+        if (_isTrendView == trend) return;
+        _isTrendView = trend;
+        OnPropertyChanged(nameof(IsTrendView));
+        OnPropertyChanged(nameof(IsLiveView));
+    }
 
     /// <summary>标签栏徽标字符：协议简写。</summary>
     public override string TabGlyph => _session.Config.Protocol switch
@@ -144,6 +171,7 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
         _session.PointsCleared -= OnPointsCleared;
         _session.FrameLogged -= OnFrameLogged;
         _session.Notification -= OnNotification;
+        _trend?.Dispose();
         _session.Dispose();
     }
 }

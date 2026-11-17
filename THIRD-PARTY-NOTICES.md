@@ -17,6 +17,7 @@ ThingsSimulator 使用了以下第三方组件。本文件汇总各组件版权�
 | Microsoft.Extensions.DependencyInjection | 11.0.0 | MIT | .NET Foundation |
 | System.IO.Ports | 10.0.0 | MIT | .NET Foundation |
 | NModbus | 3.0.83 | MIT | © 2006 Scott Alexander, 2015 Dmitry Turin — https://github.com/NModbus/NModbus |
+| ScottPlot, ScottPlot.Avalonia | 5.1.59 | MIT | © Scott Harden / Harden Technologies, LLC — https://scottplot.net |
 | **lib60870.NET** | **2.3.0** | **GPL-3.0-only** | © Michael Zillgith / MZ Automation GmbH — 商业授权联系 info@mz-automation.de |
 | SkiaSharp, SkiaSharp.NativeAssets.* | 3.119.4 | MIT（Skia 本体 BSD-3-Clause） | .NET Foundation / Google |
 | HarfBuzzSharp, HarfBuzzSharp.NativeAssets.* | 8.3.1.3 | MIT（HarfBuzz 为 "Old MIT"） | .NET Foundation |

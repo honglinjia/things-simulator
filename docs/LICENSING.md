@@ -28,6 +28,7 @@
 | Microsoft.Extensions.DependencyInjection | 11.0.0 | MIT | ✅ | 同上 |
 | System.IO.Ports | 10.0.0 | MIT | ✅ | 同上 |
 | NModbus | 3.0.83 | MIT | ✅ | 同上 |
+| ScottPlot / ScottPlot.Avalonia | 5.1.59 | MIT | ✅ | 同上 |
 | **lib60870.NET** | **2.3.0** | **GPL-3.0-only** | ❌ **冲突** | **衍生作品整体 GPL-3.0；须提供完整对应源码；不得附加额外限制** |
 
 ### 2.2 传递依赖（随 Avalonia / 运行时带入）
