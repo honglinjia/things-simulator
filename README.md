@@ -117,3 +117,6 @@ docs/                                     组件说明 · 许可分析 · 截图
 
 完整的依赖许可矩阵、冲突依据与四种处置方案，见 **[docs/LICENSING.md](docs/LICENSING.md)**；
 第三方组件版权声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
+若打算彻底摆脱 GPL 依赖（自研 101/104 栈），候选库筛查结果、可疑包的取证过程与
+工作量拆解见 **[docs/IEC60870-REPLACEMENT.md](docs/IEC60870-REPLACEMENT.md)**。
