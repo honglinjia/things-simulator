@@ -144,7 +144,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 主从基类 | `ViewModels/MasterViewModelBase.cs`、`SlaveViewModelBase.cs` | 点位集合与报文集合的线程安全同步、命令可用性、连接参数双向绑定；`SessionTabViewModel` 暴露 `HasFrames` / `HasEvents`，供报文与事件区在无数据时显示占位提示（避免大片空黑区） |
 | 具体页面 | `Iec104Master/Slave`、`Iec101Master/Slave`、`ModbusMaster/Slave`、`RawSerialMaster/Slave`（各一套 `.axaml` + VM） | 统一「页头卡 + 参数卡 + 主表 + 报文区」骨架，10 个页面各自独立 |
 | 协议图标 | `Controls/ProtocolGlyph.cs` | 按 `ProtocolVariant` 在 24×24 网格上用 `DrawingContext` 画圆/线/圆角矩形，10 个协议变体各有独立图形（拓扑、机架、插头、水晶头、芯片、总线、终端、方波…）；不依赖图标字体或几何字符串，AOT 裁剪无反射风险 |
-| 实时曲线 | `Views/TrendView.axaml(.cs)` + `ViewModels/TrendViewModel.cs` | 主站页内「运行监视 / 实时曲线」切换。`TrendViewModel` 每 500 ms 采样点表写入各点的环形缓冲（2400 样本/点）；`TrendView` 用 ScottPlot 5（`AvaPlot`）绘制，负责深色样式、阶梯线补点、归一化/绝对值两套纵轴与时间刻度，图例侧栏负责可见性与实时值 |
+| 实时曲线 | `Views/TrendView.axaml(.cs)` + `ViewModels/TrendViewModel.cs` | 主站页内「运行监视 / 实时曲线」切换。`TrendViewModel` 每 500 ms 采样点表写入各点的环形缓冲（2400 样本/点）；`TrendView` 用 ScottPlot 5（`AvaPlot`）绘制，负责深色样式、阶跃（锯齿）补点（每个采样点补一个同 X 的拐点，ScottPlot 5.1 无现成阶梯图元）、归一化/绝对值两套纵轴与时间刻度，图例侧栏负责可见性与实时值 |
 | 工厂 | `ViewModels/ViewModelFactory.cs` | `(ProtocolKind, StationRole) → ViewModel` 注册表，`App` 启动时填充 |
 
 界面约定：全部启用编译绑定（`AvaloniaUseCompiledBindingsByDefault=true`），根节点与 `DataTemplate`

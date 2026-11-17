@@ -37,6 +37,7 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
+                    <CheckBox Content="锯齿" IsChecked="{Binding Sawtooth}" ToolTip.Tip="{Binding SawtoothHint}"/>
                     <CheckBox Content="归一化" IsChecked="{Binding Normalized}" ToolTip.Tip="{Binding NormalizedHint}"/>
                     <Button Content="{Binding PauseText}" Command="{Binding TogglePauseCommand}" Width="62"/>
                     <Button Content="全选" Command="{Binding ShowAllCommand}" Width="54"/>

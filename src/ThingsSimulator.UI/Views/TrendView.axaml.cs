@@ -103,6 +103,7 @@ public partial class TrendView : UserControl
         }
 
         bool normalized = vm.Normalized;
+        bool sawtooth = vm.Sawtooth;
         foreach (var series in visible)
         {
             var (min, max) = RangeInWindow(series, from);
@@ -126,9 +127,9 @@ public partial class TrendView : UserControl
                     ys.Add(y);
                     started = true;
                 }
-                else if (series.IsStep)
+                else if (series.IsStep || sawtooth)
                 {
-                    // ScottPlot 没有现成阶梯线，补一个拐点即可（水平段 + 垂直段）
+                    // ScottPlot 没有现成阶梯线，补一个拐点即可（水平保持段 + 垂直跳变）
                     xs.Add(x);
                     ys.Add(previousY);
                     xs.Add(x);
@@ -144,6 +145,13 @@ public partial class TrendView : UserControl
             }
 
             if (xs.Count < 2) continue;
+
+            // 末点补到「现在」，曲线一直顶到右边缘，而不是提前半格停住
+            if (xs[^1] < 0)
+            {
+                xs.Add(0);
+                ys.Add(previousY);
+            }
 
             var color = Color.FromHex(series.ColorHex);
             var scatter = plot.Add.ScatterLine(xs.ToArray(), ys.ToArray(), color);
