@@ -414,35 +414,84 @@
                     <TextBlock Text="快速开始" Classes="section" VerticalAlignment="Center"/>
                     <TextBlock Text="QUICK LAUNCH" FontSize="9.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="6,1,0,0"/>
                 </StackPanel>
-                <Border Classes="panel" Padding="14">
-                    <ItemsControl ItemsSource="{Binding QuickStarts}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="5" Rows="2"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:HomeLaunchItem">
-                                <Button Margin="0,0,10,10" Padding="12,9" HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Center"
-                                        Click="OnLaunchItem">
-                                    <Grid ColumnDefinitions="Auto,*">
-                                        <Border Width="26" Height="26" CornerRadius="7" Background="{Binding Color}"
-                                                VerticalAlignment="Center">
-                                            <controls:ProtocolGlyph Variant="{Binding Variant}" Accent="#08121F"
-                                                                    Weight="1.7" Width="17" Height="17"
-                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" Spacing="1" Margin="9,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                                            <TextBlock Text="{Binding RoleLabel}" FontSize="10" Foreground="{Binding Color}"
-                                                       Opacity="0.92" LetterSpacing="0.3"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                <Border Classes="panel" Padding="14,13">
+                    <Grid ColumnDefinitions="Auto,1,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+                        <!-- 行标：主站 / 从站 -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="1" VerticalAlignment="Center"
+                                    Width="34" Margin="2,0,0,0">
+                            <TextBlock Text="主站" FontSize="11" FontWeight="SemiBold" Foreground="#22D3EE"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="MASTER" FontSize="7.5" Foreground="#3C6B7E"
+                                       HorizontalAlignment="Center" LetterSpacing="0.5"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="0" Spacing="1" VerticalAlignment="Center"
+                                    Width="34" Margin="2,0,0,0">
+                            <TextBlock Text="从站" FontSize="11" FontWeight="SemiBold" Foreground="#A78BFA"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="SLAVE" FontSize="7.5" Foreground="#5B4C86"
+                                       HorizontalAlignment="Center" LetterSpacing="0.5"/>
+                        </StackPanel>
+
+                        <Border Grid.RowSpan="2" Grid.Column="1" Width="1" Background="#16283C" Margin="10,1"/>
+
+                        <ItemsControl Grid.Row="0" Grid.Column="2" ItemsSource="{Binding QuickStartMasters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="5"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HomeLaunchItem">
+                                    <Button Margin="0,0,8,0" Padding="12,8" HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center" Click="OnLaunchItem">
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <Border Width="30" Height="30" CornerRadius="8" Background="{Binding Color}"
+                                                    VerticalAlignment="Center">
+                                                <controls:ProtocolGlyph Variant="{Binding Variant}" Accent="#08121F"
+                                                                        Weight="1.85" Width="20" Height="20"
+                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimary}"/>
+                                                <TextBlock Text="{Binding RoleLabel}" FontSize="10" Foreground="{Binding Color}"
+                                                           Opacity="0.92" LetterSpacing="0.3"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <ItemsControl Grid.Row="1" Grid.Column="2" ItemsSource="{Binding QuickStartSlaves}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="5"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HomeLaunchItem">
+                                    <Button Margin="0,0,8,0" Padding="12,8" HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center" Click="OnLaunchItem">
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <Border Width="30" Height="30" CornerRadius="8" Background="{Binding Color}"
+                                                    VerticalAlignment="Center">
+                                                <controls:ProtocolGlyph Variant="{Binding Variant}" Accent="#08121F"
+                                                                        Weight="1.85" Width="20" Height="20"
+                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimary}"/>
+                                                <TextBlock Text="{Binding RoleLabel}" FontSize="10" Foreground="{Binding Color}"
+                                                           Opacity="0.92" LetterSpacing="0.3"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
                 </Border>
             </StackPanel>
 

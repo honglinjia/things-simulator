@@ -57,7 +57,6 @@ public sealed class ProtocolGlyph : Control
         var color = ParseColor(Accent);
         var stroke = new SolidColorBrush(color);
         var fill = new SolidColorBrush(color);
-        var tint = new SolidColorBrush(color, 0.16);
         var pen = new Pen(stroke, Weight, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
 
         double scale = side / 24.0;
@@ -80,9 +79,6 @@ public sealed class ProtocolGlyph : Control
         void Box(double x, double y, double w, double h, double r = 2) =>
             context.DrawRectangle(null, pen, new Rect(x, y, w, h), r, r);
 
-        void Slab(double x, double y, double w, double h, double r = 1.6) =>
-            context.DrawRectangle(tint, pen, new Rect(x, y, w, h), r, r);
-
         var kind = Variant?.Kind;
         bool isSlave = Variant?.Role == StationRole.Slave;
 
@@ -90,44 +86,41 @@ public sealed class ProtocolGlyph : Control
         {
             case ProtocolKind.Iec60870_104 when !isSlave:
                 // 主站：控制器一对多（方形主节点 + 两条链路 + 两个终端）
-                Box(2.0, 9.2, 6.0, 6.0, 1.6);
-                Circle(18.9, 5.6, 2.0);
-                Circle(18.9, 18.4, 2.0);
-                Line(8.4, 11.4, 16.9, 6.6);
-                Line(8.4, 12.6, 16.9, 17.4);
-                Dot(5.0, 12.2, 1.0);
+                Box(2.0, 8.6, 6.6, 6.8, 1.8);
+                Circle(18.6, 5.4, 2.3);
+                Circle(18.6, 18.6, 2.3);
+                Line(8.9, 11.2, 16.5, 6.6);
+                Line(8.9, 12.8, 16.5, 17.4);
                 break;
 
             case ProtocolKind.Iec60870_104:
-                // 从站：双机架（被控端设备）
-                Slab(3.6, 4.0, 16.8, 6.2);
-                Slab(3.6, 13.8, 16.8, 6.2);
-                Dot(7.0, 7.1, 1.0);
-                Dot(7.0, 16.9, 1.0);
-                Line(14.6, 7.1, 16.9, 7.1);
-                Line(14.6, 16.9, 16.9, 16.9);
+                // 从站：单台设备（横向机箱 + 左侧单链路 + 运行指示灯）
+                Line(1.2, 12.0, 5.2, 12.0);
+                Box(5.2, 6.0, 13.6, 12.0, 2.2);
+                Dot(8.6, 9.4, 1.2);
+                Line(10.6, 14.6, 16.2, 14.6);
                 break;
 
             case ProtocolKind.Iec60870_101 when !isSlave:
-                // 主站：串口插头插入插座（主叫端主动接入）
-                Line(17.2, 6.0, 21.2, 6.0);
-                Line(21.2, 6.0, 21.2, 18.0);
-                Line(21.2, 18.0, 17.2, 18.0);
-                Box(3.0, 8.0, 11.2, 8.0, 2.0);
-                Line(14.2, 10.4, 17.0, 10.4);
-                Line(14.2, 13.6, 17.0, 13.6);
-                Line(0.9, 12.0, 3.0, 12.0);
+                // 主站：插头朝右插入插座（主叫端主动接入）
+                Line(1.2, 12.0, 4.4, 12.0);
+                Box(4.4, 8.2, 9.6, 7.6, 2.0);
+                Line(14.0, 10.4, 16.6, 10.4);
+                Line(14.0, 13.6, 16.6, 13.6);
+                Line(17.6, 6.2, 21.6, 6.2);
+                Line(21.6, 6.2, 21.6, 17.8);
+                Line(21.6, 17.8, 17.6, 17.8);
                 break;
 
             case ProtocolKind.Iec60870_101:
                 // 从站：插座在左，插头自右侧接入（被叫端被动接入）
-                Line(6.8, 6.0, 2.8, 6.0);
-                Line(2.8, 6.0, 2.8, 18.0);
-                Line(2.8, 18.0, 6.8, 18.0);
-                Box(9.8, 8.0, 11.2, 8.0, 2.0);
-                Line(9.8, 10.4, 7.0, 10.4);
-                Line(9.8, 13.6, 7.0, 13.6);
-                Line(21.0, 12.0, 23.1, 12.0);
+                Line(22.8, 12.0, 19.6, 12.0);
+                Box(10.0, 8.2, 9.6, 7.6, 2.0);
+                Line(10.0, 10.4, 7.4, 10.4);
+                Line(10.0, 13.6, 7.4, 13.6);
+                Line(6.4, 6.2, 2.4, 6.2);
+                Line(2.4, 6.2, 2.4, 17.8);
+                Line(2.4, 17.8, 6.4, 17.8);
                 break;
 
             case ProtocolKind.ModbusTcp when !isSlave:
@@ -142,26 +135,22 @@ public sealed class ProtocolGlyph : Control
                 break;
 
             case ProtocolKind.ModbusTcp:
-                // 从站：机柜（两侧导轨 + 机箱 + 指示灯）
-                Line(4.2, 5.6, 4.2, 18.4);
-                Line(19.8, 5.6, 19.8, 18.4);
-                Box(6.8, 3.6, 10.4, 16.8, 2.0);
-                Line(8.9, 7.6, 15.1, 7.6);
-                Line(8.9, 11.2, 15.1, 11.2);
-                Line(8.9, 14.8, 15.1, 14.8);
-                Dot(12.0, 17.6, 0.95);
+                // 从站：立式机柜（3 层插槽 + 指示灯），轮廓为竖长形，与 104 从站的横向机箱拉开差异
+                Box(7.2, 2.8, 9.6, 18.4, 2.2);
+                Line(9.8, 7.0, 14.2, 7.0);
+                Line(9.8, 11.2, 14.2, 11.2);
+                Line(9.8, 15.4, 14.2, 15.4);
+                Dot(12.0, 18.8, 1.0);
                 break;
 
             case ProtocolKind.ModbusRtu when !isSlave:
                 // 主站：芯片（RTU 裸帧由串口控制器收发）
-                Box(6.4, 6.4, 11.2, 11.2, 2.0);
-                Line(9.2, 3.2, 9.2, 6.4);
-                Line(12.0, 3.2, 12.0, 6.4);
-                Line(14.8, 3.2, 14.8, 6.4);
-                Line(9.2, 17.6, 9.2, 20.8);
-                Line(12.0, 17.6, 12.0, 20.8);
-                Line(14.8, 17.6, 14.8, 20.8);
-                Dot(12.0, 12.0, 1.3);
+                Box(5.8, 6.2, 12.4, 11.6, 2.2);
+                Line(9.4, 3.2, 9.4, 6.2);
+                Line(14.6, 3.2, 14.6, 6.2);
+                Line(9.4, 17.8, 9.4, 20.8);
+                Line(14.6, 17.8, 14.6, 20.8);
+                Dot(12.0, 12.0, 1.4);
                 break;
 
             case ProtocolKind.ModbusRtu:
@@ -177,21 +166,20 @@ public sealed class ProtocolGlyph : Control
 
             case ProtocolKind.RawSerial when !isSlave:
                 // 主站：终端提示符 >_
-                Line(6.5, 7.5, 12.2, 12.0);
-                Line(12.2, 12.0, 6.5, 16.5);
-                Line(13.8, 16.5, 18.6, 16.5);
-                Dot(6.5, 7.5, 0.9);
+                Line(5.4, 7.0, 11.6, 12.0);
+                Line(11.6, 12.0, 5.4, 17.0);
+                Line(13.4, 17.0, 18.8, 17.0);
                 break;
 
             case ProtocolKind.RawSerial:
                 // 从站：方波（字符流回显）
-                Line(2.4, 15.6, 7.2, 15.6);
-                Line(7.2, 15.6, 7.2, 8.4);
-                Line(7.2, 8.4, 12.0, 8.4);
-                Line(12.0, 8.4, 12.0, 15.6);
-                Line(12.0, 15.6, 16.8, 15.6);
-                Line(16.8, 15.6, 16.8, 8.4);
-                Line(16.8, 8.4, 21.2, 8.4);
+                Line(2.4, 16.4, 7.0, 16.4);
+                Line(7.0, 16.4, 7.0, 7.6);
+                Line(7.0, 7.6, 12.0, 7.6);
+                Line(12.0, 7.6, 12.0, 16.4);
+                Line(12.0, 16.4, 17.0, 16.4);
+                Line(17.0, 16.4, 17.0, 7.6);
+                Line(17.0, 7.6, 21.6, 7.6);
                 break;
 
             default:

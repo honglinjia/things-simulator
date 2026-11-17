@@ -68,12 +68,16 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         };
 
         ProtocolCards = ProtocolCatalog.All.Select(BuildCard).ToList();
-        QuickStarts = ProtocolCatalog.AllVariants().Select(v =>
-        {
-            bool isMaster = v.Role == StationRole.Master;
-            string color = isMaster ? "#22D3EE" : "#A78BFA";
-            return new HomeLaunchItem(v, color, RoleHint(v));
-        }).ToList();
+
+        // 快速入口按「一列一协议、上行主站 / 下行从站」排布：同一协议的主从始终同居一列，
+        // 不会因为换行被拆散。顺序仍沿用 ProtocolCatalog 的协议顺序。
+        var all = ProtocolCatalog.AllVariants()
+            .Select(v => new HomeLaunchItem(v, v.Role == StationRole.Master ? "#22D3EE" : "#A78BFA", RoleHint(v)))
+            .ToList();
+
+        QuickStartMasters = all.Where(i => i.Variant.Role == StationRole.Master).ToList();
+        QuickStartSlaves = all.Where(i => i.Variant.Role == StationRole.Slave).ToList();
+        QuickStarts = QuickStartMasters.Concat(QuickStartSlaves).ToList();
     }
 
     /// <summary>链路拓扑图里的两个示意节点（取 104 的主/从各一个）。</summary>
@@ -145,6 +149,12 @@ public partial class HomeViewModel : WorkspaceTabViewModel
     public IReadOnlyList<HomeStat> Stats { get; }
     public IReadOnlyList<HomeProtocolCard> ProtocolCards { get; }
     public IReadOnlyList<HomeLaunchItem> QuickStarts { get; }
+
+    /// <summary>快速入口上行：各协议主站，与 <see cref="QuickStartSlaves"/> 逐列对齐。</summary>
+    public IReadOnlyList<HomeLaunchItem> QuickStartMasters { get; }
+
+    /// <summary>快速入口下行：各协议从站。</summary>
+    public IReadOnlyList<HomeLaunchItem> QuickStartSlaves { get; }
 
     /// <summary>Hero 主按钮目标：104 主站。</summary>
     public HomeLaunchItem PrimaryCta => QuickStarts[0];
