@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ThingsSimulator.App/ThingsSimulator.App.csproj" />
+    <Project Path="src/ThingsSimulator.Core/ThingsSimulator.Core.csproj" />
+    <Project Path="src/ThingsSimulator.Protocols.Abstractions/ThingsSimulator.Protocols.Abstractions.csproj" />
+    <Project Path="src/ThingsSimulator.Protocols.IEC60870/ThingsSimulator.Protocols.IEC60870.csproj" />
+    <Project Path="src/ThingsSimulator.Protocols.Modbus/ThingsSimulator.Protocols.Modbus.csproj" />
+    <Project Path="src/ThingsSimulator.Protocols.RawSerial/ThingsSimulator.Protocols.RawSerial.csproj" />
+    <Project Path="src/ThingsSimulator.UI/ThingsSimulator.UI.csproj" />
+  </Folder>
+</Solution>

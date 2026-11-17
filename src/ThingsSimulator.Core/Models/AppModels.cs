@@ -1,0 +1,254 @@
+namespace ThingsSimulator.Core.Models;
+
+/// <summary>协议类型。新增协议时在此追加枚举值即可。</summary>
+public enum ProtocolKind
+{
+    Iec60870_104,
+    Iec60870_101,
+    ModbusTcp,
+    ModbusRtu,
+    RawSerial
+}
+
+public enum StationRole
+{
+    Master,
+    Slave
+}
+
+public enum LinkState
+{
+    Offline,
+    Starting,
+    Online,
+    Fault
+}
+
+public enum PointKind
+{
+    Boolean,
+    Double,
+    Normalized,
+    Scaled,
+    Float,
+    Step,
+    Bitstring,
+    IntegratedTotal
+}
+
+/// <summary>点位类型在界面上的显示名与对应 ASDU 类型。</summary>
+public static class PointKindInfo
+{
+    public static string Display(this PointKind kind) => kind switch
+    {
+        PointKind.Boolean => "单点遥信",
+        PointKind.Double => "双点遥信",
+        PointKind.Normalized => "归一化遥测",
+        PointKind.Scaled => "标度化遥测",
+        PointKind.Float => "短浮点遥测",
+        PointKind.Step => "步进量",
+        PointKind.Bitstring => "位串",
+        PointKind.IntegratedTotal => "累计量",
+        _ => kind.ToString()
+    };
+}
+
+public enum FrameDirection
+{
+    Rx,
+    Tx,
+    Info
+}
+
+/// <summary>点位自动变化模式（对齐 Iec104Simulator 的 ChangeMode）。</summary>
+public enum ChangeMode
+{
+    RandomWalk,
+    Sine,
+    Toggle,
+    Increment
+}
+
+public enum TransportMode
+{
+    Tcp,
+    Serial
+}
+
+/// <summary>所有协议会话配置的基类。JSON 持久化友好。</summary>
+public abstract class SessionConfig
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
+
+    public string Name { get; set; } = "未命名会话";
+
+    public ProtocolKind Protocol { get; set; }
+
+    public StationRole Role { get; set; }
+}
+
+/// <summary>
+/// IEC 60870-5-104 / 101 会话配置。字段与默认值对齐 Iec104Simulator 的
+/// ServerConfig / ClientConfig / SimulationConfig，便于两套模拟器联调。
+/// </summary>
+public sealed class Iec60870Config : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+
+    // ---- 传输层通用（104 TCP / 101 TCP 虚拟串口）----
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 2404;
+
+    // ---- APCI 帧与超时 ----
+    public int K { get; set; } = 12;
+    public int W { get; set; } = 8;
+    public int T0 { get; set; } = 10;
+    public int T1 { get; set; } = 15;
+    public int T2 { get; set; } = 10;
+    public int T3 { get; set; } = 20;
+
+    // ---- 应用层参数 ----
+    public int SizeOfCa { get; set; } = 2;
+    public int SizeOfIoa { get; set; } = 3;
+    public int MaxAsduLength { get; set; } = 249;
+    public int CommonAddress { get; set; } = 1;
+    public int SourceAddress { get; set; } = 0;
+    public int Qoi { get; set; } = 20;
+    public bool TimeTagged { get; set; } = false;
+
+    // ---- 主站运行参数 ----
+    public bool AutoStartDt { get; set; } = true;
+    public bool AutoInterrogation { get; set; } = true;
+    public int InterrogationDelayMs { get; set; } = 800;
+    public int InterrogationPeriodSec { get; set; } = 30;
+    public bool AutoReconnect { get; set; } = true;
+    public int ReconnectDelayMs { get; set; } = 3000;
+    public bool AutoConnect { get; set; } = true;
+
+    // ---- 从站运行参数 ----
+    public int MaxQueueSize { get; set; } = 100;
+    public bool MultiClient { get; set; } = true;
+    public bool SendEndOfInit { get; set; } = true;
+    public bool AutoStart { get; set; } = true;
+
+    // ---- 101 链路层参数（FT1.2）----
+    public int LinkOwnAddress { get; set; } = 1;
+    public int LinkPeerAddress { get; set; } = 3;
+    public int LinkAddressLength { get; set; } = 1;
+    public bool UseSingleCharAck { get; set; } = true;
+    public int TimeoutForAck { get; set; } = 500;
+    public bool BalancedMode { get; set; } = true;
+    public int Class1QueueSize { get; set; } = 50;
+    public int Class2QueueSize { get; set; } = 20;
+
+    // ---- 101 串口参数（真实串口模式时生效）----
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 9600;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "None";
+    public int LinkAddress { get; set; } = 1;
+
+    // ---- 从站数据模拟参数 ----
+    public bool SimEnabled { get; set; } = true;
+    public int TickMs { get; set; } = 500;
+    public bool SendSpontaneous { get; set; } = true;
+}
+
+/// <summary>界面与协议层之间传递的点位模型。</summary>
+public sealed class PointItem
+{
+    public int IoA { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public PointKind Kind { get; set; } = PointKind.Boolean;
+    public string Value { get; set; } = "0";
+    public bool Good { get; set; } = true;
+    public DateTime Time { get; set; } = DateTime.Now;
+    public string Source { get; set; } = string.Empty;
+
+    /// <summary>分组号，用于分组总召唤（QOI 21-36）。</summary>
+    public int Group { get; set; } = 1;
+
+    /// <summary>类型显示名（界面绑定用）。</summary>
+    public string KindText => Kind.Display();
+
+    // ---- 自动模拟参数（对齐 Iec104Simulator 的 DataPoint）----
+    public bool AutoChange { get; set; }
+    public ChangeMode Mode { get; set; } = ChangeMode.RandomWalk;
+    public int PeriodMs { get; set; } = 3000;
+    public double Amplitude { get; set; } = 5;
+    public double Min { get; set; } = -50;
+    public double Max { get; set; } = 50;
+}
+
+/// <summary>
+/// Modbus TCP / RTU 会话配置。线圈/离散输入/保持寄存器/输入寄存器四区统一用 PointItem 表示，
+/// 由 PointKind 映射到区类型：Boolean=线圈、Double=离散输入、Scaled/Normalized=保持寄存器、
+/// IntegratedTotal=输入寄存器、Float=保持寄存器(2 寄存器)。
+/// </summary>
+public sealed class ModbusConfig : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+
+    // ---- TCP / TCP 虚拟串口 ----
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 502;
+
+    // ---- RTU 链路 ----
+    public int SlaveId { get; set; } = 1;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "None";
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 9600;
+
+    // ---- 主站轮询 ----
+    public int PollIntervalMs { get; set; } = 1000;
+    public int ReadStartAddress { get; set; } = 0;
+    public int ReadQuantity { get; set; } = 16;
+    public bool AutoPoll { get; set; } = true;
+    public bool AutoReconnect { get; set; } = true;
+
+    // ---- 从站模拟 ----
+    public bool SimEnabled { get; set; } = true;
+    public int TickMs { get; set; } = 500;
+    public int ResponseDelayMs { get; set; } = 0;
+}
+
+/// <summary>裸串口（自定义文本帧）会话配置。TCP 虚拟串口与物理串口两种链路。</summary>
+public sealed class RawSerialConfig : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 5000;
+
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 9600;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "None";
+
+    // ---- 帧格式 ----
+    public string FrameDelimiter { get; set; } = "LF";   // None / LF / CR / CRLF
+    public string Encoding { get; set; } = "UTF8";        // UTF8 / ASCII / Hex
+
+    // ---- 主站发送 ----
+    public bool AutoSend { get; set; } = true;
+    public int SendPeriodMs { get; set; } = 2000;
+    public string SendText { get; set; } = "PING";
+
+    // ---- 从站应答 ----
+    public bool EchoEnabled { get; set; } = true;
+    public bool AutoReply { get; set; } = true;
+    public string ReplyText { get; set; } = "PONG";
+}
+
+public sealed record FrameLog(DateTime Time, FrameDirection Direction, string Text, string Bytes);
+
+public sealed record ProtocolCommand(int IoA, string Kind, string Value, bool Select);
+
+public sealed record CommandReceived(int IoA, string Kind, string Value, DateTime Time);

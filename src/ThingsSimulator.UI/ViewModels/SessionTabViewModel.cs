@@ -1,0 +1,149 @@
+using System.Collections.ObjectModel;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ThingsSimulator.Core.Models;
+using ThingsSimulator.Protocols.Abstractions;
+
+namespace ThingsSimulator.UI.ViewModels;
+
+/// <summary>所有协议标签页的公共基类：会话生命周期、点位同步、报文日志。</summary>
+public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
+{
+    private readonly IProtocolSession _session;
+    private LinkState _state;
+    private PointItem? _selectedPoint;
+
+    protected SessionTabViewModel(IProtocolSession session, string title, string subtitle)
+        : base(title, subtitle)
+    {
+        _session = session;
+        _state = session.State;
+
+        session.StateChanged += OnStateChanged;
+        session.PointChanged += OnPointChanged;
+        session.PointRemoved += OnPointRemoved;
+        session.PointsCleared += OnPointsCleared;
+        session.FrameLogged += OnFrameLogged;
+        session.Notification += OnNotification;
+
+        foreach (var point in session.Points) Points.Add(point);
+    }
+
+    protected IProtocolSession Session => _session;
+    protected Iec60870Config IecCfg => (Iec60870Config)_session.Config;
+
+    public ObservableCollection<PointItem> Points { get; } = new();
+    public ObservableCollection<FrameLog> Frames { get; } = new();
+    public ObservableCollection<string> Events { get; } = new();
+
+    /// <summary>标签栏徽标字符：协议简写。</summary>
+    public override string TabGlyph => _session.Config.Protocol switch
+    {
+        ProtocolKind.Iec60870_104 => "104",
+        ProtocolKind.Iec60870_101 => "101",
+        ProtocolKind.ModbusTcp => "TCP",
+        ProtocolKind.ModbusRtu => "RTU",
+        ProtocolKind.RawSerial => "RS",
+        _ => "·"
+    };
+
+    /// <summary>主站取青、从站取紫，标签栏与徽标统一用这个色。</summary>
+    public override string TabAccent => _session.Config.Role == StationRole.Master ? "#22D3EE" : "#A78BFA";
+
+    public override string TabAccentTint => _session.Config.Role == StationRole.Master ? "#1A3A4A" : "#241F45";
+
+    public LinkState State
+    {
+        get => _state;
+        private set => SetProperty(ref _state, value);
+    }
+
+    public PointItem? SelectedPoint
+    {
+        get => _selectedPoint;
+        set => SetProperty(ref _selectedPoint, value);
+    }
+
+    [RelayCommand]
+    private async Task StartAsync()
+    {
+        ApplyConfig();
+        try { await _session.StartAsync(); }
+        catch (Exception ex) { StatusText = $"启动异常：{ex.Message}"; }
+    }
+
+    [RelayCommand]
+    private async Task StopAsync()
+    {
+        try { await _session.StopAsync(); StatusText = "已停止"; }
+        catch (Exception ex) { StatusText = $"停止异常：{ex.Message}"; }
+    }
+
+    /// <summary>把界面上的配置写回会话配置（在启动前调用）。</summary>
+    protected virtual void ApplyConfig() { }
+
+    protected void Report(string message) => StatusText = message;
+
+    private void OnStateChanged(object? sender, LinkState state) =>
+        Dispatcher.UIThread.Post(() => { State = state; StatusText = state.ToString(); });
+
+    private void OnPointChanged(object? sender, PointItem point) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            var index = -1;
+            for (int i = 0; i < Points.Count; i++)
+            {
+                if (Points[i].IoA == point.IoA) { index = i; break; }
+            }
+            if (index >= 0) Points[index] = point;
+            else Points.Add(point);
+        });
+
+    private void OnPointRemoved(object? sender, int ioa) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            for (int i = 0; i < Points.Count; i++)
+            {
+                if (Points[i].IoA == ioa)
+                {
+                    if (ReferenceEquals(SelectedPoint, Points[i])) SelectedPoint = null;
+                    Points.RemoveAt(i);
+                    break;
+                }
+            }
+        });
+
+    private void OnPointsCleared(object? sender, EventArgs e) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            SelectedPoint = null;
+            Points.Clear();
+        });
+
+    private void OnFrameLogged(object? sender, FrameLog log) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            Frames.Insert(0, log);
+            while (Frames.Count > 500) Frames.RemoveAt(Frames.Count - 1);
+        });
+
+    private void OnNotification(object? sender, string message) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            StatusText = message;
+            Events.Insert(0, $"[{DateTime.Now:HH:mm:ss}] {message}");
+            while (Events.Count > 200) Events.RemoveAt(Events.Count - 1);
+        });
+
+    public override void Dispose()
+    {
+        _session.StateChanged -= OnStateChanged;
+        _session.PointChanged -= OnPointChanged;
+        _session.PointRemoved -= OnPointRemoved;
+        _session.PointsCleared -= OnPointsCleared;
+        _session.FrameLogged -= OnFrameLogged;
+        _session.Notification -= OnNotification;
+        _session.Dispose();
+    }
+}

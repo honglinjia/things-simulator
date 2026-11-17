@@ -1,0 +1,59 @@
+﻿using Avalonia;
+using Microsoft.Extensions.DependencyInjection;
+using ThingsSimulator.Core.Models;
+using ThingsSimulator.Protocols.Abstractions;
+using ThingsSimulator.Protocols.IEC60870;
+using ThingsSimulator.Protocols.Modbus;
+using ThingsSimulator.Protocols.RawSerial;
+using ThingsSimulator.UI.ViewModels;
+
+namespace ThingsSimulator.App;
+
+internal class Program
+{
+    public static IServiceProvider Services { get; private set; } = null!;
+
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        Services = ConfigureServices();
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<App>().UsePlatformDetect();
+
+    private static IServiceProvider ConfigureServices()
+    {
+        // 协议插件注册点：新增协议时，在这里追加一行注册。
+        // 先填目录再做后续构造，保证菜单与主页在任何时机读取都有数据。
+        IProtocolPlugin[] plugins =
+        {
+            new Iec60870Plugin(),
+            new ModbusPlugin(),
+            new RawSerialPlugin()
+        };
+        ProtocolCatalog.Register(plugins);
+
+        var services = new ServiceCollection();
+        foreach (var plugin in plugins)
+            services.AddSingleton(plugin);
+
+        // 页面注册点：每个 (协议, 角色) 对应一套独立界面。
+        ViewModelFactory.Register(ProtocolKind.Iec60870_104, StationRole.Master, s => new Iec104MasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Iec60870_104, StationRole.Slave, s => new Iec104SlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Iec60870_101, StationRole.Master, s => new Iec101MasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Iec60870_101, StationRole.Slave, s => new Iec101SlaveViewModel(s));
+        // Modbus TCP/RTU 共用主/从界面（命令与点位模型一致，仅链路不同）
+        ViewModelFactory.Register(ProtocolKind.ModbusTcp, StationRole.Master, s => new ModbusMasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.ModbusRtu, StationRole.Master, s => new ModbusMasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.ModbusTcp, StationRole.Slave, s => new ModbusSlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.ModbusRtu, StationRole.Slave, s => new ModbusSlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.RawSerial, StationRole.Master, s => new RawSerialMasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.RawSerial, StationRole.Slave, s => new RawSerialSlaveViewModel(s));
+
+        services.AddSingleton<MainWindowViewModel>();
+
+        return services.BuildServiceProvider();
+    }
+}

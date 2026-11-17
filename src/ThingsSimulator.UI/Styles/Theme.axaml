@@ -1,0 +1,618 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!-- ==================== 背景层次 ==================== -->
+        <SolidColorBrush x:Key="BgDeep" Color="#050A12"/>
+        <SolidColorBrush x:Key="BgSide" Color="#070E19"/>
+        <SolidColorBrush x:Key="BgPanel" Color="#0A1421"/>
+        <SolidColorBrush x:Key="BgCard" Color="#0E1B2C"/>
+        <SolidColorBrush x:Key="BgCardHover" Color="#13253C"/>
+        <SolidColorBrush x:Key="BgElev" Color="#122032"/>
+        <SolidColorBrush x:Key="BgInput" Color="#060E1A"/>
+
+        <!-- ==================== 描边 ==================== -->
+        <SolidColorBrush x:Key="LineBrush" Color="#16283C"/>
+        <SolidColorBrush x:Key="LineStrongBrush" Color="#27476B"/>
+        <SolidColorBrush x:Key="LineSoftBrush" Color="#122133"/>
+
+        <!-- ==================== 品牌色 ==================== -->
+        <SolidColorBrush x:Key="AccentBrush" Color="#22D3EE"/>
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#67E8F9"/>
+        <SolidColorBrush x:Key="AccentDeepBrush" Color="#0E7490"/>
+        <SolidColorBrush x:Key="AccentGlowBrush" Color="#3322D3EE"/>
+        <SolidColorBrush x:Key="VioletBrush" Color="#A78BFA"/>
+        <SolidColorBrush x:Key="VioletSoftBrush" Color="#C4B5FD"/>
+
+        <!-- ==================== 文本 ==================== -->
+        <SolidColorBrush x:Key="TextPrimary" Color="#EAF2FC"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#93A9C6"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#64799B"/>
+
+        <!-- ==================== 语义色 ==================== -->
+        <SolidColorBrush x:Key="SuccessBrush" Color="#34D399"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#FB7185"/>
+
+        <!-- ==================== 渐变 ==================== -->
+        <LinearGradientBrush x:Key="CardGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#101F33" Offset="0"/>
+            <GradientStop Color="#0B1524" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="PanelGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#0B1626" Offset="0"/>
+            <GradientStop Color="#091220" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ElevGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#122135" Offset="0"/>
+            <GradientStop Color="#0C1727" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#22D3EE" Offset="0"/>
+            <GradientStop Color="#38BDF8" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="AccentGradientV" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#22D3EE" Offset="0"/>
+            <GradientStop Color="#0EA5B7" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ViolentGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#7C3AED" Offset="0"/>
+            <GradientStop Color="#A78BFA" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="DangerGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#9F3A4B" Offset="0"/>
+            <GradientStop Color="#7F2D3A" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="HeaderGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#0A1829" Offset="0"/>
+            <GradientStop Color="#0C2138" Offset="0.42"/>
+            <GradientStop Color="#0B1B30" Offset="0.72"/>
+            <GradientStop Color="#0A1829" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="SidebarGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#0A1322" Offset="0"/>
+            <GradientStop Color="#070E19" Offset="0.55"/>
+            <GradientStop Color="#060C15" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="TabActiveGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#153A54" Offset="0"/>
+            <GradientStop Color="#0F2438" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- 顶部高光线：卡片顶端的一道细亮边 -->
+        <LinearGradientBrush x:Key="TopEdgeGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#0022D3EE" Offset="0"/>
+            <GradientStop Color="#6622D3EE" Offset="0.35"/>
+            <GradientStop Color="#66A78BFA" Offset="0.75"/>
+            <GradientStop Color="#00A78BFA" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- ==================== 主页面板 ==================== -->
+        <LinearGradientBrush x:Key="HeroGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#0C2B47" Offset="0"/>
+            <GradientStop Color="#0A1B2F" Offset="0.42"/>
+            <GradientStop Color="#0D1936" Offset="0.78"/>
+            <GradientStop Color="#111A38" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="HeroTitleGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#F2FCFF" Offset="0"/>
+            <GradientStop Color="#7DE3F4" Offset="0.52"/>
+            <GradientStop Color="#A78BFA" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="SignalBarGradient" StartPoint="0,1" EndPoint="0,0">
+            <GradientStop Color="#0E7490" Offset="0"/>
+            <GradientStop Color="#22D3EE" Offset="0.55"/>
+            <GradientStop Color="#A5F3FC" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="VioletGradient" StartPoint="0,1" EndPoint="0,0">
+            <GradientStop Color="#4C1D95" Offset="0"/>
+            <GradientStop Color="#8B5CF6" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="StatAccentBar" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#22D3EE" Offset="0"/>
+            <GradientStop Color="#0022D3EE" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- ==================== 点阵网格 ==================== -->
+        <DrawingBrush x:Key="DotGridBrush" TileMode="Tile" Stretch="None"
+                      DestinationRect="0,0,22,22" Opacity="0.9">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#2A5F86">
+                    <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="1.4,1.4" RadiusX="1.1" RadiusY="1.1"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+    </Styles.Resources>
+
+    <!-- ==================== 基础 ==================== -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource BgDeep}"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei, Segoe UI"/>
+    </Style>
+    <Style Selector="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei, Segoe UI"/>
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
+
+    <!-- ==================== 文本角色 ==================== -->
+    <Style Selector="TextBlock.h1">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+    </Style>
+    <Style Selector="TextBlock.h2">
+        <Setter Property="FontSize" Value="14.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+    </Style>
+    <Style Selector="TextBlock.h3">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentSoftBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.dim">
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+        <Setter Property="FontSize" Value="11"/>
+    </Style>
+    <Style Selector="TextBlock.field-label">
+        <Setter Property="Foreground" Value="#7E93B1"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.mono">
+        <Setter Property="FontFamily" Value="Consolas, Cascadia Mono, monospace"/>
+    </Style>
+    <Style Selector="TextBlock.badge">
+        <Setter Property="FontSize" Value="9.5"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="LetterSpacing" Value="0.6"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <!-- 小号全大写标签：分区眉标 -->
+    <Style Selector="TextBlock.eyebrow">
+        <Setter Property="FontSize" Value="9.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="LetterSpacing" Value="1.1"/>
+        <Setter Property="Foreground" Value="#5E7BA0"/>
+    </Style>
+
+    <!-- ==================== 卡片与面板 ==================== -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource CardGradient}"/>
+        <Setter Property="BorderBrush" Value="#1B2E45"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="18,16"/>
+        <Setter Property="BoxShadow" Value="0 10 26 0 #4D02070F, inset 0 1 0 0 #14FFFFFF"/>
+    </Style>
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{DynamicResource PanelGradient}"/>
+        <Setter Property="BorderBrush" Value="#17293E"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="BoxShadow" Value="0 8 22 0 #3D02070F, inset 0 1 0 0 #0EFFFFFF"/>
+    </Style>
+    <Style Selector="Border.subcard">
+        <Setter Property="Background" Value="#0A1626"/>
+        <Setter Property="BorderBrush" Value="#16283D"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="12"/>
+    </Style>
+    <Style Selector="Border.divider">
+        <Setter Property="Background" Value="{DynamicResource LineBrush}"/>
+        <Setter Property="Height" Value="1"/>
+    </Style>
+    <Style Selector="Border.hairline">
+        <Setter Property="Background" Value="#132234"/>
+        <Setter Property="Height" Value="1"/>
+    </Style>
+
+    <!-- 页面头部卡：左彩色细条 + 渐深底 -->
+    <Style Selector="Border.page-head">
+        <Setter Property="Background" Value="{DynamicResource ElevGradient}"/>
+        <Setter Property="BorderBrush" Value="#1E3A56"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="16,14"/>
+        <Setter Property="BoxShadow" Value="0 10 26 0 #4702070F, inset 0 1 0 0 #12FFFFFF"/>
+    </Style>
+
+    <!-- 状态胶囊 -->
+    <Style Selector="Border.pill">
+        <Setter Property="Background" Value="#0C1E31"/>
+        <Setter Property="BorderBrush" Value="#21405C"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="999"/>
+        <Setter Property="Padding" Value="8,3"/>
+    </Style>
+    <Style Selector="TextBlock.pill-text">
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+    </Style>
+
+    <!-- ==================== 输入控件 ==================== -->
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{DynamicResource BgInput}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="SelectionBrush" Value="#6622D3EE"/>
+        <Setter Property="BorderBrush" Value="#1C3048"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="7"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBox:pointerover /template/ Border#border">
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#border">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Setter Property="Background" Value="{DynamicResource BgInput}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="BorderBrush" Value="#1C3048"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="7"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="ComboBox:pointerover /template/ Border#Background">
+        <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}"/>
+    </Style>
+    <Style Selector="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Padding" Value="10,7"/>
+    </Style>
+
+    <Style Selector="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="MinHeight" Value="26"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
+    <!-- ==================== 按钮 ==================== -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="#12233A"/>
+        <Setter Property="Foreground" Value="#D8E7F8"/>
+        <Setter Property="BorderBrush" Value="#24405F"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button:pointerover">
+        <Setter Property="Background" Value="#17304C"/>
+        <Setter Property="BorderBrush" Value="#35618C"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button:pressed">
+        <Setter Property="Background" Value="#0E1C2E"/>
+        <Setter Property="BorderBrush" Value="#2A4A70"/>
+    </Style>
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+
+    <!-- 主操作按钮：青色渐变 + 亮边，深色底上形成发光感 -->
+    <Style Selector="Button.accent">
+        <Setter Property="Background" Value="{DynamicResource AccentGradient}"/>
+        <Setter Property="Foreground" Value="#03131C"/>
+        <Setter Property="BorderBrush" Value="#7DF0FF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Padding" Value="16,7"/>
+    </Style>
+    <Style Selector="Button.accent:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+        <Setter Property="BorderBrush" Value="#A5F3FC"/>
+        <Setter Property="Foreground" Value="#021018"/>
+    </Style>
+    <Style Selector="Button.accent:pressed">
+        <Setter Property="Background" Value="#0EA5B7"/>
+    </Style>
+
+    <!-- 危险操作：描边红，不用浑浊填充 -->
+    <Style Selector="Button.danger">
+        <Setter Property="Background" Value="#25121B"/>
+        <Setter Property="Foreground" Value="#FDA4AF"/>
+        <Setter Property="BorderBrush" Value="#6E3141"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.danger:pointerover">
+        <Setter Property="Background" Value="#3A1A26"/>
+        <Setter Property="BorderBrush" Value="#B4536A"/>
+        <Setter Property="Foreground" Value="#FFE4E8"/>
+    </Style>
+    <Style Selector="Button.danger:pressed">
+        <Setter Property="Background" Value="#1C0D14"/>
+    </Style>
+
+    <!-- 次级操作：紫色描边 -->
+    <Style Selector="Button.violet">
+        <Setter Property="Background" Value="#1A1733"/>
+        <Setter Property="Foreground" Value="#C4B5FD"/>
+        <Setter Property="BorderBrush" Value="#4C3C86"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.violet:pointerover">
+        <Setter Property="Background" Value="#251F47"/>
+        <Setter Property="BorderBrush" Value="#7C6BC4"/>
+    </Style>
+
+    <Style Selector="Button.ghost">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="6,2"/>
+        <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="Button.ghost:pointerover">
+        <Setter Property="Background" Value="#1A2C44"/>
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+    </Style>
+
+    <!-- 自绘标签按钮 -->
+    <Style Selector="Button.tab">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="Padding" Value="7,4"/>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Foreground" Value="#7F94B2"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+    </Style>
+    <Style Selector="Button.tab:pointerover">
+        <Setter Property="Background" Value="#0E1E31"/>
+        <Setter Property="BorderBrush" Value="#1D3549"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+    </Style>
+    <Style Selector="Button.tab.active">
+        <Setter Property="Background" Value="{DynamicResource TabActiveGradient}"/>
+        <Setter Property="BorderBrush" Value="#2E6382"/>
+        <Setter Property="Foreground" Value="#EAF6FF"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.tab.active:pointerover">
+        <Setter Property="Background" Value="{DynamicResource TabActiveGradient}"/>
+        <Setter Property="BorderBrush" Value="#3C7C9F"/>
+    </Style>
+    <Style Selector="Button.tab-close">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="#64799B"/>
+        <Setter Property="Width" Value="17"/>
+        <Setter Property="Height" Value="17"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="Button.tab-close:pointerover">
+        <Setter Property="Background" Value="#4A1E2B"/>
+        <Setter Property="Foreground" Value="#FCA5A5"/>
+    </Style>
+
+    <!-- ==================== 左侧菜单 ==================== -->
+    <Style Selector="Button.menu-card">
+        <Setter Property="Background" Value="#0A1524"/>
+        <Setter Property="BorderBrush" Value="#152842"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="9,7"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+        <Setter Property="MinHeight" Value="48"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+    </Style>
+    <Style Selector="Button.menu-card:pointerover">
+        <Setter Property="Background" Value="#10243A"/>
+        <Setter Property="BorderBrush" Value="#28567A"/>
+    </Style>
+    <Style Selector="Button.menu-card:pressed">
+        <Setter Property="Background" Value="#0C1C30"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Button.menu-card.sel">
+        <Setter Property="Background" Value="#11304A"/>
+        <Setter Property="BorderBrush" Value="#3E8AA8"/>
+    </Style>
+
+    <!-- ==================== 数据表格 ==================== -->
+    <Style Selector="DataGrid">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        <Setter Property="RowBackground" Value="#0A1626"/>
+        <Setter Property="GridLinesVisibility" Value="All"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="#152538"/>
+        <Setter Property="VerticalGridLinesBrush" Value="#1B3149"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="RowHeight" Value="33"/>
+        <Setter Property="ColumnHeaderHeight" Value="30"/>
+        <Setter Property="CanUserReorderColumns" Value="False"/>
+        <Setter Property="CanUserResizeColumns" Value="True"/>
+        <Setter Property="IsReadOnly" Value="True"/>
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+        <Setter Property="Background" Value="#10243C"/>
+        <Setter Property="Foreground" Value="#8FC4E2"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="10,2"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="BorderBrush" Value="#20405E"/>
+        <Setter Property="BorderThickness" Value="0,0,1,1"/>
+    </Style>
+    <Style Selector="DataGridColumnHeader:pointerover">
+        <Setter Property="Background" Value="#16324F"/>
+        <Setter Property="Foreground" Value="#C7E9FA"/>
+    </Style>
+    <Style Selector="DataGridCell">
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="#123049"/>
+    </Style>
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="#17405E"/>
+    </Style>
+
+    <!-- ==================== 列表与滚动条 ==================== -->
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+        <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="CornerRadius" Value="6"/>
+    </Style>
+    <Style Selector="ScrollBar">
+        <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="ScrollBar:vertical">
+        <Setter Property="Width" Value="8"/>
+    </Style>
+    <Style Selector="ScrollBar:horizontal">
+        <Setter Property="Height" Value="8"/>
+    </Style>
+    <Style Selector="ScrollBar /template/ Thumb">
+        <Setter Property="Background" Value="#233D5A"/>
+        <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+    <Style Selector="ScrollBar /template/ Thumb:pointerover">
+        <Setter Property="Background" Value="#35618C"/>
+    </Style>
+
+    <!-- ==================== 主页视觉 ==================== -->
+    <Style Selector="Border.hero">
+        <Setter Property="Background" Value="{DynamicResource HeroGradient}"/>
+        <Setter Property="BorderBrush" Value="#27557D"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="BoxShadow" Value="0 14 44 0 #66020710, inset 0 1 0 0 #1AFFFFFF"/>
+    </Style>
+    <Style Selector="TextBlock.hero-title">
+        <Setter Property="FontSize" Value="31"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="#F4FDFF"/>
+    </Style>
+    <Style Selector="TextBlock.hero-sub">
+        <Setter Property="FontSize" Value="23"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="#7DE3F4"/>
+    </Style>
+
+    <Style Selector="Button.hero-cta">
+        <Setter Property="Background" Value="{DynamicResource AccentGradient}"/>
+        <Setter Property="Foreground" Value="#04121C"/>
+        <Setter Property="BorderBrush" Value="#7DF0FF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="Padding" Value="20,10"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style Selector="Button.hero-cta:pointerover">
+        <Setter Property="Background" Value="#67E8F9"/>
+        <Setter Property="Foreground" Value="#021018"/>
+    </Style>
+    <Style Selector="Button.hero-ghost">
+        <Setter Property="Background" Value="#0F2438"/>
+        <Setter Property="Foreground" Value="#BFE8F5"/>
+        <Setter Property="BorderBrush" Value="#2C5680"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="Padding" Value="18,10"/>
+        <Setter Property="FontSize" Value="12.5"/>
+    </Style>
+    <Style Selector="Button.hero-ghost:pointerover">
+        <Setter Property="Background" Value="#17324D"/>
+        <Setter Property="BorderBrush" Value="#3E7BA8"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+
+    <!-- 统计卡 -->
+    <Style Selector="Border.stat-card">
+        <Setter Property="Background" Value="#0D1B2C"/>
+        <Setter Property="BorderBrush" Value="#1B3048"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="13"/>
+        <Setter Property="Padding" Value="16,14"/>
+        <Setter Property="BoxShadow" Value="0 8 22 0 #47020810, inset 0 1 0 0 #10FFFFFF"/>
+    </Style>
+
+    <!-- 协议卡 -->
+    <Style Selector="Button.proto-card">
+        <Setter Property="Background" Value="{DynamicResource CardGradient}"/>
+        <Setter Property="BorderBrush" Value="#1B2E45"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="13"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Button.proto-card:pointerover">
+        <Setter Property="Background" Value="#132842"/>
+        <Setter Property="BorderBrush" Value="#3A7BA8"/>
+    </Style>
+
+    <!-- ==================== 动效 ==================== -->
+    <Style Selector="Ellipse.pulse">
+        <Style.Animations>
+            <Animation Duration="0:0:1.6" IterationCount="INFINITE" PlaybackDirection="Alternate">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0.25"/>
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="1"/>
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.glow-pulse">
+        <Style.Animations>
+            <Animation Duration="0:0:3" IterationCount="INFINITE" PlaybackDirection="Alternate">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0.35"/>
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0.85"/>
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+</Styles>

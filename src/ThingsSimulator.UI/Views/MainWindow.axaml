@@ -1,0 +1,281 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
+        x:Class="ThingsSimulator.UI.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="ThingsSimulator · 物联网协议模拟器"
+        Width="1500" Height="940" MinWidth="1180" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid>
+        <!-- ==================== 背景光场 ==================== -->
+        <Grid IsHitTestVisible="False" ClipToBounds="True">
+            <Border Background="{DynamicResource DotGridBrush}" Opacity="0.10"/>
+            <Ellipse Width="900" Height="900" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-520,-320,0">
+                <Ellipse.Fill>
+                    <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+                        <GradientStop Color="#2E22D3EE" Offset="0"/>
+                        <GradientStop Color="#0F22D3EE" Offset="0.5"/>
+                        <GradientStop Color="#0022D3EE" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="760" Height="760" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-300,0,0,-380">
+                <Ellipse.Fill>
+                    <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+                        <GradientStop Color="#268B5CF6" Offset="0"/>
+                        <GradientStop Color="#0C8B5CF6" Offset="0.55"/>
+                        <GradientStop Color="#008B5CF6" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Grid>
+
+        <Grid RowDefinitions="70,*,38">
+            <!-- ==================== 顶部标题栏 ==================== -->
+            <Border Grid.Row="0" x:Name="HeaderBar" Background="{DynamicResource HeaderGradient}"
+                    BorderBrush="#16304C" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="20,0">
+
+                    <!-- 品牌 -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="13" VerticalAlignment="Center">
+                        <Grid Width="40" Height="40">
+                            <Border CornerRadius="11" Background="#08313F" BorderBrush="#22D3EE" BorderThickness="1"/>
+                            <Border CornerRadius="11" Background="{DynamicResource AccentGradientV}" Opacity="0.16"/>
+                            <TextBlock Text="TS" FontSize="15" FontWeight="Bold" Foreground="#C9F7FF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" LetterSpacing="0.5"/>
+                        </Grid>
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="ThingsSimulator" FontSize="17.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimary}" LetterSpacing="0.2"/>
+                            <TextBlock Text="物联网协议模拟器 · PROTOCOL LAB" Classes="eyebrow"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" Width="1" Height="30" Background="#1A3350" Margin="22,0"/>
+
+                    <!-- 协议概览胶囊 -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Border Classes="pill" Background="#0B2334" BorderBrush="#1F5168">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="5" Height="5" Fill="#22D3EE" VerticalAlignment="Center"/>
+                                <TextBlock Text="IEC 60870-5-104 / 101" Classes="pill-text" Foreground="#8FE4F5"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="pill">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="5" Height="5" Fill="#A78BFA" VerticalAlignment="Center"/>
+                                <TextBlock Text="MODBUS TCP / RTU" Classes="pill-text"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="pill">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="5" Height="5" Fill="#34D399" VerticalAlignment="Center"/>
+                                <TextBlock Text="RAW SERIAL" Classes="pill-text"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="pill" Background="#0A1B2C">
+                            <TextBlock Text="本地虚拟链路" Classes="pill-text"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 运行状态 -->
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse Classes="pulse" Width="7" Height="7" Fill="#34D399"/>
+                            <TextBlock Text="SYSTEM READY" FontSize="10.5" FontWeight="SemiBold"
+                                       Foreground="#34D399" LetterSpacing="0.8" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Border Width="1" Height="22" Background="#1A3350"/>
+                        <Border Classes="pill" Background="#0A1828">
+                            <TextBlock Text=".NET 10" Classes="pill-text" FontSize="9.5" Foreground="#6A87AB"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ==================== 主体 ==================== -->
+            <Grid Grid.Row="1" ColumnDefinitions="278,*">
+
+                <!-- 左侧导航 -->
+                <Border Grid.Column="0" x:Name="NavRoot" Background="{DynamicResource SidebarGradient}"
+                        BorderBrush="#12233A" BorderThickness="0,0,1,0">
+                    <Grid RowDefinitions="Auto,*,Auto">
+
+                        <!-- 导航标题 -->
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="18,18,16,12">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="协议导航" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock Text="PROTOCOL NAVIGATOR" Classes="eyebrow"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Classes="pill" Background="#0C1E31" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding MenuGroups.Count, StringFormat='{}{0} 协议族'}" Classes="pill-text"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- 菜单分组 -->
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Padding="12,0,10,10">
+                            <ItemsControl ItemsSource="{Binding MenuGroups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MenuGroup">
+                                        <StackPanel Spacing="6" Margin="0,0,0,14">
+                                            <!-- 分组头 -->
+                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,0">
+                                                <Border Width="3" Height="12" CornerRadius="2" Background="{DynamicResource AccentBrush}"
+                                                        VerticalAlignment="Center" Opacity="0.9"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                           Foreground="#BBD2EA" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Code}" Classes="eyebrow"
+                                                           VerticalAlignment="Center" LetterSpacing="0.8"/>
+                                            </Grid>
+
+                                            <!-- 菜单项 -->
+                                            <ItemsControl ItemsSource="{Binding Items}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:MenuItem">
+                                                        <Button Classes="menu-card" Classes.sel="{Binding IsSelected}"
+                                                                Command="{ReflectionBinding $parent[Window].DataContext.OpenCommand}"
+                                                                CommandParameter="{Binding Variant}"
+                                                                ToolTip.Tip="{Binding Subtitle}">
+                                                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                                                <!-- 选中指示条 -->
+                                                                <Border Width="2" Height="26" CornerRadius="1"
+                                                                        Background="{DynamicResource AccentBrush}"
+                                                                        IsVisible="{Binding IsSelected}" Margin="0,0,7,0"/>
+                                                                <Border Grid.Column="1" Width="30" Height="30" CornerRadius="8"
+                                                                        Background="#0D1F33" BorderBrush="{Binding BadgeColor}"
+                                                                        BorderThickness="1" VerticalAlignment="Center" Opacity="0.95">
+                                                                    <TextBlock Text="{Binding Glyph}" FontSize="12" FontWeight="Bold"
+                                                                               Foreground="{Binding BadgeColor}"
+                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="2" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource TextPrimary}"/>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                        <TextBlock Text="{Binding Protocol}" FontSize="9.5" Foreground="#5F7A9B"/>
+                                                                        <TextBlock Text="·" FontSize="9.5" Foreground="#3F5674"/>
+                                                                        <TextBlock Text="{Binding RoleLabel}" FontSize="9.5" Foreground="{Binding RoleColor}"/>
+                                                                    </StackPanel>
+                                                                </StackPanel>
+                                                                <Border Grid.Column="3" Width="6" Height="6" CornerRadius="3"
+                                                                        Background="{Binding BadgeColor}" VerticalAlignment="Center"
+                                                                        Margin="6,0,2,0" IsVisible="{Binding IsOpen}"/>
+                                                            </Grid>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- 侧栏底部信息 -->
+                        <Border Grid.Row="2" Background="#080F19" BorderBrush="#12233A" BorderThickness="0,1,0,0" Padding="16,10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="lib60870.NET · NModbus" Classes="dim"/>
+                                    <TextBlock Text="内置协议栈 · 离线可用" FontSize="9.5" Foreground="#455C7B"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
+                                    <TextBlock Text="v1.0.0" Classes="pill-text" Foreground="#7E93B1"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- 右侧工作区 -->
+                <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="14,12,14,10">
+
+                    <!-- 标签栏 -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,2,10">
+                        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Tabs}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WorkspaceTabViewModel">
+                                        <!-- 标签：整块可点，关闭键叠在右侧留白上，避免按钮嵌套 -->
+                                        <Grid Margin="0,0,6,0" HorizontalAlignment="Left">
+                                            <Button Classes="tab" Classes.active="{Binding IsActive}"
+                                                    Command="{ReflectionBinding $parent[Window].DataContext.SelectTabCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                                    <Border Width="15" Height="15" CornerRadius="4" Background="#0C1E31"
+                                                            BorderBrush="{Binding TabAccent}" BorderThickness="1"
+                                                            VerticalAlignment="Center" IsVisible="{Binding IsSession}">
+                                                        <TextBlock Text="{Binding TabGlyph}" FontSize="7.5" FontWeight="Bold"
+                                                                   Foreground="{Binding TabAccent}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <Border Width="15" Height="15" CornerRadius="4" Background="#0C1E31"
+                                                            BorderBrush="#22D3EE" BorderThickness="1"
+                                                            VerticalAlignment="Center" IsVisible="{Binding !IsSession}">
+                                                        <TextBlock Text="H" FontSize="7.5" FontWeight="Bold" Foreground="#22D3EE"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding DisplayTitle}" VerticalAlignment="Center"/>
+                                                    <Border Width="18" IsVisible="{Binding IsClosable}"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Content="✕" Classes="tab-close" VerticalAlignment="Center"
+                                                    HorizontalAlignment="Right" Margin="0,0,6,0"
+                                                    IsVisible="{Binding IsClosable}"
+                                                    Command="{ReflectionBinding $parent[Window].DataContext.CloseTabCommand}"
+                                                    CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Border Grid.Column="1" Classes="pill" Background="#0A1828" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="{Binding Tabs.Count, StringFormat='活动会话 {0}'}" Classes="pill-text"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- 页面内容 -->
+                    <Border Grid.Row="1" Background="#080F1A" BorderBrush="#17293E" BorderThickness="1"
+                            CornerRadius="14" ClipToBounds="True"
+                            BoxShadow="0 14 40 0 #55020810, inset 0 1 0 0 #0DFFFFFF">
+                        <ContentControl Content="{Binding SelectedTab}"/>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- ==================== 底部状态栏 ==================== -->
+            <Border Grid.Row="2" Background="#070D16" BorderBrush="#12233A" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6" Fill="#34D399"/>
+                        <TextBlock Text="{Binding SelectedStatus}" FontSize="11" Foreground="#8FA6C4" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding SelectedSubtitle}" FontSize="10.5" Foreground="#4E6788"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock Text="主从分离 · 单开标签" FontSize="10" Foreground="#455C7B" VerticalAlignment="Center"/>
+                        <Border Width="1" Height="14" Background="#152A42"/>
+                        <TextBlock Text="LOCAL MODE" FontSize="10" Foreground="#22D3EE" Opacity="0.7"
+                                   VerticalAlignment="Center" LetterSpacing="0.6"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

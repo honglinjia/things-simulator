@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Material.Avalonia" Version="3.21.0" />
+    <PackageReference Include="Material.Avalonia.DataGrid" Version="3.21.0" />
+    <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThingsSimulator.Core\ThingsSimulator.Core.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.Abstractions\ThingsSimulator.Protocols.Abstractions.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.IEC60870\ThingsSimulator.Protocols.IEC60870.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.Modbus\ThingsSimulator.Protocols.Modbus.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.RawSerial\ThingsSimulator.Protocols.RawSerial.csproj" />
+  </ItemGroup>
+
+</Project>

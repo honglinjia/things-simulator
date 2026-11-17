@@ -1,0 +1,198 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ThingsSimulator.UI.Views.RawSerialSlaveView"
+        x:DataType="vm:RawSerialSlaveViewModel"
+        xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="14">
+
+        <!-- ==================== 页面头 ==================== -->
+        <Border Classes="page-head" Grid.Row="0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Grid Width="42" Height="42">
+                        <Border CornerRadius="11" Background="#0B2A24" BorderBrush="#34D399" BorderThickness="1"/>
+                        <Border CornerRadius="11" Background="#34D399" Opacity="0.16"/>
+                        <TextBlock Text="RS" FontSize="14" FontWeight="Bold" Foreground="#C8FFE9"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="串口 从站" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Border Classes="pill" Background="#08281F" BorderBrush="#1F6B52" VerticalAlignment="Center">
+                                <TextBlock Text="SLAVE" Classes="badge" Foreground="#6EE7B7"/>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="4,0,0,0">
+                                <Ellipse Width="6" Height="6" Fill="#34D399" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="#8FA6C4" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="RAW SERIAL · 文本帧回显 · 自动应答" Classes="eyebrow"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="启动" Classes="accent" Command="{Binding StartCommand}"/>
+                    <Button Content="停止" Classes="danger" Command="{Binding StopCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 链路参数 ==================== -->
+        <Border Classes="card" Grid.Row="1" Margin="0,10,0,0" Padding="16,13">
+            <StackPanel Spacing="11">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="3" Height="13" Background="#34D399" CornerRadius="2" VerticalAlignment="Center"/>
+                        <TextBlock Text="链路参数" Classes="h2" VerticalAlignment="Center"/>
+                        <TextBlock Text="LINK PARAMETERS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="物理串口或 TCP 虚拟串口" Classes="dim" VerticalAlignment="Center"/>
+                </Grid>
+
+                <Border Height="1" Background="#132234"/>
+
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="14" RowSpacing="10">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="链路方式" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Transports}" SelectedItem="{Binding Transport}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="监听 IP" Classes="field-label"/>
+                        <TextBox Text="{Binding LocalAddress}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                        <TextBlock Text="端口" Classes="field-label"/>
+                        <TextBox Text="{Binding Port}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="5">
+                        <TextBlock Text="串口" Classes="field-label"/>
+                        <TextBox Text="{Binding SerialPort}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                        <TextBlock Text="波特率" Classes="field-label"/>
+                        <TextBox Text="{Binding BaudRate}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="5" Spacing="5">
+                        <TextBlock Text="校验" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Parities}" SelectedItem="{Binding Parity}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="6" Spacing="5">
+                        <TextBlock Text="数据位" Classes="field-label"/>
+                        <TextBox Text="{Binding DataBits}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="7" Spacing="5">
+                        <TextBlock Text="停止位" Classes="field-label"/>
+                        <TextBox Text="{Binding StopBits}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Spacing="5">
+                        <TextBlock Text="分隔符" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Delimiters}" SelectedItem="{Binding FrameDelimiter}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                        <TextBlock Text="编码" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding Encoding}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="6" Classes="subcard" Padding="12,6" VerticalAlignment="Bottom">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="分隔符：LF=换行 / CR=回车 / CRLF / None=按静默判帧" Classes="dim"/>
+                            <TextBlock Text="编码：UTF8 / ASCII / Hex" Classes="dim"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ==================== 应答配置 + 参数速览 ==================== -->
+        <Grid Grid.Row="2" ColumnDefinitions="1.4*,*" Margin="0,10,0,0">
+            <Border Classes="panel">
+                <Grid RowDefinitions="42,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="14,0,14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Border Width="3" Height="14" Background="#34D399" CornerRadius="2" VerticalAlignment="Center"/>
+                            <TextBlock Text="应答配置" Classes="h2" VerticalAlignment="Center"/>
+                            <TextBlock Text="REPLY" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Grid.Row="1" Margin="14,6,14,12" Spacing="10">
+                        <WrapPanel Orientation="Horizontal">
+                            <CheckBox Content="回显收到的文本" IsChecked="{Binding EchoEnabled}" Margin="0,0,20,0"/>
+                            <CheckBox Content="自动应答" IsChecked="{Binding AutoReply}"/>
+                        </WrapPanel>
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="应答内容" Classes="field-label"/>
+                            <TextBox Text="{Binding ReplyText}" PlaceholderText="应答文本，如 PONG"/>
+                        </StackPanel>
+                        <Border Classes="subcard">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="链路状态" Classes="field-label"/>
+                                <TextBlock Text="{Binding StatusText}" Classes="muted" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Classes="panel" Grid.Column="1" Margin="10,0,0,0">
+                <Grid RowDefinitions="42,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="14,0,14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Border Width="3" Height="14" Background="{DynamicResource VioletBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                            <TextBlock Text="参数速览" Classes="h2" VerticalAlignment="Center"/>
+                            <TextBlock Text="SUMMARY" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Grid.Row="1" Margin="14,6,14,12" Spacing="6">
+                        <Border Classes="subcard">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{Binding BaudRate, StringFormat='波特率 {0} bps'}" Classes="dim"/>
+                                <TextBlock Text="{Binding DataBits, StringFormat='数据位 {0}'}" Classes="dim"/>
+                                <TextBlock Text="{Binding Parity, StringFormat='校验 {0}'}" Classes="dim"/>
+                                <TextBlock Text="{Binding StopBits, StringFormat='停止位 {0}'}" Classes="dim"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="subcard">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{Binding FrameDelimiter, StringFormat='分隔符 {0}'}" Classes="dim"/>
+                                <TextBlock Text="{Binding Encoding, StringFormat='编码 {0}'}" Classes="dim"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ==================== 收发报文 ==================== -->
+        <Border Classes="panel" Grid.Row="3" Margin="0,10,0,0" MinHeight="180">
+            <Grid RowDefinitions="42,*">
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,0,14,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Border Width="3" Height="14" Background="#FBBF24" CornerRadius="2" VerticalAlignment="Center"/>
+                        <TextBlock Text="收发报文" Classes="h2" VerticalAlignment="Center"/>
+                        <TextBlock Text="FRAME MONITOR" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="#22D3EE"/>
+                            <TextBlock Text="RX" FontSize="10" Foreground="#7EA0C0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="#A78BFA"/>
+                            <TextBlock Text="TX" FontSize="10" Foreground="#7EA0C0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Frames}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="时间" Binding="{ReflectionBinding Time}" Width="130"/>
+                        <DataGridTextColumn Header="方向" Binding="{ReflectionBinding Direction}" Width="80"/>
+                        <DataGridTextColumn Header="说明" Binding="{ReflectionBinding Text}" Width="*"/>
+                        <DataGridTextColumn Header="HEX" Binding="{ReflectionBinding Bytes}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

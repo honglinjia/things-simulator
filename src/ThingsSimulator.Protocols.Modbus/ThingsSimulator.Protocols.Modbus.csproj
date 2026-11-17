@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Modbus 协议栈：主站/从站、MBAP/RTU 传输、功能码实现全部由 NModbus 提供 -->
+    <PackageReference Include="NModbus" Version="3.0.83" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThingsSimulator.Core\ThingsSimulator.Core.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.Abstractions\ThingsSimulator.Protocols.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

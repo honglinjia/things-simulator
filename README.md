@@ -1,0 +1,119 @@
+# ThingsSimulator · 工业协议模拟器
+
+> 主从双端，一屏联调。IEC 60870-5-104/101、Modbus TCP/RTU、裸串口全内置，无需任何硬件即可在本机跑通完整链路。
+
+基于 **.NET 10 + Avalonia 12** 的跨平台桌面应用，NativeAOT 发布，双击即用。
+
+![主页](docs/images/home.png)
+
+## 特性
+
+- **主从分离**：每个协议的主站与从站都是独立页面，可同时打开、同屏对照
+- **单开标签页**：同一菜单项只保留一个标签，重复点击只是激活已打开页面
+- **真实报文**：报文监视区显示收发原始帧（HEX）与协议解析结果，不是模拟文本
+- **点表编辑**：31 点标准点表（开关量 / 双点 / 归一化 / 标度化 / 浮点 / 电度），从站可增删改
+- **完整命令集**：104/101 支持总召、单点/双点遥控、三类设点、电度召唤、时钟同步；Modbus 支持 FC01/02/03/04/05/06/15/16
+- **多标签并行**：10 个界面随意组合，做对拷、跨协议对照、故障复现都方便
+- **无外部依赖**：AOT 单目录发布，目标机无需安装 .NET 运行时
+
+## 协议支持
+
+| 协议族 | 传输 | 角色 | 页面 |
+| --- | --- | --- | --- |
+| IEC 60870-5-104 | TCP（端口 2404） | 主站 / 从站 | 2 |
+| IEC 60870-5-101 | 串口 / TCP | 主站 / 从站 | 2 |
+| Modbus | TCP（MBAP）/ RTU（CRC16） | 主站 / 从站 | 4 |
+| 裸串口 | UART 文本帧 | 主站 / 从站 | 2 |
+
+### 界面预览
+
+| IEC 60870-5-104 主站 | Modbus TCP 主站 |
+| --- | --- |
+| ![](docs/images/iec104-master.png) | ![](docs/images/modbus-master.png) |
+
+| IEC 60870-5-101 从站 |
+| --- |
+| ![](docs/images/iec101-slave.png) |
+
+## 快速开始
+
+环境：.NET 10 SDK（Windows 10/11 或 Linux 桌面）
+
+```bash
+git clone https://gitee.com/honglin/things-simulator.git
+cd things-simulator
+
+# 编译并运行
+dotnet run --project src/ThingsSimulator.App
+
+# 或直接构建
+dotnet build ThingsSimulator.slnx -c Debug
+```
+
+**跑通一次 104 联调（本机自环）：**
+
+1. 左侧菜单 → `104 从站` → 点「启动连接」（默认监听 `2404`）；
+2. 左侧菜单 → `104 主站` → 目标地址填 `127.0.0.1:2404` → 点「启动连接」；
+3. 主站点「总召」，从站点位会同步到主站点表；
+4. 主站下发遥控/设点，从站报文区可见收到的命令，从站改值后主站侧值随之刷新。
+
+Modbus TCP、Modbus RTU（需虚拟串口对）、裸串口同理，先起从站再起主站。
+
+## AOT 发布
+
+```powershell
+pwsh tools/publish-aot.ps1
+```
+
+产物在 `publish/win-x64/`，典型组成：
+
+| 文件 | 大小 | 说明 |
+| --- | --- | --- |
+| `ThingsSimulator.exe` | ≈ 26 MB | 主程序（NativeAOT，含全部托管代码） |
+| `libSkiaSharp.dll` | ≈ 11 MB | 渲染后端 |
+| `libHarfBuzzSharp.dll` | ≈ 1.7 MB | 文本整形 |
+| `av_libglesv2.dll` | ≈ 5.1 MB | OpenGL 后端 |
+
+合计约 44 MB，**非单文件**：`PublishAot` 与 `PublishSingleFile` 在 .NET 10 下互斥，二者只能取其一。
+
+> 脚本会自动探测 MSVC / Windows SDK；若本机 Visual Studio 未安装 Windows SDK，
+> 会回退使用 NuGet 的 `Microsoft.Windows.SDK.CPP.x64` 与 MSVC `lib/onecore/x64` 组合。
+
+## 项目结构
+
+```
+src/
+├─ ThingsSimulator.App/                   入口 · DI · 插件注册 · 应用清单
+├─ ThingsSimulator.Core/                  领域模型 · 默认点表
+├─ ThingsSimulator.Protocols.Abstractions/ 协议契约（插件接口）
+├─ ThingsSimulator.Protocols.IEC60870/    101/104 主从（lib60870.NET）
+├─ ThingsSimulator.Protocols.Modbus/      TCP/RTU 主从（NModbus）
+├─ ThingsSimulator.Protocols.RawSerial/   裸串口主从
+└─ ThingsSimulator.UI/                    主窗口 · 10 套页面 · 主题令牌
+tools/publish-aot.ps1                     AOT 发布脚本
+docs/                                     组件说明 · 许可分析 · 截图
+```
+
+每个组件的职责、关键类型、依赖与扩展方式，见 **[docs/COMPONENTS.md](docs/COMPONENTS.md)**。
+
+## 扩展新协议
+
+只需三处改动，UI 与主窗口无需修改：
+
+1. `Program.cs` 里把新插件加入 `IProtocolPlugin[] plugins`；
+2. `Program.cs` 里为每个 `(ProtocolKind, Role)` 调用 `ViewModelFactory.Register(...)`；
+3. `App.axaml` 为新视图模型加一行 `DataTemplate`。
+
+`ProtocolCatalog` 会自动把它带进左侧菜单、主页统计卡、协议矩阵与快速开始。
+
+## 许可证
+
+原创代码以 **MIT** 发布，见 [LICENSE](LICENSE)。
+
+> ⚠️ **重要**：本项目依赖 `lib60870.NET`（**GPL-3.0-only**），它以静态链接方式编译进产物，
+> 因此任何**包含 IEC 60870-5 支持的可执行文件不得以 MIT 分发**，必须整体遵循 GPL-3.0；
+> 若需闭源商用，须向 MZ Automation 购买商业授权。
+> 其余依赖（Avalonia、Material.Avalonia、NModbus、SkiaSharp 等）均为 MIT / BSD 类许可，与 MIT 兼容。
+
+完整的依赖许可矩阵、冲突依据与四种处置方案，见 **[docs/LICENSING.md](docs/LICENSING.md)**；
+第三方组件版权声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。

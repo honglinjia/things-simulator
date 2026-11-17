@@ -1,0 +1,231 @@
+# 组件说明
+
+> 本文描述 ThingsSimulator 的分层结构、各程序集职责、依赖关系与扩展方式。
+> 许可证相关的结论见 [LICENSING.md](LICENSING.md)。
+
+## 1. 项目概览
+
+ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它把「主站」和「从站」拆成两个独立界面，
+在同一台机器上即可完成点表配置 → 链路建立 → 报文收发 → 时序验证的完整闭环，不需要任何真实设备。
+
+当前覆盖：
+
+| 协议族 | 传输方式 | 角色 | 界面数 |
+| --- | --- | --- | --- |
+| IEC 60870-5-104 | TCP（RFC 1006 / 端口 2404） | 主站 / 从站 | 2 |
+| IEC 60870-5-101 | 串口 / TCP | 主站 / 从站 | 2 |
+| Modbus | TCP（MBAP）、RTU（CRC16） | 主站 / 从站 | 4 |
+| 裸串口 | UART 文本帧 | 主站 / 从站 | 2 |
+
+合计 **3 个协议族、10 个独立页面**，内置 31 点标准点表（断路器 / 隔离开关 / 母线电压 / 线路电流 / 有功功率 / 电度）。
+
+## 2. 技术栈
+
+| 层 | 选型 | 版本 |
+| --- | --- | --- |
+| 运行时 | .NET | 10.0（SDK 11.x 可编译） |
+| 桌面框架 | Avalonia UI | 12.1.6 |
+| 视觉主题 | Material.Avalonia + 自研 `Theme.axaml` | 3.21.0 |
+| MVVM | CommunityToolkit.Mvvm（源生成） | 8.4.2 |
+| 依赖注入 | Microsoft.Extensions.DependencyInjection | 11.0.0 |
+| IEC 60870-5-101/104 | lib60870.NET | 2.3.0 |
+| Modbus TCP/RTU | NModbus | 3.0.83 |
+| 串口 | System.IO.Ports | 10.0.0 |
+| 发布形态 | NativeAOT（`win-x64`，非单文件） | — |
+
+## 3. 分层架构
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ ThingsSimulator.App        进程入口 / DI / 插件注册 / 主题装载 │
+└───────────────┬──────────────────────────────────────────────┘
+                │ 引用
+┌───────────────▼──────────────────────────────────────────────┐
+│ ThingsSimulator.UI        主窗口 · 标签页 · 10 套主从界面      │
+│                            ViewModel ↔ View（编译绑定）        │
+└───────────────┬──────────────────────────────────────────────┘
+                │ 只依赖抽象，不感知具体协议
+┌───────────────▼──────────────────────────────────────────────┐
+│ ThingsSimulator.Protocols.Abstractions                       │
+│   IProtocolPlugin / IProtocolSession / IMasterSession ...     │
+└───────┬───────────────┬───────────────┬──────────────────────┘
+        │               │               │
+┌───────▼──────┐ ┌──────▼───────┐ ┌─────▼────────┐
+│ Protocols.   │ │ Protocols.   │ │ Protocols.   │
+│ IEC60870     │ │ Modbus       │ │ RawSerial    │
+│ (lib60870)   │ │ (NModbus)    │ │ (SerialPort) │
+└───────┬──────┘ └──────┬───────┘ └─────┬────────┘
+        └───────────────┴───────────────┘
+                        │
+┌───────────────────────▼──────────────────────────────────────┐
+│ ThingsSimulator.Core   领域模型 · 默认点表工厂（无第三方依赖） │
+└──────────────────────────────────────────────────────────────┘
+```
+
+依赖方向单向向下：`Core` 不引用任何上层，`Abstractions` 只引用 `Core`，三个协议实现彼此不可见，
+`UI` 通过抽象与 `ViewModelFactory` 拿到具体会话，`App` 负责把协议实现「接线」进来。
+
+## 4. 组件逐个说明
+
+### 4.1 ThingsSimulator.Core
+
+领域模型与静态数据，**零第三方依赖**，可被任何层安全引用。
+
+| 文件 | 关键内容 |
+| --- | --- |
+| `Models/AppModels.cs` | `ProtocolKind`（104/101/ModbusTcp/ModbusRtu/RawSerial）、`StationRole`、`LinkState`、`PointKind`（布尔/双点/归一化/标度化/浮点/累计量）、`SessionConfig` 及其子类 `Iec60870Config` / `ModbusConfig` / `RawSerialConfig`、`PointItem`、`FrameLog`、`CommandReceived` |
+| `Services/PointTableFactory.cs` | 默认 31 点标准点表（IOA 分组：1–100 开关量、101–200 双点、1001+ 测量值、3001+ 浮点、4001+ 电度） |
+
+### 4.2 ThingsSimulator.Protocols.Abstractions
+
+协议插件契约。**新增一种协议只需让实现类满足这里的两三个接口。**
+
+| 类型 | 职责 |
+| --- | --- |
+| `IProtocolSession` | 会话统一契约：`StartAsync` / `StopAsync`、`State`、`Points`，以及 `StateChanged` / `PointChanged` / `PointRemoved` / `PointsCleared` / `FrameLogged` / `Notification` 六类事件 |
+| `IMasterSession` | 主站能力：总召、读、单点/双点遥控、归一化/标度化/短浮点设点、电度召唤、时钟同步 |
+| `ISlaveSession` | 从站能力：点位改值/翻转、增删点、清空，并对外抛 `CommandReceived` |
+| `IProtocolPlugin` | 插件描述：名称、`Variants`（协议 × 角色）、`CreateDefaultConfig`、`CreateSession` |
+| `ProtocolVariant` | 一条可打开的菜单项（如「104 主站」），含 `Kind` / `Role` / 标题 / 副标题 / 图标键 |
+| `ProtocolCatalog` | 静态插件目录，`App` 启动时 `Register(...)`，`UI` 读它生成左侧菜单与主页卡片 |
+
+### 4.3 ThingsSimulator.Protocols.IEC60870
+
+基于 **lib60870.NET** 封装 101/104 两套链路的主从行为。
+
+| 文件 | 说明 |
+| --- | --- |
+| `Iec60870Plugin.cs` | 声明 4 个变体（104/101 × 主/从）并创建对应会话 |
+| `IecSessionBase.cs` | 公共部分：点表快照、事件转发、报文日志、状态机、通知文案 |
+| `Iec104MasterSession.cs` / `Iec104SlaveSession.cs` | TCP 主站（主动连接、周期总召）/ 从站（监听、应答） |
+| `Iec101MasterSession.cs` / `Iec101SlaveSession.cs` | 串口或 TCP 承载的 101 平衡/非平衡链路 |
+| `IecAsduCodec.cs` | ASDU 类型解析，把原始帧翻译成报文区可读的描述（类型标识、COT、IOA、值） |
+
+> 该程序集是整个仓库**唯一引入 GPL-3.0 依赖**的地方，许可影响见 [LICENSING.md](LICENSING.md)。
+
+### 4.4 ThingsSimulator.Protocols.Modbus
+
+基于 **NModbus** 的 TCP / RTU 主从实现，并自建了一层帧旁路，用于**显示真实 HEX 报文**。
+
+| 文件 | 说明 |
+| --- | --- |
+| `ModbusPlugin.cs` | 4 个变体（TCP/RTU × 主/从），共用同一套界面 |
+| `ModbusSessionBase.cs` | 公共基类：点位模型映射（线圈 / 离散输入 / 保持寄存器 / 输入寄存器）、宽松读 / 严格写（非法地址抛 `InvalidModbusRequestException(0x02)`） |
+| `ModbusMasterSessionBase.cs` | 主站侧轮询与功能码下发；`IModbusMasterSession` 定义 UI 可调用的命令集 |
+| `ModbusSlaveSessionBase.cs` | 从站侧 `IModbusSlave.ApplyRequest` 驱动，把请求落到 `ISlaveDataStore` |
+| `ModbusTcpMasterSession.cs` / `ModbusTcpSlaveSession.cs` | MBAP 头封装、监听端口、连接管理 |
+| `ModbusRtuMasterSession.cs` / `ModbusRtuSlaveSession.cs` | CRC16 组帧、串口收发 |
+| `RtuTransport.cs` | 串口打开/关闭/参数应用，RTU 与裸串口共用同一套串口模型 |
+| `ModbusFraming.cs` | MBAP / RTU 组帧、CRC16 计算、异常 PDU、`TryResponseLength`（按功能码推算应答长度） |
+| `NModbusSupport.cs` | 共享 `ModbusFactory`、静默 `IModbusLogger`、`SimulatorDataStore`，以及核心的 `FrameLoggingStream` —— 包装 `NetworkStream` / `SerialPort.BaseStream`，按帧长切分后旁路到报文监视区 |
+
+### 4.5 ThingsSimulator.Protocols.RawSerial
+
+不解析协议的裸串口通道，用于把任意设备/脚本接进来做链路对照。
+
+| 文件 | 说明 |
+| --- | --- |
+| `RawSerialPlugin.cs` | 主/从两个变体 |
+| `SerialSessionBase.cs` | 串口参数、收发循环、HEX / 文本双视图、`FrameLog` 上报 |
+| `RawSerialMasterSession.cs` | 主动发送自定义帧，支持定时发送 |
+| `RawSerialSlaveSession.cs` | 回显或按规则自动应答 |
+
+### 4.6 ThingsSimulator.UI
+
+全部界面与视图模型。**只依赖 `Abstractions`，通过 `ViewModelFactory` 获得具体会话。**
+
+| 分组 | 文件 | 说明 |
+| --- | --- | --- |
+| 主窗口 | `Views/MainWindow.axaml(.cs)` | 70px 顶栏（品牌 / 协议胶囊 / 运行状态）、278px 左侧菜单、自绘标签栏、38px 状态栏、整窗点阵 + 双径向光晕 |
+| 主题 | `Styles/Theme.axaml` | 设计令牌：`PanelGradient`、`ElevGradient`、`TabActiveGradient`、`DotGridBrush`、`HeroGradient`、`SignalBarGradient`；卡片圆角 12–14 + 1px 描边 + inset 内高光；输入/按钮 32px 高 |
+| 主页 | `Views/HomeView.axaml` + `ViewModels/HomeViewModel.cs` | Hero 区 + 4 张统计卡 + 链路拓扑 + 协议矩阵 + 快速开始（10 入口）+ 使用提示；所有数据取自 `ProtocolCatalog`，与左侧菜单同源 |
+| 标签体系 | `ViewModels/WorkspaceTabViewModel.cs`、`SessionTabViewModel.cs` | 标签基类（标题、图标、强调色、`IsActive`）、会话标签（持有 `IProtocolSession` 并桥接事件） |
+| 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案 |
+| 主从基类 | `ViewModels/MasterViewModelBase.cs`、`SlaveViewModelBase.cs` | 点位集合与报文集合的线程安全同步、命令可用性、连接参数双向绑定 |
+| 具体页面 | `Iec104Master/Slave`、`Iec101Master/Slave`、`ModbusMaster/Slave`、`RawSerialMaster/Slave`（各一套 `.axaml` + VM） | 统一「页头卡 + 参数卡 + 主表 + 报文区」骨架，10 个页面各自独立 |
+| 工厂 | `ViewModels/ViewModelFactory.cs` | `(ProtocolKind, StationRole) → ViewModel` 注册表，`App` 启动时填充 |
+
+界面约定：全部启用编译绑定（`AvaloniaUseCompiledBindingsByDefault=true`），根节点与 `DataTemplate`
+必须标注 `x:DataType`；`DataGridColumn` 与 `$parent[Window]` 场景使用 `{ReflectionBinding}`。
+
+### 4.7 ThingsSimulator.App
+
+可执行入口，只做「接线」不做业务。
+
+| 文件 | 说明 |
+| --- | --- |
+| `Program.cs` | `ConfigureServices()`：注册 3 个协议插件 → `ProtocolCatalog.Register` → 逐条登记 `ViewModelFactory` → 注册 `MainWindowViewModel`；AOT 下保留 DI 描述符，避免裁剪 |
+| `App.axaml` | 装载主题资源，并为 9 个视图模型类型登记 `DataTemplate`（主页 + 8 类页面，Modbus TCP/RTU 复用） |
+| `app.manifest` | Windows 清单（DPI 感知、Win10/11 兼容声明） |
+| `ThingsSimulator.App.csproj` | Release 下 `PublishAot=true`、`TrimMode=full`、`IlcOptimizationPreference=Speed`、6 个 `TrimmerRootAssembly`、`RuntimeIdentifier=win-x64` |
+
+### 4.8 构建工具
+
+| 文件 | 说明 |
+| --- | --- |
+| `tools/publish-aot.ps1` | AOT 发布脚本。自动探测本机 MSVC / Windows SDK 工具链；若 VS 未安装 Windows SDK，则回退使用 NuGet 的 `Microsoft.Windows.SDK.CPP.x64` + MSVC `lib/onecore/x64`，并注入 `LIB` 与 `IlcUseEnvironmentalTools` / `CppLinker` / `CppLibCreator` 参数 |
+| `ThingsSimulator.slnx` | 新版解决方案文件（XML 格式），聚合 7 个项目 |
+
+## 5. 插件注册的三处改动点
+
+新增协议时**只需动这三处**，UI 与主窗口无需改动：
+
+1. `Program.cs` → 把新插件加入 `IProtocolPlugin[] plugins`；
+2. `Program.cs` → 为每个 `(Kind, Role)` 调用 `ViewModelFactory.Register(...)`；
+3. `App.axaml` → 为新视图模型加一行 `DataTemplate`（另外在 `.slnx` 里登记新项目）。
+
+`ProtocolCatalog` 会把它自动带进左侧菜单、主页统计卡、协议矩阵与快速开始。
+
+## 6. 运行时数据流
+
+```
+Session.StartAsync()
+   ├─ 链路建立 → StateChanged(Connected)  → 页头状态灯 / 状态栏
+   ├─ 收到帧    → FrameLoggingStream 切帧 → FrameLogged → 报文区（HEX + 解析）
+   └─ 值变化    → PointChanged(PointItem) → 点位表对应行刷新（IOA 匹配）
+
+UI 侧
+   ├─ 主站按钮 → IMasterSession.Send*Async() → 协议栈编码 → 链路
+   └─ 从站改值 → ISlaveSession.SetPointValue() → 点表 → 应答时上送
+```
+
+线程模型：协议线程只负责抛事件，`SessionTabViewModel` / `MasterViewModelBase` 统一
+`Dispatcher.UIThread.Post` 回主线程更新集合，避免跨线程操作 `ObservableCollection`。
+
+## 7. 目录结构
+
+```
+ThingsSimulator/
+├─ ThingsSimulator.slnx
+├─ src/
+│  ├─ ThingsSimulator.App/                  入口 · DI · 插件注册 · 清单
+│  ├─ ThingsSimulator.Core/                 模型 · 默认点表
+│  ├─ ThingsSimulator.Protocols.Abstractions/ 协议契约
+│  ├─ ThingsSimulator.Protocols.IEC60870/   101/104 主从（lib60870.NET）
+│  ├─ ThingsSimulator.Protocols.Modbus/     TCP/RTU 主从（NModbus）
+│  ├─ ThingsSimulator.Protocols.RawSerial/  裸串口主从
+│  └─ ThingsSimulator.UI/                   主窗口 · 10 套页面 · 主题
+├─ tools/publish-aot.ps1                    AOT 发布脚本
+├─ docs/
+│  ├─ COMPONENTS.md                         本文
+│  ├─ LICENSING.md                          许可证与冲突分析
+│  └─ images/                               README 用截图
+├─ LICENSE                                  MIT（仅覆盖原创代码）
+└─ THIRD-PARTY-NOTICES.md                   第三方组件许可声明
+```
+
+## 8. 构建
+
+```bash
+# 调试构建
+dotnet build ThingsSimulator.slnx -c Debug
+
+# 运行
+dotnet run --project src/ThingsSimulator.App
+
+# AOT 发布（产物落在 publish/win-x64）
+pwsh tools/publish-aot.ps1
+```
+
+AOT 发布后的典型产物：`ThingsSimulator.exe`（约 26 MB）+ `libSkiaSharp.dll` +
+`libHarfBuzzSharp.dll` + `av_libglesv2.dll`，合计约 44 MB，无需安装 .NET 运行时。

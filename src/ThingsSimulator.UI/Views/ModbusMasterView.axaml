@@ -1,0 +1,217 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ThingsSimulator.UI.Views.ModbusMasterView"
+        x:DataType="vm:ModbusMasterViewModel"
+        xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI">
+
+    <Grid RowDefinitions="Auto,Auto,*,212" Margin="14">
+
+        <!-- ==================== 页面头 ==================== -->
+        <Border Classes="page-head" Grid.Row="0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Grid Width="42" Height="42">
+                        <Border CornerRadius="11" Background="#1B1440" BorderBrush="#A78BFA" BorderThickness="1"/>
+                        <Border CornerRadius="11" Background="{DynamicResource ViolentGradient}" Opacity="0.20"/>
+                        <TextBlock Text="M" FontSize="17" FontWeight="Bold" Foreground="#EDE4FF"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Modbus 主站" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Border Classes="pill" Background="#1A1533" BorderBrush="#54418E" VerticalAlignment="Center">
+                                <TextBlock Text="MASTER" Classes="badge" Foreground="#C4B5FD"/>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="4,0,0,0">
+                                <Ellipse Width="6" Height="6" Fill="#34D399" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="#8FA6C4" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="MODBUS TCP / RTU · NMODBUS 标准功能码 · 线圈与寄存器读写" Classes="eyebrow"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="启动连接" Classes="accent" Command="{Binding StartCommand}"/>
+                    <Button Content="停止" Classes="danger" Command="{Binding StopCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 连接参数 ==================== -->
+        <Border Classes="card" Grid.Row="1" Margin="0,10,0,0" Padding="16,13">
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="3" Height="13" Background="{DynamicResource VioletBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <TextBlock Text="连接参数" Classes="h2" VerticalAlignment="Center"/>
+                        <TextBlock Text="LINK PARAMETERS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="MBAP / RTU CRC16，按链路方式选用对应字段" Classes="dim" VerticalAlignment="Center"/>
+                </Grid>
+
+                <Border Height="1" Background="#132234"/>
+
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="14">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="链路方式" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Transports}" SelectedItem="{Binding Transport}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="目标 IP" Classes="field-label"/>
+                        <TextBox Text="{Binding Host}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                        <TextBlock Text="端口" Classes="field-label"/>
+                        <TextBox Text="{Binding Port}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="5">
+                        <TextBlock Text="站号" Classes="field-label"/>
+                        <TextBox Text="{Binding SlaveId}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                        <TextBlock Text="轮询周期 (ms)" Classes="field-label"/>
+                        <TextBox Text="{Binding PollIntervalMs}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="5" Spacing="5">
+                        <TextBlock Text="串口" Classes="field-label"/>
+                        <TextBox Text="{Binding SerialPort}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="6" Spacing="5">
+                        <TextBlock Text="波特率" Classes="field-label"/>
+                        <TextBox Text="{Binding BaudRate}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="7" Spacing="5">
+                        <TextBlock Text="校验" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Parities}" SelectedItem="{Binding Parity}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="14">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="数据位" Classes="field-label"/>
+                        <TextBox Text="{Binding DataBits}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="停止位" Classes="field-label"/>
+                        <TextBox Text="{Binding StopBits}"/>
+                    </StackPanel>
+                    <Border Grid.Column="2" Grid.ColumnSpan="3" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                        <CheckBox Content="自动轮询读取" IsChecked="{Binding AutoPoll}" Foreground="{DynamicResource TextPrimary}"/>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ==================== 点位 + 命令 ==================== -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,306" Margin="0,10,0,0">
+            <Border Classes="panel">
+                <Grid RowDefinitions="42,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,0,14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Border Width="3" Height="14" Background="{DynamicResource VioletBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                            <TextBlock Text="实时数据监视" Classes="h2" VerticalAlignment="Center"/>
+                            <TextBlock Text="REGISTERS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="线圈 / 离散输入 / 保持寄存器 / 输入寄存器" Classes="dim" VerticalAlignment="Center"/>
+                    </Grid>
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Points}" SelectedItem="{Binding SelectedPoint}"
+                              DoubleTapped="PointsGrid_DoubleTapped" x:Name="PointsGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="地址" Binding="{ReflectionBinding IoA}" Width="70"/>
+                            <DataGridTextColumn Header="名称" Binding="{ReflectionBinding Name}" Width="2*"/>
+                            <DataGridTextColumn Header="类型" Binding="{ReflectionBinding KindText}" Width="120"/>
+                            <DataGridTextColumn Header="当前值" Binding="{ReflectionBinding Value}" Width="110"/>
+                            <DataGridTextColumn Header="品质" Binding="{ReflectionBinding Good}" Width="60"/>
+                            <DataGridTextColumn Header="时标" Binding="{ReflectionBinding Time}" Width="150"/>
+                            <DataGridTextColumn Header="来源" Binding="{ReflectionBinding Source}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <Border Classes="panel" Grid.Column="1" Margin="10,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14" Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Width="3" Height="14" Background="{DynamicResource VioletBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                            <TextBlock Text="功能码命令" Classes="h2" VerticalAlignment="Center"/>
+                            <TextBlock Text="FUNCTIONS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                        </StackPanel>
+
+                        <Border Classes="subcard"><StackPanel Spacing="8">
+                            <TextBlock Text="读取 (01 / 02 / 03 / 04)" Classes="h3"/>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="起始地址" Classes="field-label"/>
+                                    <TextBox Text="{Binding StartAddress}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="数量" Classes="field-label"/>
+                                    <TextBox Text="{Binding Quantity}"/>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="自动轮询" IsChecked="{Binding AutoPoll}"/>
+                            <UniformGrid Columns="2" Rows="2">
+                                <Button Content="01 读线圈" Command="{Binding ReadCoilsCommand}" Margin="0,0,5,5" HorizontalAlignment="Stretch"/>
+                                <Button Content="02 读离散输入" Command="{Binding ReadDiscreteCommand}" Margin="5,0,0,5" HorizontalAlignment="Stretch"/>
+                                <Button Content="03 读保持寄存器" Command="{Binding ReadHoldingCommand}" Margin="0,5,5,0" HorizontalAlignment="Stretch"/>
+                                <Button Content="04 读输入寄存器" Command="{Binding ReadInputRegsCommand}" Margin="5,5,0,0" HorizontalAlignment="Stretch"/>
+                            </UniformGrid>
+                        </StackPanel></Border>
+
+                        <Border Classes="subcard"><StackPanel Spacing="8">
+                            <TextBlock Text="写入 (05 / 06)" Classes="h3"/>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="地址" Classes="field-label"/>
+                                    <TextBox Text="{Binding WriteAddress}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="数值" Classes="field-label"/>
+                                    <TextBox Text="{Binding WriteValue}"/>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="线圈合（未勾选为分）" IsChecked="{Binding WriteOn}"/>
+                            <Button Content="05 写单线圈" Command="{Binding WriteCoilCommand}" HorizontalAlignment="Stretch"/>
+                            <Button Content="06 写单寄存器" Classes="accent" Command="{Binding WriteRegisterCommand}" HorizontalAlignment="Stretch"/>
+                        </StackPanel></Border>
+
+                        <TextBlock Text="提示：双击左侧点位可将地址填入命令目标" Classes="dim" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ==================== 报文监视 ==================== -->
+        <Border Classes="panel" Grid.Row="3" Margin="0,10,0,0">
+            <Grid RowDefinitions="42,*">
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,0,14,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Border Width="3" Height="14" Background="#FBBF24" CornerRadius="2" VerticalAlignment="Center"/>
+                        <TextBlock Text="报文监视" Classes="h2" VerticalAlignment="Center"/>
+                        <TextBlock Text="FRAME MONITOR" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="#22D3EE"/>
+                            <TextBlock Text="RX" FontSize="10" Foreground="#7EA0C0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="#A78BFA"/>
+                            <TextBlock Text="TX" FontSize="10" Foreground="#7EA0C0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Frames}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="时间" Binding="{ReflectionBinding Time}" Width="130"/>
+                        <DataGridTextColumn Header="方向" Binding="{ReflectionBinding Direction}" Width="80"/>
+                        <DataGridTextColumn Header="说明" Binding="{ReflectionBinding Text}" Width="*"/>
+                        <DataGridTextColumn Header="HEX" Binding="{ReflectionBinding Bytes}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

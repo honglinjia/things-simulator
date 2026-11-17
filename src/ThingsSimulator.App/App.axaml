@@ -1,0 +1,43 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
+             xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
+             xmlns:views="clr-namespace:ThingsSimulator.UI.Views;assembly=ThingsSimulator.UI"
+             x:Class="ThingsSimulator.App.App">
+
+    <Application.Styles>
+        <themes:MaterialTheme BaseTheme="Dark" PrimaryColor="Cyan" SecondaryColor="Teal"/>
+        <StyleInclude Source="avares://ThingsSimulator.UI/Styles/Theme.axaml"/>
+    </Application.Styles>
+
+    <!-- 每个协议/角色对应独立界面 -->
+    <Application.DataTemplates>
+        <DataTemplate DataType="vm:HomeViewModel">
+            <views:HomeView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Iec104MasterViewModel">
+            <views:Iec104MasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Iec104SlaveViewModel">
+            <views:Iec104SlaveView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Iec101MasterViewModel">
+            <views:Iec101MasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Iec101SlaveViewModel">
+            <views:Iec101SlaveView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:ModbusMasterViewModel">
+            <views:ModbusMasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:ModbusSlaveViewModel">
+            <views:ModbusSlaveView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:RawSerialMasterViewModel">
+            <views:RawSerialMasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:RawSerialSlaveViewModel">
+            <views:RawSerialSlaveView/>
+        </DataTemplate>
+    </Application.DataTemplates>
+</Application>

@@ -1,0 +1,38 @@
+# ---------- .NET ----------
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+*.suo
+*.userprefs
+project.lock.json
+project.fragment.lock.json
+artifacts/
+*.binlog
+
+# 测试/工装输出的 NuGet 缓存
+.nuget/
+TestResults/
+
+# ---------- IDE / 工具 ----------
+.vs/
+.idea/
+.vscode/
+*.DotSettings.user
+*.sln.docstates
+
+# ---------- 构建产物（AOT 发布目录，体积大，不入库） ----------
+publish/
+runtimes/
+*.pdb
+
+# ---------- 操作系统 ----------
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---------- 本地临时/验证脚本 ----------
+.scratch/
+*.local.json

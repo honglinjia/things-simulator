@@ -1,0 +1,231 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ThingsSimulator.UI.Views.Iec104MasterView"
+             x:DataType="vm:Iec104MasterViewModel"
+             xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI">
+
+    <Grid RowDefinitions="Auto,Auto,*,212" Margin="14">
+
+        <!-- ==================== 页面头 ==================== -->
+        <Border Classes="page-head" Grid.Row="0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Grid Width="42" Height="42">
+                        <Border CornerRadius="11" Background="#08313F" BorderBrush="#22D3EE" BorderThickness="1"/>
+                        <Border CornerRadius="11" Background="{DynamicResource AccentGradientV}" Opacity="0.18"/>
+                        <TextBlock Text="N" FontSize="17" FontWeight="Bold" Foreground="#C9F7FF"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="104 主站" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Border Classes="pill" Background="#0B2A36" BorderBrush="#1E6E70" VerticalAlignment="Center">
+                                <TextBlock Text="MASTER" Classes="badge" Foreground="#67E8F9"/>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="4,0,0,0">
+                                <Ellipse Width="6" Height="6" Fill="#34D399" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="#8FA6C4" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="IEC 60870-5-104 · TCP 客户端 · 主动总召与命令下发" Classes="eyebrow"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="启动连接" Classes="accent" Command="{Binding StartCommand}"/>
+                    <Button Content="停止" Classes="danger" Command="{Binding StopCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 连接参数 ==================== -->
+        <Border Classes="card" Grid.Row="1" Margin="0,10,0,0" Padding="16,13">
+            <StackPanel Spacing="11">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="3" Height="13" Background="{DynamicResource AccentBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                        <TextBlock Text="连接参数" Classes="h2" VerticalAlignment="Center"/>
+                        <TextBlock Text="CONNECTION PARAMETERS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="修改后点击「启动连接」生效" Classes="dim" VerticalAlignment="Center"/>
+                </Grid>
+
+                <Border Height="1" Background="#132234"/>
+
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="14" RowSpacing="10">
+
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="主站 IP" Classes="field-label"/>
+                        <TextBox Text="{Binding Host}" ToolTip.Tip="从站 IP 地址"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="端口" Classes="field-label"/>
+                        <TextBox Text="{Binding Port}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                        <TextBlock Text="公共地址" Classes="field-label"/>
+                        <TextBox Text="{Binding CommonAddress}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="5">
+                        <TextBlock Text="QOI" Classes="field-label"/>
+                        <TextBox Text="{Binding Qoi}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                        <TextBlock Text="源地址" Classes="field-label"/>
+                        <TextBox Text="0" IsReadOnly="True"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="5" Spacing="5">
+                        <TextBlock Text="CA 字节" Classes="field-label"/>
+                        <TextBox Text="{Binding SizeOfCa}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="6" Spacing="5">
+                        <TextBlock Text="IOA 字节" Classes="field-label"/>
+                        <TextBox Text="{Binding SizeOfIoa}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="7" Spacing="5">
+                        <TextBlock Text="ASDU 上限" Classes="field-label"/>
+                        <TextBox Text="{Binding MaxAsduLength}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Spacing="5">
+                        <TextBlock Text="T0 (s)" Classes="field-label"/>
+                        <TextBox Text="{Binding T0}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                        <TextBlock Text="T1 (s)" Classes="field-label"/>
+                        <TextBox Text="{Binding T1}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="5">
+                        <TextBlock Text="T2 (s)" Classes="field-label"/>
+                        <TextBox Text="{Binding T2}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="3" Spacing="5">
+                        <TextBlock Text="T3 (s)" Classes="field-label"/>
+                        <TextBox Text="{Binding T3}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="4" Spacing="5">
+                        <TextBlock Text="K" Classes="field-label"/>
+                        <TextBox Text="{Binding K}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="5" Spacing="5">
+                        <TextBlock Text="W" Classes="field-label"/>
+                        <TextBox Text="{Binding W}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="6" Spacing="5">
+                        <TextBlock Text="召唤周期 (s)" Classes="field-label"/>
+                        <TextBox Text="{Binding InterrogationPeriodSec}"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Grid.Column="7" Classes="subcard" Padding="10,7" VerticalAlignment="Bottom">
+                        <CheckBox Content="自动总召唤" IsChecked="{Binding AutoInterrogation}"
+                                  Foreground="{DynamicResource TextPrimary}"/>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ==================== 点位 + 命令 ==================== -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,306" Margin="0,10,0,0">
+            <Border Classes="panel">
+                <Grid RowDefinitions="42,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,0,14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Border Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                            <TextBlock Text="实时点位监视" Classes="h2" VerticalAlignment="Center"/>
+                            <TextBlock Text="POINTS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="双击点位行可将 IOA 填入命令目标" Classes="dim" VerticalAlignment="Center"/>
+                    </Grid>
+                    <DataGrid x:Name="PointsGrid" Grid.Row="1" ItemsSource="{Binding Points}"
+                              SelectedItem="{Binding SelectedPoint}" DoubleTapped="PointsGrid_DoubleTapped">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="IOA" Binding="{ReflectionBinding IoA}" Width="70"/>
+                            <DataGridTextColumn Header="名称" Binding="{ReflectionBinding Name}" Width="2*"/>
+                            <DataGridTextColumn Header="类型" Binding="{ReflectionBinding KindText}" Width="110"/>
+                            <DataGridTextColumn Header="当前值" Binding="{ReflectionBinding Value}" Width="110"/>
+                            <DataGridTextColumn Header="品质" Binding="{ReflectionBinding Good}" Width="60"/>
+                            <DataGridTextColumn Header="时标" Binding="{ReflectionBinding Time}" Width="150"/>
+                            <DataGridTextColumn Header="来源" Binding="{ReflectionBinding Source}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <Border Classes="panel" Grid.Column="1" Margin="10,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14" Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Width="3" Height="14" Background="{DynamicResource VioletBrush}" CornerRadius="2" VerticalAlignment="Center"/>
+                            <TextBlock Text="命令下发" Classes="h2" VerticalAlignment="Center"/>
+                            <TextBlock Text="COMMAND" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="目标 IOA" Classes="field-label"/>
+                            <TextBox Text="{Binding IoA}"/>
+                        </StackPanel>
+
+                        <Border Classes="subcard"><StackPanel Spacing="8">
+                            <TextBlock Text="总召唤 / 读取" Classes="h3"/>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="QOI" Classes="field-label"/>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBox Text="{Binding Qoi}"/>
+                                    <Button Grid.Column="1" Content="总召唤" Classes="accent" Margin="6,0,0,0"
+                                            Command="{Binding InterrogateCommand}"/>
+                                </Grid>
+                            </StackPanel>
+                            <Button Content="读命令 C_RD" Command="{Binding ReadCommand}" HorizontalAlignment="Stretch"/>
+                        </StackPanel></Border>
+
+                        <Border Classes="subcard"><StackPanel Spacing="8">
+                            <TextBlock Text="控制命令" Classes="h3"/>
+                            <CheckBox Content="单点合 / 分（未勾选为分）" IsChecked="{Binding CommandOn}"/>
+                            <Button Content="下发单点命令 C_SC" Classes="accent" Command="{Binding SingleCommandCommand}" HorizontalAlignment="Stretch"/>
+                            <ComboBox SelectedIndex="{Binding DoubleState}" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="1 · 分闸"/>
+                                <ComboBoxItem Content="2 · 合闸"/>
+                            </ComboBox>
+                            <Button Content="下发双点命令 C_DC" Command="{Binding DoubleCommandCommand}" HorizontalAlignment="Stretch"/>
+                        </StackPanel></Border>
+
+                        <Button Content="时钟同步 C_CS" Command="{Binding ClockSyncCommand}" HorizontalAlignment="Stretch"/>
+                        <TextBlock Text="提示：双击左侧点位行自动填入 IOA" Classes="dim" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ==================== 报文监视 ==================== -->
+        <Border Classes="panel" Grid.Row="3" Margin="0,10,0,0">
+            <Grid RowDefinitions="42,*">
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,0,14,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Border Width="3" Height="14" Background="#FBBF24" CornerRadius="2" VerticalAlignment="Center"/>
+                        <TextBlock Text="报文监视" Classes="h2" VerticalAlignment="Center"/>
+                        <TextBlock Text="FRAME MONITOR" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="#22D3EE"/>
+                            <TextBlock Text="RX 接收" FontSize="10" Foreground="#7EA0C0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="#A78BFA"/>
+                            <TextBlock Text="TX 发送" FontSize="10" Foreground="#7EA0C0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Frames}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="时间" Binding="{ReflectionBinding Time}" Width="130"/>
+                        <DataGridTextColumn Header="方向" Binding="{ReflectionBinding Direction}" Width="80"/>
+                        <DataGridTextColumn Header="说明" Binding="{ReflectionBinding Text}" Width="*"/>
+                        <DataGridTextColumn Header="HEX" Binding="{ReflectionBinding Bytes}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

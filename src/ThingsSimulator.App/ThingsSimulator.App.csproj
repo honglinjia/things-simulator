@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ThingsSimulator</AssemblyName>
+    <RootNamespace>ThingsSimulator.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- ==================== NativeAOT 发布（仅 Release） ====================
+       AOT 产物 = 原生 exe + Skia/HarfBuzz/ANGLE 三个原生库（这三者没有静态库可链）。
+       Debug 配置保持普通托管构建，便于 F5 调试与被测试工程引用。 -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishAot>true</PublishAot>
+    <!-- 裁剪：AOT 默认全裁剪 -->
+    <TrimMode>full</TrimMode>
+    <IlcOptimizationPreference>Speed</IlcOptimizationPreference>
+    <IlcGenerateCompleteTypeMetadata>false</IlcGenerateCompleteTypeMetadata>
+    <EventSourceSupport>false</EventSourceSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <StripSymbols>true</StripSymbols>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <!-- 已知且已验证的裁剪/ AOT 告警：
+         IL2026 / IL3050 = DataGrid 列与 $parent 命令使用的 ReflectiveBinding（AOT 下实测正常，
+                           且本项目程序集全部 TrimmerRootAssembly 保留成员）；
+         IL2035 = Material.Styles 引用未安装的 Material.Avalonia.TreeDataGrid（本项目不用 TreeDataGrid）。 -->
+    <NoWarn>$(NoWarn);IL2026;IL3050;IL2035</NoWarn>
+
+    <!-- 不产出任何符号文件：ILCompiler 原生 PDB 与 SkiaSharp 包内 PDB 合计约 200 MB -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <CopyDebugSymbolFilesFromPackages>false</CopyDebugSymbolFilesFromPackages>
+  </PropertyGroup>
+
+  <!-- 本项目程序集保留全部成员：DataGrid 列与 $parent 命令仍走反射绑定 -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="ThingsSimulator.Core" />
+    <TrimmerRootAssembly Include="ThingsSimulator.UI" />
+    <TrimmerRootAssembly Include="ThingsSimulator.Protocols.Abstractions" />
+    <TrimmerRootAssembly Include="ThingsSimulator.Protocols.IEC60870" />
+    <TrimmerRootAssembly Include="ThingsSimulator.Protocols.Modbus" />
+    <TrimmerRootAssembly Include="ThingsSimulator.Protocols.RawSerial" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ThingsSimulator.UI\ThingsSimulator.UI.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.Abstractions\ThingsSimulator.Protocols.Abstractions.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.IEC60870\ThingsSimulator.Protocols.IEC60870.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.Modbus\ThingsSimulator.Protocols.Modbus.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.RawSerial\ThingsSimulator.Protocols.RawSerial.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Material.Avalonia" Version="3.21.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>
