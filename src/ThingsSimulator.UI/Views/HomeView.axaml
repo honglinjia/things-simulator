@@ -8,15 +8,47 @@
     <UserControl.Styles>
         <!-- 拓扑节点 -->
         <Style Selector="Border.node">
-            <Setter Property="Background" Value="#0D2033"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="16,12"/>
-            <Setter Property="MinWidth" Value="132"/>
+            <Setter Property="Padding" Value="16,13"/>
+            <Setter Property="MinWidth" Value="136"/>
+            <Setter Property="BoxShadow" Value="0 8 22 0 #4D02070F, inset 0 1 0 0 #12FFFFFF"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0.4,1">
+                        <GradientStop Color="#102437" Offset="0"/>
+                        <GradientStop Color="#0A1625" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style Selector="Border.link-line">
-            <Setter Property="Height" Value="1"/>
+            <Setter Property="Height" Value="2"/>
+            <Setter Property="CornerRadius" Value="1"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- 协议矩阵卡片：悬停轻微上浮 -->
+        <Style Selector="Border.proto-panel">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Background" Value="#0D1B2C"/>
+            <Setter Property="BorderBrush" Value="#1E3A58"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BoxShadow" Value="0 8 22 0 #4D02070F, inset 0 1 0 0 #0EFFFFFF"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.16"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.16"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.proto-panel:pointerover">
+            <Setter Property="Background" Value="#112742"/>
+            <Setter Property="BorderBrush" Value="#3A7BA8"/>
+            <Setter Property="RenderTransform" Value="translateY(-3px)"/>
+            <Setter Property="BoxShadow" Value="0 18 36 0 #73020A14, inset 0 1 0 0 #16FFFFFF"/>
         </Style>
     </UserControl.Styles>
 
@@ -97,7 +129,7 @@
                     <Grid ColumnDefinitions="*,Auto" Margin="28,24,26,24">
                         <StackPanel Spacing="12" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="9">
-                                <Border Width="3" Height="13" CornerRadius="2" Background="#22D3EE" VerticalAlignment="Center"/>
+                                <Border Classes="sect-mark" Background="#22D3EE"/>
                                 <TextBlock Text="THINGS SIMULATOR  /  INDUSTRIAL PROTOCOL LAB" Classes="eyebrow" VerticalAlignment="Center"/>
                             </StackPanel>
 
@@ -202,14 +234,22 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:HomeStat">
-                        <Border Classes="stat-card" Margin="0,0,12,0">
+                        <Border Classes="stat-card" Margin="0,0,12,0" ClipToBounds="True">
                             <Grid RowDefinitions="Auto,Auto">
-                                <Border Height="3" CornerRadius="2" Background="{Binding Color}" Opacity="0.9"
-                                        VerticalAlignment="Top" Margin="0,0,0,8" HorizontalAlignment="Stretch"/>
-                                <StackPanel Grid.Row="1" Spacing="1">
-                                    <TextBlock Text="{Binding Value}" FontSize="26" FontWeight="Bold" Foreground="{Binding Color}"/>
-                                    <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
-                                </StackPanel>
+                                <!-- 顶端强调条：贴边出血，读完即是一条数据刻度 -->
+                                <Border Height="2" Background="{Binding Color}" Opacity="0.85"
+                                        Margin="-16,-13,-16,12" VerticalAlignment="Top" HorizontalAlignment="Stretch"/>
+                                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{Binding Value}" FontSize="27" FontWeight="Bold"
+                                                   Foreground="{Binding Color}" LetterSpacing="0.6"/>
+                                        <TextBlock Text="{Binding Label}" FontSize="11" Foreground="#8AA1BD"
+                                                   LetterSpacing="0.3"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding Code}" Classes="eyebrow"
+                                               FontSize="8.5" VerticalAlignment="Top" Margin="0,6,0,0"
+                                               HorizontalAlignment="Right" Opacity="0.75"/>
+                                </Grid>
                             </Grid>
                         </Border>
                     </DataTemplate>
@@ -217,11 +257,11 @@
             </ItemsControl>
 
             <!-- ==================== 链路拓扑 ==================== -->
-            <Border Classes="panel" Padding="18,16" Background="#0A1728">
+            <Border Classes="panel" Padding="18,16">
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="9">
-                        <Border Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="2" VerticalAlignment="Center"/>
-                        <TextBlock Text="联调链路模型" Classes="h2" VerticalAlignment="Center"/>
+                        <Border Classes="sect-mark" Background="{DynamicResource AccentBrush}"/>
+                        <TextBlock Text="联调链路模型" Classes="section" VerticalAlignment="Center"/>
                         <TextBlock Text="LINK TOPOLOGY" FontSize="9.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="6,1,0,0"/>
                     </StackPanel>
 
@@ -252,8 +292,8 @@
                                     </LinearGradientBrush>
                                 </Border.Background>
                             </Border>
-                            <Border Background="#0A1728" Padding="8,2" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                    BorderBrush="#1E3A58" BorderThickness="1" CornerRadius="4">
+                            <Border Background="#0A1421" Padding="9,2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    BorderBrush="#24405C" BorderThickness="1" CornerRadius="4">
                                 <TextBlock Text="TCP · RTU · SERIAL" FontSize="9.5" Foreground="#7FA3C4"/>
                             </Border>
                             <Ellipse Classes="pulse" Width="8" Height="8" Fill="#67E8F9"
@@ -261,9 +301,10 @@
                         </Grid>
 
                         <!-- 中间标签 -->
-                        <Border Grid.Column="2" Classes="node" BorderBrush="#3A4E86" MinWidth="112">
-                            <StackPanel Spacing="4" HorizontalAlignment="Center">
-                                <TextBlock Text="ASDU / PDU" FontSize="10" Foreground="#8FA6C9" HorizontalAlignment="Center"/>
+                        <Border Grid.Column="2" Classes="node" BorderBrush="#4B3F86" MinWidth="118" Padding="16,11">
+                            <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                <TextBlock Text="ASDU / PDU" FontSize="9" Foreground="#8E86C4" HorizontalAlignment="Center"
+                                           LetterSpacing="1"/>
                                 <TextBlock Text="报文交互" FontSize="12" FontWeight="SemiBold" Foreground="#DCE9FB" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Border>
@@ -303,8 +344,8 @@
             <!-- ==================== 协议矩阵 ==================== -->
             <StackPanel Spacing="10">
                 <StackPanel Orientation="Horizontal" Spacing="9">
-                    <Border Width="3" Height="14" Background="{DynamicResource AccentBrush}" CornerRadius="2" VerticalAlignment="Center"/>
-                    <TextBlock Text="协议矩阵" Classes="h2" VerticalAlignment="Center"/>
+                    <Border Classes="sect-mark" Background="{DynamicResource AccentBrush}"/>
+                    <TextBlock Text="协议矩阵" Classes="section" VerticalAlignment="Center"/>
                     <TextBlock Text="PROTOCOL MATRIX" FontSize="9.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="6,1,0,0"/>
                     <TextBlock Text="点击任意入口直接打开对应界面" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="10,1,0,0"/>
                 </StackPanel>
@@ -317,12 +358,10 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:HomeProtocolCard">
-                            <Border Margin="0,0,12,0" CornerRadius="12" ClipToBounds="True"
-                                    Background="#0E1D31" BorderBrush="#1E3A58" BorderThickness="1"
-                                    BoxShadow="0 6 20 0 #050D18">
+                            <Border Classes="proto-panel" Margin="0,0,12,0">
                                 <StackPanel Spacing="0">
                                     <!-- 顶部彩色条 -->
-                                    <Border Height="3" Background="{Binding Color}" Opacity="0.85"/>
+                                    <Border Height="2" Background="{Binding Color}" Opacity="0.9"/>
                                     <StackPanel Spacing="12" Margin="16,14,16,14">
                                         <Grid ColumnDefinitions="Auto,*">
                                             <Border Width="38" Height="38" CornerRadius="10" Background="{Binding Color}"
@@ -331,14 +370,15 @@
                                                                         Weight="1.55" Width="24" Height="24"
                                                                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
-                                            <StackPanel Grid.Column="1" Spacing="2" Margin="11,0,0,0" VerticalAlignment="Center">
+                                            <StackPanel Grid.Column="1" Spacing="1" Margin="11,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource TextPrimary}"/>
-                                                <TextBlock Text="{Binding Code}" FontSize="9.5" Foreground="{DynamicResource TextMuted}"/>
+                                                           Foreground="#EAF3FE"/>
+                                                <TextBlock Text="{Binding Code}" FontSize="9" Foreground="{DynamicResource TextMuted}"
+                                                           LetterSpacing="0.8"/>
                                             </StackPanel>
                                         </Grid>
-                                        <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"
-                                                   TextWrapping="Wrap" MinHeight="46"/>
+                                        <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="#93A9C4"
+                                                   TextWrapping="Wrap" MinHeight="46" LineHeight="18"/>
                                         <Border Height="1" Background="#1B304D"/>
                                         <ItemsControl ItemsSource="{Binding Pages}">
                                             <ItemsControl.ItemsPanel>
@@ -370,8 +410,8 @@
             <!-- ==================== 快速开始 ==================== -->
             <StackPanel Spacing="10">
                 <StackPanel Orientation="Horizontal" Spacing="9">
-                    <Border Width="3" Height="14" Background="#A78BFA" CornerRadius="2" VerticalAlignment="Center"/>
-                    <TextBlock Text="快速开始" Classes="h2" VerticalAlignment="Center"/>
+                    <Border Classes="sect-mark" Background="#A78BFA"/>
+                    <TextBlock Text="快速开始" Classes="section" VerticalAlignment="Center"/>
                     <TextBlock Text="QUICK LAUNCH" FontSize="9.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="6,1,0,0"/>
                 </StackPanel>
                 <Border Classes="panel" Padding="14">
@@ -395,7 +435,8 @@
                                         </Border>
                                         <StackPanel Grid.Column="1" Spacing="1" Margin="9,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
-                                            <TextBlock Text="{Binding RoleLabel}" FontSize="9.5" Foreground="{Binding Color}" Opacity="0.8"/>
+                                            <TextBlock Text="{Binding RoleLabel}" FontSize="10" Foreground="{Binding Color}"
+                                                       Opacity="0.92" LetterSpacing="0.3"/>
                                         </StackPanel>
                                     </Grid>
                                 </Button>

@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
-             xmlns:controls="clr-namespace:ThingsSimulator.UI.Controls;assembly=ThingsSimulator.UI"
+        xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
+        xmlns:controls="clr-namespace:ThingsSimulator.UI.Controls;assembly=ThingsSimulator.UI"
         x:Class="ThingsSimulator.UI.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="ThingsSimulator · 物联网协议模拟器"
@@ -14,125 +14,142 @@
     </Design.DataContext>
 
     <Grid>
-        <!-- ==================== 背景光场 ==================== -->
+        <!-- ==================== 背景：深空 + 双色光场 + 点阵 ==================== -->
         <Grid IsHitTestVisible="False" ClipToBounds="True">
-            <Border Background="{DynamicResource DotGridBrush}" Opacity="0.10"/>
-            <Ellipse Width="900" Height="900" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-520,-320,0">
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#050A12" Offset="0"/>
+                        <GradientStop Color="#04070D" Offset="0.55"/>
+                        <GradientStop Color="#05080F" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Border Background="{DynamicResource DotGridBrush}" Opacity="0.08"/>
+            <Ellipse Width="980" Height="980" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-560,-340,0">
                 <Ellipse.Fill>
                     <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
-                        <GradientStop Color="#2E22D3EE" Offset="0"/>
-                        <GradientStop Color="#0F22D3EE" Offset="0.5"/>
+                        <GradientStop Color="#3322D3EE" Offset="0"/>
+                        <GradientStop Color="#1222D3EE" Offset="0.48"/>
                         <GradientStop Color="#0022D3EE" Offset="1"/>
                     </RadialGradientBrush>
                 </Ellipse.Fill>
             </Ellipse>
-            <Ellipse Width="760" Height="760" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-300,0,0,-380">
+            <Ellipse Width="820" Height="820" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-340,0,0,-440">
                 <Ellipse.Fill>
                     <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
-                        <GradientStop Color="#268B5CF6" Offset="0"/>
-                        <GradientStop Color="#0C8B5CF6" Offset="0.55"/>
+                        <GradientStop Color="#2E8B5CF6" Offset="0"/>
+                        <GradientStop Color="#0E8B5CF6" Offset="0.5"/>
                         <GradientStop Color="#008B5CF6" Offset="1"/>
                     </RadialGradientBrush>
                 </Ellipse.Fill>
             </Ellipse>
         </Grid>
 
-        <Grid RowDefinitions="70,*,38">
-            <!-- ==================== 顶部标题栏 ==================== -->
+        <Grid RowDefinitions="66,*,34">
+
+            <!-- ==================== 顶部品牌栏 ==================== -->
             <Border Grid.Row="0" x:Name="HeaderBar" Background="{DynamicResource HeaderGradient}"
-                    BorderBrush="#16304C" BorderThickness="0,0,0,1">
-                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="20,0">
+                    BorderBrush="#112131" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="18,0,16,0">
 
                     <!-- 品牌 -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="13" VerticalAlignment="Center">
-                        <Grid Width="40" Height="40">
-                            <Border CornerRadius="11" Background="#08313F" BorderBrush="#22D3EE" BorderThickness="1"/>
-                            <Border CornerRadius="11" Background="{DynamicResource AccentGradientV}" Opacity="0.16"/>
-                            <TextBlock Text="TS" FontSize="15" FontWeight="Bold" Foreground="#C9F7FF"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" LetterSpacing="0.5"/>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <Grid Width="38" Height="38">
+                            <Border CornerRadius="10" Background="#07222C" BorderBrush="#1B6C80" BorderThickness="1"/>
+                            <Border CornerRadius="10" Background="{DynamicResource AccentGradientV}" Opacity="0.22"/>
+                            <Border CornerRadius="10" BorderBrush="#3D22D3EE" BorderThickness="1" Margin="2"/>
+                            <TextBlock Text="TS" FontSize="14" FontWeight="Bold" Foreground="#D6FBFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" LetterSpacing="0.4"/>
                         </Grid>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="ThingsSimulator" FontSize="17.5" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextPrimary}" LetterSpacing="0.2"/>
-                            <TextBlock Text="物联网协议模拟器 · PROTOCOL LAB" Classes="eyebrow"/>
+                        <StackPanel Spacing="1" VerticalAlignment="Center">
+                            <TextBlock Text="ThingsSimulator" FontSize="16.5" FontWeight="SemiBold"
+                                       Foreground="#F0F7FF" LetterSpacing="0.2"/>
+                            <TextBlock Text="PROTOCOL LAB · 物联网协议模拟器" Classes="eyebrow"/>
                         </StackPanel>
                     </StackPanel>
 
-                    <Border Grid.Column="1" Width="1" Height="30" Background="#1A3350" Margin="22,0"/>
+                    <Border Grid.Column="1" Width="1" Height="26" Background="#182C42" Margin="20,0"/>
 
-                    <!-- 协议概览胶囊 -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Border Classes="pill" Background="#0B2334" BorderBrush="#1F5168">
+                    <!-- 协议概览 -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Border Classes="pill" Background="#0A1F2C" BorderBrush="#1C4A5E" Padding="10,3">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Ellipse Width="5" Height="5" Fill="#22D3EE" VerticalAlignment="Center"/>
                                 <TextBlock Text="IEC 60870-5-104 / 101" Classes="pill-text" Foreground="#8FE4F5"/>
                             </StackPanel>
                         </Border>
-                        <Border Classes="pill">
+                        <Border Classes="pill" Background="#12112B" BorderBrush="#3A3468" Padding="10,3">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Ellipse Width="5" Height="5" Fill="#A78BFA" VerticalAlignment="Center"/>
-                                <TextBlock Text="MODBUS TCP / RTU" Classes="pill-text"/>
+                                <TextBlock Text="MODBUS TCP / RTU" Classes="pill-text" Foreground="#C9BCFB"/>
                             </StackPanel>
                         </Border>
-                        <Border Classes="pill">
+                        <Border Classes="pill" Background="#0A1F1A" BorderBrush="#1F5344" Padding="10,3">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Ellipse Width="5" Height="5" Fill="#34D399" VerticalAlignment="Center"/>
-                                <TextBlock Text="RAW SERIAL" Classes="pill-text"/>
+                                <TextBlock Text="RAW SERIAL" Classes="pill-text" Foreground="#8DE9C4"/>
                             </StackPanel>
                         </Border>
-                        <Border Classes="pill" Background="#0A1B2C">
+                        <Border Classes="pill" Background="#0A1622" BorderBrush="#1A2C3F" Padding="10,3">
                             <TextBlock Text="本地虚拟链路" Classes="pill-text"/>
                         </Border>
                     </StackPanel>
 
                     <!-- 运行状态 -->
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Ellipse Classes="pulse" Width="7" Height="7" Fill="#34D399"/>
-                            <TextBlock Text="SYSTEM READY" FontSize="10.5" FontWeight="SemiBold"
-                                       Foreground="#34D399" LetterSpacing="0.8" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <Border Width="1" Height="22" Background="#1A3350"/>
-                        <Border Classes="pill" Background="#0A1828">
-                            <TextBlock Text=".NET 10" Classes="pill-text" FontSize="9.5" Foreground="#6A87AB"/>
+                        <Border Classes="pill" Background="#081C17" BorderBrush="#1B5140" Padding="10,4">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Ellipse Classes="pulse" Width="6" Height="6" Fill="#34D399" VerticalAlignment="Center"/>
+                                <TextBlock Text="SYSTEM READY" FontSize="10" FontWeight="SemiBold"
+                                           Foreground="#4FE3B0" LetterSpacing="0.9" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="ClockText" Text="--:--:--" Classes="mono" FontSize="11.5"
+                                   Foreground="#6E8AAA" VerticalAlignment="Center"/>
+                        <Border Width="1" Height="20" Background="#182C42"/>
+                        <Border Classes="pill" Background="#0A1622" BorderBrush="#1A2C3F">
+                            <TextBlock Text=".NET 10" Classes="pill-text" FontSize="9.5" Foreground="#7A93B2"/>
                         </Border>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- ==================== 主体 ==================== -->
-            <Grid Grid.Row="1" ColumnDefinitions="278,*">
+            <Grid Grid.Row="1" ColumnDefinitions="282,*">
 
                 <!-- 左侧导航 -->
                 <Border Grid.Column="0" x:Name="NavRoot" Background="{DynamicResource SidebarGradient}"
-                        BorderBrush="#12233A" BorderThickness="0,0,1,0">
+                        BorderBrush="#101D2C" BorderThickness="0,0,1,0">
                     <Grid RowDefinitions="Auto,*,Auto">
 
-                        <!-- 导航标题 -->
-                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="18,18,16,12">
-                            <StackPanel Spacing="3">
-                                <TextBlock Text="协议导航" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,16,14,12">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="协议导航" FontSize="14.5" FontWeight="SemiBold"
+                                           Foreground="#E4EFFC" LetterSpacing="0.2"/>
                                 <TextBlock Text="PROTOCOL NAVIGATOR" Classes="eyebrow"/>
                             </StackPanel>
-                            <Border Grid.Column="1" Classes="pill" Background="#0C1E31" VerticalAlignment="Top">
-                                <TextBlock Text="{Binding MenuGroups.Count, StringFormat='{}{0} 协议族'}" Classes="pill-text"/>
+                            <Border Grid.Column="1" Classes="pill" Background="#0B1929" VerticalAlignment="Top" Margin="0,2,0,0">
+                                <TextBlock Text="{Binding MenuGroups.Count, StringFormat='{}{0} 协议族'}" Classes="pill-text" FontSize="10"/>
                             </Border>
                         </Grid>
 
                         <!-- 菜单分组 -->
-                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Padding="12,0,10,10">
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Padding="10,0,8,10">
                             <ItemsControl ItemsSource="{Binding MenuGroups}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:MenuGroup">
-                                        <StackPanel Spacing="6" Margin="0,0,0,14">
+                                        <StackPanel Spacing="5" Margin="0,0,0,12">
                                             <!-- 分组头 -->
-                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0,4,0">
-                                                <Border Width="3" Height="12" CornerRadius="2" Background="{DynamicResource AccentBrush}"
-                                                        VerticalAlignment="Center" Opacity="0.9"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
-                                                           Foreground="#BBD2EA" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="6,2,6,2">
+                                                <Border Width="3" Height="11" CornerRadius="2"
+                                                        Background="{DynamicResource AccentBrush}"
+                                                        VerticalAlignment="Center" Opacity="0.75"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold"
+                                                           Foreground="#A9C2DC" Margin="9,0,0,0" VerticalAlignment="Center"
+                                                           LetterSpacing="0.4"/>
                                                 <TextBlock Grid.Column="2" Text="{Binding Code}" Classes="eyebrow"
-                                                           VerticalAlignment="Center" LetterSpacing="0.8"/>
+                                                           VerticalAlignment="Center" LetterSpacing="0.9" FontSize="9"/>
                                             </Grid>
 
                                             <!-- 菜单项 -->
@@ -142,20 +159,24 @@
                                                         <Button Classes="menu-card" Classes.sel="{Binding IsSelected}"
                                                                 Command="{ReflectionBinding $parent[Window].DataContext.OpenCommand}"
                                                                 CommandParameter="{Binding Variant}"
-                                                                ToolTip.Tip="{Binding Subtitle}">
+                                                                ToolTip.Tip="{Binding Subtitle}"
+                                                                Padding="0" CornerRadius="10">
                                                             <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-                                                                <!-- 选中指示条 -->
-                                                                <Border Width="2" Height="26" CornerRadius="1"
+                                                                <!-- 选中指示条：贴住卡片左沿 -->
+                                                                <Border Width="3" CornerRadius="0,2,2,0"
                                                                         Background="{DynamicResource AccentBrush}"
-                                                                        IsVisible="{Binding IsSelected}" Margin="0,0,7,0"/>
-                                                                <Border Grid.Column="1" Width="32" Height="32" CornerRadius="9"
+                                                                        IsVisible="{Binding IsSelected}"
+                                                                        VerticalAlignment="Stretch"
+                                                                        BoxShadow="0 0 10 0 #8022D3EE"/>
+                                                                <Border Grid.Column="1" Width="34" Height="34" CornerRadius="9"
                                                                         BorderBrush="{Binding BadgeColor}"
                                                                         BorderThickness="1" VerticalAlignment="Center"
+                                                                        Margin="10,0,0,0"
                                                                         ClipToBounds="True">
                                                                     <Border.Background>
-                                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.65,1">
-                                                                            <GradientStop Color="#172B42" Offset="0"/>
-                                                                            <GradientStop Color="#0A1626" Offset="1"/>
+                                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
+                                                                            <GradientStop Color="#152A42" Offset="0"/>
+                                                                            <GradientStop Color="#091522" Offset="1"/>
                                                                         </LinearGradientBrush>
                                                                     </Border.Background>
                                                                     <controls:ProtocolGlyph Variant="{Binding Variant}"
@@ -165,18 +186,20 @@
                                                                                             VerticalAlignment="Center"
                                                                                             IsHitTestVisible="False"/>
                                                                 </Border>
-                                                                <StackPanel Grid.Column="2" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                                <StackPanel Grid.Column="2" Spacing="1" Margin="11,0,0,0" VerticalAlignment="Center">
                                                                     <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
-                                                                               Foreground="{DynamicResource TextPrimary}"/>
-                                                                    <StackPanel Orientation="Horizontal" Spacing="5">
-                                                                        <TextBlock Text="{Binding Protocol}" FontSize="9.5" Foreground="#5F7A9B"/>
-                                                                        <TextBlock Text="·" FontSize="9.5" Foreground="#3F5674"/>
-                                                                        <TextBlock Text="{Binding RoleLabel}" FontSize="9.5" Foreground="{Binding RoleColor}"/>
+                                                                               Foreground="#E2EEFB"/>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                        <TextBlock Text="{Binding Protocol}" FontSize="9" Foreground="#5C7796"
+                                                                                   LetterSpacing="0.5"/>
+                                                                        <TextBlock Text="·" FontSize="9" Foreground="#3A4F6B"/>
+                                                                        <TextBlock Text="{Binding RoleLabel}" FontSize="9" Foreground="{Binding RoleColor}"
+                                                                                   Opacity="0.85"/>
                                                                     </StackPanel>
                                                                 </StackPanel>
-                                                                <Border Grid.Column="3" Width="6" Height="6" CornerRadius="3"
+                                                                <Border Grid.Column="3" Width="5" Height="5" CornerRadius="3"
                                                                         Background="{Binding BadgeColor}" VerticalAlignment="Center"
-                                                                        Margin="6,0,2,0" IsVisible="{Binding IsOpen}"/>
+                                                                        Margin="6,0,4,0" IsVisible="{Binding IsOpen}" Opacity="0.9"/>
                                                             </Grid>
                                                         </Button>
                                                     </DataTemplate>
@@ -188,15 +211,15 @@
                             </ItemsControl>
                         </ScrollViewer>
 
-                        <!-- 侧栏底部信息 -->
-                        <Border Grid.Row="2" Background="#080F19" BorderBrush="#12233A" BorderThickness="0,1,0,0" Padding="16,10">
+                        <!-- 侧栏底部 -->
+                        <Border Grid.Row="2" Background="#060C14" BorderBrush="#101D2C" BorderThickness="0,1,0,0" Padding="15,9">
                             <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="lib60870.NET · NModbus" Classes="dim"/>
-                                    <TextBlock Text="内置协议栈 · 离线可用" FontSize="9.5" Foreground="#455C7B"/>
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="lib60870.NET · NModbus" FontSize="10" Foreground="#63809F"/>
+                                    <TextBlock Text="内置协议栈 · 离线可用" FontSize="9" Foreground="#4A617E"/>
                                 </StackPanel>
-                                <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center">
-                                    <TextBlock Text="v1.0.0" Classes="pill-text" Foreground="#7E93B1"/>
+                                <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center" Padding="7,2">
+                                    <TextBlock Text="v1.0.0" Classes="pill-text" FontSize="9" Foreground="#7E93B1"/>
                                 </Border>
                             </Grid>
                         </Border>
@@ -204,28 +227,28 @@
                 </Border>
 
                 <!-- 右侧工作区 -->
-                <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="14,12,14,10">
+                <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="14,11,14,9">
 
                     <!-- 标签栏 -->
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,2,10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="1,0,1,9">
                         <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
                             <ItemsControl ItemsSource="{Binding Tabs}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" Spacing="6"/>
+                                        <StackPanel Orientation="Horizontal" Spacing="4"/>
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WorkspaceTabViewModel">
-                                        <!-- 标签：整块可点，关闭键叠在右侧留白上，避免按钮嵌套 -->
-                                        <Grid Margin="0,0,6,0" HorizontalAlignment="Left">
+                                        <!-- 整块可点，关闭键叠在右侧留白上，避免按钮嵌套 -->
+                                        <Grid HorizontalAlignment="Left">
                                             <Button Classes="tab" Classes.active="{Binding IsActive}"
                                                     Command="{ReflectionBinding $parent[Window].DataContext.SelectTabCommand}"
                                                     CommandParameter="{Binding}">
                                                 <StackPanel Orientation="Horizontal" Spacing="7">
-                                                    <Border Width="17" Height="17" CornerRadius="4" Background="#0C1E31"
+                                                    <Border Width="18" Height="18" CornerRadius="5" Background="#0A1928"
                                                             BorderBrush="{Binding TabAccent}" BorderThickness="1"
-                                                            VerticalAlignment="Center">
+                                                            VerticalAlignment="Center" Opacity="0.95">
                                                         <controls:ProtocolGlyph Variant="{Binding Variant}"
                                                                                 Accent="{Binding TabAccent}"
                                                                                 Weight="1.9"
@@ -235,11 +258,11 @@
                                                                                 IsHitTestVisible="False"/>
                                                     </Border>
                                                     <TextBlock Text="{Binding DisplayTitle}" VerticalAlignment="Center"/>
-                                                    <Border Width="18" IsVisible="{Binding IsClosable}"/>
+                                                    <Border Width="17" IsVisible="{Binding IsClosable}"/>
                                                 </StackPanel>
                                             </Button>
                                             <Button Content="✕" Classes="tab-close" VerticalAlignment="Center"
-                                                    HorizontalAlignment="Right" Margin="0,0,6,0"
+                                                    HorizontalAlignment="Right" Margin="0,0,5,0"
                                                     IsVisible="{Binding IsClosable}"
                                                     Command="{ReflectionBinding $parent[Window].DataContext.CloseTabCommand}"
                                                     CommandParameter="{Binding}"/>
@@ -249,39 +272,59 @@
                             </ItemsControl>
                         </ScrollViewer>
 
-                        <Border Grid.Column="1" Classes="pill" Background="#0A1828" VerticalAlignment="Center" Margin="10,0,0,0">
-                            <TextBlock Text="{Binding Tabs.Count, StringFormat='活动会话 {0}'}" Classes="pill-text"/>
+                        <Border Grid.Column="1" Classes="pill" Background="#0A1622" BorderBrush="#1A2C3F"
+                                VerticalAlignment="Center" Margin="10,0,0,0" Padding="9,3">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="4" Height="4" Fill="#22D3EE" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Tabs.Count, StringFormat='活动会话 {0}'}" Classes="pill-text" FontSize="10"/>
+                            </StackPanel>
                         </Border>
                     </Grid>
 
-                    <!-- 页面内容 -->
-                    <Border Grid.Row="1" Background="#080F1A" BorderBrush="#17293E" BorderThickness="1"
-                            CornerRadius="14" ClipToBounds="True"
-                            BoxShadow="0 14 40 0 #55020810, inset 0 1 0 0 #0DFFFFFF">
-                        <ContentControl Content="{Binding SelectedTab}"/>
+                    <!-- 页面内容框 -->
+                    <Border Grid.Row="1" Background="#070E17" BorderBrush="#152539" BorderThickness="1"
+                            CornerRadius="13" ClipToBounds="True"
+                            BoxShadow="0 18 46 0 #73010610, inset 0 1 0 0 #0FFFFFFF">
+                        <Grid>
+                            <!-- 工作区环境光：让页面卡片浮起来，而不是贴在纯黑底上 -->
+                            <Ellipse Width="1100" Height="520" HorizontalAlignment="Center" VerticalAlignment="Top"
+                                     Margin="0,-300,0,0" IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+                                        <GradientStop Color="#1C22D3EE" Offset="0"/>
+                                        <GradientStop Color="#0A22D3EE" Offset="0.55"/>
+                                        <GradientStop Color="#0022D3EE" Offset="1"/>
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <ContentControl Content="{Binding SelectedTab}"/>
+                        </Grid>
                     </Border>
                 </Grid>
             </Grid>
 
             <!-- ==================== 底部状态栏 ==================== -->
-            <Border Grid.Row="2" Background="#070D16" BorderBrush="#12233A" BorderThickness="0,1,0,0">
-                <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,0">
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Ellipse Width="6" Height="6" Fill="#34D399"/>
-                        <TextBlock Text="{Binding SelectedStatus}" FontSize="11" Foreground="#8FA6C4" VerticalAlignment="Center"/>
+            <Border Grid.Row="2" Background="#060B13" BorderBrush="#101D2C" BorderThickness="0,1,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="16,0">
+                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Ellipse Width="5" Height="5" Fill="#34D399"/>
+                        <TextBlock Text="{Binding SelectedStatus}" FontSize="10.5" Foreground="#8FA6C4" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
                                 HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding SelectedSubtitle}" FontSize="10.5" Foreground="#4E6788"
+                        <TextBlock Text="{Binding SelectedSubtitle}" FontSize="10" Foreground="#4E6788"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <TextBlock Text="主从分离 · 单开标签" FontSize="10" Foreground="#455C7B" VerticalAlignment="Center"/>
-                        <Border Width="1" Height="14" Background="#152A42"/>
-                        <TextBlock Text="LOCAL MODE" FontSize="10" Foreground="#22D3EE" Opacity="0.7"
-                                   VerticalAlignment="Center" LetterSpacing="0.6"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="主从分离 · 单开标签" FontSize="9.5" Foreground="#435A79" VerticalAlignment="Center"/>
+                        <Border Width="1" Height="12" Background="#152A42"/>
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <Ellipse Width="4" Height="4" Fill="#22D3EE" Opacity="0.9"/>
+                            <TextBlock Text="LOCAL MODE" FontSize="9.5" Foreground="#4FC9DD" Opacity="0.8"
+                                       VerticalAlignment="Center" LetterSpacing="0.8"/>
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>

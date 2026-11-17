@@ -6,7 +6,7 @@ using ThingsSimulator.Protocols.Abstractions;
 namespace ThingsSimulator.UI.ViewModels;
 
 /// <summary>主页统计卡数据。</summary>
-public sealed record HomeStat(string Value, string Label, string Color);
+public sealed record HomeStat(string Value, string Label, string Color, string Code);
 
 /// <summary>主页协议卡中的一个可打开页面入口。</summary>
 public sealed class HomeLaunchItem
@@ -61,10 +61,10 @@ public partial class HomeViewModel : WorkspaceTabViewModel
 
         Stats = new[]
         {
-            new HomeStat(ProtocolCatalog.All.Count.ToString(), "协议族", "#22D3EE"),
-            new HomeStat(ProtocolCatalog.AllVariants().Count().ToString(), "独立页面", "#A78BFA"),
-            new HomeStat(PointTableFactory.CreateDefault().Count.ToString(), "内置点位", "#34D399"),
-            new HomeStat("2", "主从模式", "#FBBF24")
+            new HomeStat(ProtocolCatalog.All.Count.ToString(), "协议族", "#22D3EE", "FAMILIES"),
+            new HomeStat(ProtocolCatalog.AllVariants().Count().ToString(), "独立页面", "#A78BFA", "PAGES"),
+            new HomeStat(PointTableFactory.CreateDefault().Count.ToString(), "内置点位", "#34D399", "POINTS"),
+            new HomeStat("2", "主从模式", "#FBBF24", "ROLES")
         };
 
         ProtocolCards = ProtocolCatalog.All.Select(BuildCard).ToList();

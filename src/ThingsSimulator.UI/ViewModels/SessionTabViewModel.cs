@@ -30,6 +30,9 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
         session.Notification += OnNotification;
 
         foreach (var point in session.Points) Points.Add(point);
+
+        Frames.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasFrames));
+        Events.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasEvents));
     }
 
     protected IProtocolSession Session => _session;
@@ -38,6 +41,12 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
     public ObservableCollection<PointItem> Points { get; } = new();
     public ObservableCollection<FrameLog> Frames { get; } = new();
     public ObservableCollection<string> Events { get; } = new();
+
+    /// <summary>报文区是否已有内容：无内容时界面展示占位提示，避免大片空黑区。</summary>
+    public bool HasFrames => Frames.Count > 0;
+
+    /// <summary>事件区是否已有内容。</summary>
+    public bool HasEvents => Events.Count > 0;
 
     /// <summary>
     /// 实时曲线。首次访问才创建（只有主站页面绑定了它），
