@@ -10,8 +10,8 @@ public sealed class RawSerialPlugin : IProtocolPlugin
 
     public IReadOnlyList<ProtocolVariant> Variants { get; } = new[]
     {
-        new ProtocolVariant(ProtocolKind.RawSerial, StationRole.Master, "串口 主站", "文本帧 · 周期发送与接收", "SerialPort"),
-        new ProtocolVariant(ProtocolKind.RawSerial, StationRole.Slave,  "串口 从站", "文本帧 · 回显与自动应答", "Usb")
+        new ProtocolVariant(ProtocolKind.RawSerial, StationRole.Master, "串口 主站", "文本帧 · 周期发送与接收"),
+        new ProtocolVariant(ProtocolKind.RawSerial, StationRole.Slave,  "串口 从站", "文本帧 · 回显与自动应答")
     };
 
     public SessionConfig CreateDefaultConfig(ProtocolVariant variant)

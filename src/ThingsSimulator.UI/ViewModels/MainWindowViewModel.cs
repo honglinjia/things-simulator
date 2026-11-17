@@ -6,16 +6,14 @@ using ThingsSimulator.Protocols.Abstractions;
 
 namespace ThingsSimulator.UI.ViewModels;
 
-/// <summary>左侧菜单项：自绘卡片，无外部图标控件依赖。</summary>
+/// <summary>左侧菜单项：自绘卡片，图标由 <c>ProtocolGlyph</c> 按协议变体绘制。</summary>
 public sealed partial class MenuItem : ObservableObject
 {
     public MenuItem(
-        ProtocolVariant variant,
-        string glyph, string badgeColor, string protocol, string roleLabel,
+        ProtocolVariant variant, string badgeColor, string protocol, string roleLabel,
         string roleColor, string title, string subtitle)
     {
         Variant = variant;
-        Glyph = glyph;
         BadgeColor = badgeColor;
         Protocol = protocol;
         RoleLabel = roleLabel;
@@ -25,7 +23,6 @@ public sealed partial class MenuItem : ObservableObject
     }
 
     public ProtocolVariant Variant { get; }
-    public string Glyph { get; }
     public string BadgeColor { get; }
     public string Protocol { get; }
     public string RoleLabel { get; }
@@ -82,15 +79,6 @@ public partial class MainWindowViewModel : ObservableObject
     private static MenuItem CreateMenuItem(ProtocolVariant v)
     {
         bool isMaster = v.Role == StationRole.Master;
-        // 徽章：104=N，101=S，Modbus=M，裸串口=RS
-        string glyph = v.Kind switch
-        {
-            ProtocolKind.Iec60870_104 => "N",
-            ProtocolKind.Iec60870_101 => "S",
-            ProtocolKind.ModbusTcp or ProtocolKind.ModbusRtu => "M",
-            ProtocolKind.RawSerial => "RS",
-            _ => "?"
-        };
         string protocol = v.Kind switch
         {
             ProtocolKind.Iec60870_104 => "104",
@@ -102,7 +90,6 @@ public partial class MainWindowViewModel : ObservableObject
         };
         return new MenuItem(
             v,
-            glyph,
             isMaster ? "#22D3EE" : "#A78BFA",
             protocol,
             isMaster ? "主站" : "从站",

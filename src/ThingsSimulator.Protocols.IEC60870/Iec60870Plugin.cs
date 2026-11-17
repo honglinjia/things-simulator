@@ -13,10 +13,10 @@ public sealed class Iec60870Plugin : IProtocolPlugin
 
     public IReadOnlyList<ProtocolVariant> Variants { get; } = new[]
     {
-        new ProtocolVariant(ProtocolKind.Iec60870_104, StationRole.Master, "104 主站", "TCP 客户端 · 监视与控制", "LanConnect"),
-        new ProtocolVariant(ProtocolKind.Iec60870_104, StationRole.Slave,  "104 从站", "TCP 服务端 · 点位模拟", "Lan"),
-        new ProtocolVariant(ProtocolKind.Iec60870_101, StationRole.Master, "101 主站", "串口 · 轮询与命令", "SerialPort"),
-        new ProtocolVariant(ProtocolKind.Iec60870_101, StationRole.Slave,  "101 从站", "串口 · 点位模拟", "Usb")
+        new ProtocolVariant(ProtocolKind.Iec60870_104, StationRole.Master, "104 主站", "TCP 客户端 · 监视与控制"),
+        new ProtocolVariant(ProtocolKind.Iec60870_104, StationRole.Slave,  "104 从站", "TCP 服务端 · 点位模拟"),
+        new ProtocolVariant(ProtocolKind.Iec60870_101, StationRole.Master, "101 主站", "串口 · 轮询与命令"),
+        new ProtocolVariant(ProtocolKind.Iec60870_101, StationRole.Slave,  "101 从站", "串口 · 点位模拟")
     };
 
     public SessionConfig CreateDefaultConfig(ProtocolVariant variant)

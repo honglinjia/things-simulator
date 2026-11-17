@@ -11,16 +11,14 @@ public sealed record HomeStat(string Value, string Label, string Color);
 /// <summary>主页协议卡中的一个可打开页面入口。</summary>
 public sealed class HomeLaunchItem
 {
-    public HomeLaunchItem(ProtocolVariant variant, string glyph, string color, string roleLabel)
+    public HomeLaunchItem(ProtocolVariant variant, string color, string roleLabel)
     {
         Variant = variant;
-        Glyph = glyph;
         Color = color;
         RoleLabel = roleLabel;
     }
 
     public ProtocolVariant Variant { get; }
-    public string Glyph { get; }
     public string Color { get; }
     public string RoleLabel { get; }
     public string Title => Variant.Title;
@@ -30,18 +28,20 @@ public sealed class HomeLaunchItem
 /// <summary>主页协议概览卡。</summary>
 public sealed class HomeProtocolCard
 {
-    public HomeProtocolCard(string name, string code, string glyph, string color, string description)
+    public HomeProtocolCard(string name, string code, ProtocolVariant variant, string color, string description)
     {
         Name = name;
         Code = code;
-        Glyph = glyph;
+        Variant = variant;
         Color = color;
         Description = description;
     }
 
     public string Name { get; }
     public string Code { get; }
-    public string Glyph { get; }
+
+    /// <summary>该协议族的代表变体，供图标控件取图形（颜色仍用 Color）。</summary>
+    public ProtocolVariant Variant { get; }
     public string Color { get; }
     public string Description { get; }
     public List<HomeLaunchItem> Pages { get; } = new();
@@ -72,17 +72,17 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         {
             bool isMaster = v.Role == StationRole.Master;
             string color = isMaster ? "#22D3EE" : "#A78BFA";
-            string glyph = v.Kind switch
-            {
-                ProtocolKind.Iec60870_104 => "N",
-                ProtocolKind.Iec60870_101 => "S",
-                ProtocolKind.ModbusTcp or ProtocolKind.ModbusRtu => "M",
-                ProtocolKind.RawSerial => "RS",
-                _ => "?"
-            };
-            return new HomeLaunchItem(v, glyph, color, RoleHint(v));
+            return new HomeLaunchItem(v, color, RoleHint(v));
         }).ToList();
     }
+
+    /// <summary>链路拓扑图里的两个示意节点（取 104 的主/从各一个）。</summary>
+    public ProtocolVariant LinkMasterVariant => Find(ProtocolKind.Iec60870_104, StationRole.Master);
+
+    public ProtocolVariant LinkSlaveVariant => Find(ProtocolKind.Iec60870_104, StationRole.Slave);
+
+    private static ProtocolVariant Find(ProtocolKind kind, StationRole role) =>
+        ProtocolCatalog.AllVariants().First(v => v.Kind == kind && v.Role == role);
 
     /// <summary>快速入口的第二行说明：用传输/工作方式替代重复的「主站/从站」。</summary>
     private static string RoleHint(ProtocolVariant v) => (v.Kind, v.Role) switch
@@ -107,13 +107,6 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         _ => "IEC 60870-5"
     };
 
-    private static string CardGlyph(string name) => name switch
-    {
-        "Modbus" => "M",
-        "裸串口" => "RS",
-        _ => "N"
-    };
-
     private static string CardColor(string name) => name switch
     {
         "Modbus" => "#A78BFA",
@@ -133,7 +126,7 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         var card = new HomeProtocolCard(
             plugin.Name,
             CardCode(plugin.Name),
-            CardGlyph(plugin.Name),
+            plugin.Variants[0],
             CardColor(plugin.Name),
             CardDescription(plugin.Name));
 
@@ -141,15 +134,8 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         {
             bool isMaster = v.Role == StationRole.Master;
             string color = isMaster ? "#22D3EE" : "#A78BFA";
-            string glyph = v.Kind switch
-            {
-                ProtocolKind.Iec60870_104 => "N",
-                ProtocolKind.Iec60870_101 => "S",
-                ProtocolKind.ModbusTcp or ProtocolKind.ModbusRtu => "M",
-                ProtocolKind.RawSerial => "RS",
-                _ => "?"
-            };
-            card.Pages.Add(new HomeLaunchItem(v, glyph, color, isMaster ? "主站" : "从站"));        }
+            card.Pages.Add(new HomeLaunchItem(v, color, isMaster ? "主站" : "从站"));
+        }
         return card;
     }
 

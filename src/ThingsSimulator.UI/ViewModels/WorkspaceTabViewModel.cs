@@ -21,8 +21,6 @@ public abstract partial class WorkspaceTabViewModel : ObservableObject, IDisposa
     public string DisplayTitle => Title;
     public string Subtitle { get; }
 
-    /// <summary>标签栏左侧的短标识（协议徽标字符），主页为空。</summary>
-    public virtual string TabGlyph => string.Empty;
     public virtual bool IsClosable => true;
 
     /// <summary>标签强调色：主站青、从站紫，主页取默认青。</summary>

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
+             xmlns:controls="clr-namespace:ThingsSimulator.UI.Controls;assembly=ThingsSimulator.UI"
         x:Class="ThingsSimulator.UI.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="ThingsSimulator · 物联网协议模拟器"
@@ -147,12 +148,22 @@
                                                                 <Border Width="2" Height="26" CornerRadius="1"
                                                                         Background="{DynamicResource AccentBrush}"
                                                                         IsVisible="{Binding IsSelected}" Margin="0,0,7,0"/>
-                                                                <Border Grid.Column="1" Width="30" Height="30" CornerRadius="8"
-                                                                        Background="#0D1F33" BorderBrush="{Binding BadgeColor}"
-                                                                        BorderThickness="1" VerticalAlignment="Center" Opacity="0.95">
-                                                                    <TextBlock Text="{Binding Glyph}" FontSize="12" FontWeight="Bold"
-                                                                               Foreground="{Binding BadgeColor}"
-                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                <Border Grid.Column="1" Width="32" Height="32" CornerRadius="9"
+                                                                        BorderBrush="{Binding BadgeColor}"
+                                                                        BorderThickness="1" VerticalAlignment="Center"
+                                                                        ClipToBounds="True">
+                                                                    <Border.Background>
+                                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.65,1">
+                                                                            <GradientStop Color="#172B42" Offset="0"/>
+                                                                            <GradientStop Color="#0A1626" Offset="1"/>
+                                                                        </LinearGradientBrush>
+                                                                    </Border.Background>
+                                                                    <controls:ProtocolGlyph Variant="{Binding Variant}"
+                                                                                            Accent="{Binding BadgeColor}"
+                                                                                            Width="19" Height="19"
+                                                                                            HorizontalAlignment="Center"
+                                                                                            VerticalAlignment="Center"
+                                                                                            IsHitTestVisible="False"/>
                                                                 </Border>
                                                                 <StackPanel Grid.Column="2" Spacing="2" Margin="10,0,0,0" VerticalAlignment="Center">
                                                                     <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
@@ -212,18 +223,16 @@
                                                     Command="{ReflectionBinding $parent[Window].DataContext.SelectTabCommand}"
                                                     CommandParameter="{Binding}">
                                                 <StackPanel Orientation="Horizontal" Spacing="7">
-                                                    <Border Width="15" Height="15" CornerRadius="4" Background="#0C1E31"
+                                                    <Border Width="17" Height="17" CornerRadius="4" Background="#0C1E31"
                                                             BorderBrush="{Binding TabAccent}" BorderThickness="1"
-                                                            VerticalAlignment="Center" IsVisible="{Binding IsSession}">
-                                                        <TextBlock Text="{Binding TabGlyph}" FontSize="7.5" FontWeight="Bold"
-                                                                   Foreground="{Binding TabAccent}"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Border>
-                                                    <Border Width="15" Height="15" CornerRadius="4" Background="#0C1E31"
-                                                            BorderBrush="#22D3EE" BorderThickness="1"
-                                                            VerticalAlignment="Center" IsVisible="{Binding !IsSession}">
-                                                        <TextBlock Text="H" FontSize="7.5" FontWeight="Bold" Foreground="#22D3EE"
-                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            VerticalAlignment="Center">
+                                                        <controls:ProtocolGlyph Variant="{Binding Variant}"
+                                                                                Accent="{Binding TabAccent}"
+                                                                                Weight="1.9"
+                                                                                Width="12" Height="12"
+                                                                                HorizontalAlignment="Center"
+                                                                                VerticalAlignment="Center"
+                                                                                IsHitTestVisible="False"/>
                                                     </Border>
                                                     <TextBlock Text="{Binding DisplayTitle}" VerticalAlignment="Center"/>
                                                     <Border Width="18" IsVisible="{Binding IsClosable}"/>

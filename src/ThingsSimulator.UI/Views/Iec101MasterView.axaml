@@ -3,7 +3,8 @@
              x:Class="ThingsSimulator.UI.Views.Iec101MasterView"
              x:DataType="vm:Iec101MasterViewModel"
              xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
-             xmlns:views="clr-namespace:ThingsSimulator.UI.Views;assembly=ThingsSimulator.UI">
+             xmlns:views="clr-namespace:ThingsSimulator.UI.Views;assembly=ThingsSimulator.UI"
+             xmlns:controls="clr-namespace:ThingsSimulator.UI.Controls;assembly=ThingsSimulator.UI">
 
     <Grid RowDefinitions="Auto,Auto,*,212" Margin="14">
 
@@ -14,8 +15,10 @@
                     <Grid Width="42" Height="42">
                         <Border CornerRadius="11" Background="#062E2C" BorderBrush="#2DD4BF" BorderThickness="1"/>
                         <Border CornerRadius="11" Background="#2DD4BF" Opacity="0.16"/>
-                        <TextBlock Text="S" FontSize="17" FontWeight="Bold" Foreground="#C6FFF5"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <controls:ProtocolGlyph Variant="{Binding Variant}" Accent="#5EEAD4"
+                                                Width="25" Height="25" Weight="1.5"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                IsHitTestVisible="False"/>
                     </Grid>
                     <StackPanel Spacing="4" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8">

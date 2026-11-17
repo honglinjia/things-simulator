@@ -10,10 +10,10 @@ public sealed class ModbusPlugin : IProtocolPlugin
 
     public IReadOnlyList<ProtocolVariant> Variants { get; } = new[]
     {
-        new ProtocolVariant(ProtocolKind.ModbusTcp, StationRole.Master, "Modbus TCP 主站", "NModbus · TCP 客户端 · 标准功能码读写", "LanConnect"),
-        new ProtocolVariant(ProtocolKind.ModbusTcp, StationRole.Slave,  "Modbus TCP 从站", "NModbus · TCP 服务端 · 点位模拟", "Lan"),
-        new ProtocolVariant(ProtocolKind.ModbusRtu, StationRole.Master, "Modbus RTU 主站", "NModbus RTU · 串口/TCP 虚拟串口", "SerialPort"),
-        new ProtocolVariant(ProtocolKind.ModbusRtu, StationRole.Slave,  "Modbus RTU 从站", "NModbus RTU · 从站点位模拟", "Usb")
+        new ProtocolVariant(ProtocolKind.ModbusTcp, StationRole.Master, "Modbus TCP 主站", "NModbus · TCP 客户端 · 标准功能码读写"),
+        new ProtocolVariant(ProtocolKind.ModbusTcp, StationRole.Slave,  "Modbus TCP 从站", "NModbus · TCP 服务端 · 点位模拟"),
+        new ProtocolVariant(ProtocolKind.ModbusRtu, StationRole.Master, "Modbus RTU 主站", "NModbus RTU · 串口/TCP 虚拟串口"),
+        new ProtocolVariant(ProtocolKind.ModbusRtu, StationRole.Slave,  "Modbus RTU 从站", "NModbus RTU · 从站点位模拟")
     };
 
     public SessionConfig CreateDefaultConfig(ProtocolVariant variant)

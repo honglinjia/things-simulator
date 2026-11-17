@@ -56,8 +56,7 @@ public sealed record ProtocolVariant(
     ProtocolKind Kind,
     StationRole Role,
     string Title,
-    string Subtitle,
-    string IconKey);
+    string Subtitle);
 
 /// <summary>协议插件描述：一个插件可以承载多个变体（如 104/101 × 主/从）。</summary>
 public interface IProtocolPlugin

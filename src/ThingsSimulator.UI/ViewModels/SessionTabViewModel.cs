@@ -64,17 +64,6 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
         OnPropertyChanged(nameof(IsLiveView));
     }
 
-    /// <summary>标签栏徽标字符：协议简写。</summary>
-    public override string TabGlyph => _session.Config.Protocol switch
-    {
-        ProtocolKind.Iec60870_104 => "104",
-        ProtocolKind.Iec60870_101 => "101",
-        ProtocolKind.ModbusTcp => "TCP",
-        ProtocolKind.ModbusRtu => "RTU",
-        ProtocolKind.RawSerial => "RS",
-        _ => "·"
-    };
-
     /// <summary>主站取青、从站取紫，标签栏与徽标统一用这个色。</summary>
     public override string TabAccent => _session.Config.Role == StationRole.Master ? "#22D3EE" : "#A78BFA";
 

@@ -86,7 +86,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `IMasterSession` | 主站能力：总召、读、单点/双点遥控、归一化/标度化/短浮点设点、电度召唤、时钟同步 |
 | `ISlaveSession` | 从站能力：点位改值/翻转、增删点、清空，并对外抛 `CommandReceived` |
 | `IProtocolPlugin` | 插件描述：名称、`Variants`（协议 × 角色）、`CreateDefaultConfig`、`CreateSession` |
-| `ProtocolVariant` | 一条可打开的菜单项（如「104 主站」），含 `Kind` / `Role` / 标题 / 副标题 / 图标键 |
+| `ProtocolVariant` | 一条可打开的菜单项（如「104 主站」），含 `Kind` / `Role` / 标题 / 副标题；图标由视图层按 `Kind + Role` 推导 |
 | `ProtocolCatalog` | 静态插件目录，`App` 启动时 `Register(...)`，`UI` 读它生成左侧菜单与主页卡片 |
 
 ### 4.3 ThingsSimulator.Protocols.IEC60870
@@ -139,10 +139,11 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 主窗口 | `Views/MainWindow.axaml(.cs)` | 70px 顶栏（品牌 / 协议胶囊 / 运行状态）、278px 左侧菜单、自绘标签栏、38px 状态栏、整窗点阵 + 双径向光晕 |
 | 主题 | `Styles/Theme.axaml` | 设计令牌：`PanelGradient`、`ElevGradient`、`TabActiveGradient`、`DotGridBrush`、`HeroGradient`、`SignalBarGradient`；卡片圆角 12–14 + 1px 描边 + inset 内高光；输入/按钮 32px 高 |
 | 主页 | `Views/HomeView.axaml` + `ViewModels/HomeViewModel.cs` | Hero 区 + 4 张统计卡 + 链路拓扑 + 协议矩阵 + 快速开始（10 入口）+ 使用提示；所有数据取自 `ProtocolCatalog`，与左侧菜单同源 |
-| 标签体系 | `ViewModels/WorkspaceTabViewModel.cs`、`SessionTabViewModel.cs` | 标签基类（标题、图标、强调色、`IsActive`）、会话标签（持有 `IProtocolSession` 并桥接事件） |
+| 标签体系 | `ViewModels/WorkspaceTabViewModel.cs`、`SessionTabViewModel.cs` | 标签基类（标题、`Variant`、强调色、`IsActive`）、会话标签（持有 `IProtocolSession` 并桥接事件）；标签图标复用 `ProtocolGlyph` |
 | 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案 |
 | 主从基类 | `ViewModels/MasterViewModelBase.cs`、`SlaveViewModelBase.cs` | 点位集合与报文集合的线程安全同步、命令可用性、连接参数双向绑定 |
 | 具体页面 | `Iec104Master/Slave`、`Iec101Master/Slave`、`ModbusMaster/Slave`、`RawSerialMaster/Slave`（各一套 `.axaml` + VM） | 统一「页头卡 + 参数卡 + 主表 + 报文区」骨架，10 个页面各自独立 |
+| 协议图标 | `Controls/ProtocolGlyph.cs` | 按 `ProtocolVariant` 在 24×24 网格上用 `DrawingContext` 画圆/线/圆角矩形，10 个协议变体各有独立图形（拓扑、机架、插头、水晶头、芯片、总线、终端、方波…）；不依赖图标字体或几何字符串，AOT 裁剪无反射风险 |
 | 实时曲线 | `Views/TrendView.axaml(.cs)` + `ViewModels/TrendViewModel.cs` | 主站页内「运行监视 / 实时曲线」切换。`TrendViewModel` 每 500 ms 采样点表写入各点的环形缓冲（2400 样本/点）；`TrendView` 用 ScottPlot 5（`AvaPlot`）绘制，负责深色样式、阶梯线补点、归一化/绝对值两套纵轴与时间刻度，图例侧栏负责可见性与实时值 |
 | 工厂 | `ViewModels/ViewModelFactory.cs` | `(ProtocolKind, StationRole) → ViewModel` 注册表，`App` 启动时填充 |
 
