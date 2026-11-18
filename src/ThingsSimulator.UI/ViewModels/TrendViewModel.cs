@@ -125,12 +125,6 @@ public sealed partial class TrendViewModel : ObservableObject, IDisposable
     /// <summary>归一化：每条曲线各自映射到 [最小,最大]，便于同时观察多条量纲不同的曲线。</summary>
     [ObservableProperty] private bool _normalized = true;
 
-    /// <summary>
-    /// 锯齿（阶梯）绘制：每个采样值保持到下一个采样点，再以垂直跳变衔接。
-    /// 点表值本来就是「保持型」的，阶跃比直线插值更贴近真实采集形态。
-    /// </summary>
-    [ObservableProperty] private bool _sawtooth = true;
-
     [ObservableProperty] private bool _isPaused;
 
     [ObservableProperty] private PointTrendSeries? _selectedSeries;
@@ -144,10 +138,6 @@ public sealed partial class TrendViewModel : ObservableObject, IDisposable
     public string PauseText => IsPaused ? "继续" : "暂停";
 
     public string NormalizedHint => Normalized ? "每条曲线按自身量程铺满" : "所有曲线共用一条数值轴";
-
-    public string SawtoothHint => Sawtooth
-        ? "每个采样值保持到下一采样点，再垂直跳变（阶梯 / 锯齿）"
-        : "采样点之间用直线连接";
 
     /// <summary>采样一次或视图参数变化时触发，驱动曲线重绘。</summary>
     public event EventHandler? Changed;
@@ -255,12 +245,6 @@ public sealed partial class TrendViewModel : ObservableObject, IDisposable
     partial void OnNormalizedChanged(bool value)
     {
         OnPropertyChanged(nameof(NormalizedHint));
-        RaiseChanged();
-    }
-
-    partial void OnSawtoothChanged(bool value)
-    {
-        OnPropertyChanged(nameof(SawtoothHint));
         RaiseChanged();
     }
 

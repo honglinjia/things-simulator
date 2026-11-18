@@ -17,6 +17,9 @@ public partial class TrendView : UserControl
     private static readonly Color GridColor = Color.FromHex("#16293D");
     private static readonly Color TickColor = Color.FromHex("#8098B6");
 
+    /// <summary>模拟量走三次样条，采样点之间自然过渡；开关量仍用阶梯（离散量不该插值）。</summary>
+    private static readonly ScottPlot.PathStrategies.CubicSpline SmoothPath = new() { Tension = 0.5 };
+
     private TrendViewModel? _vm;
     private bool _themed;
 
@@ -103,7 +106,6 @@ public partial class TrendView : UserControl
         }
 
         bool normalized = vm.Normalized;
-        bool sawtooth = vm.Sawtooth;
         foreach (var series in visible)
         {
             var (min, max) = RangeInWindow(series, from);
@@ -127,7 +129,7 @@ public partial class TrendView : UserControl
                     ys.Add(y);
                     started = true;
                 }
-                else if (series.IsStep || sawtooth)
+                else if (series.IsStep)
                 {
                     // ScottPlot 没有现成阶梯线，补一个拐点即可（水平保持段 + 垂直跳变）
                     xs.Add(x);
@@ -158,6 +160,8 @@ public partial class TrendView : UserControl
             scatter.LineWidth = ReferenceEquals(vm.SelectedSeries, series) ? 2.6f : 1.3f;
             scatter.MarkerSize = 0;
             scatter.LegendText = series.Name;
+            if (!series.IsStep) scatter.PathStrategy = SmoothPath;
+            if (!series.IsStep) scatter.PathStrategy = SmoothPath;
 
             if (ReferenceEquals(vm.SelectedSeries, series)) plot.MoveToTop(scatter);
         }
@@ -165,11 +169,15 @@ public partial class TrendView : UserControl
         if (normalized || yMin > yMax || double.IsNaN(yMin) || double.IsNaN(yMax))
         {
             SetPercentTicks(plot);
+            // 样条在峰谷会轻微过冲，上下各留 3% 余量，避免曲线被顶边切平
             plot.Axes.SetLimits(-spanSec, 0, -3, 103);
         }
         else
         {
-            // 把上下限对齐到"整齐"刻度，避免出现 -1346 / 1721 这种读数
+            // 平滑曲线会在峰谷过冲，先留 4% 余量，再把上下限对齐到"整齐"刻度
+            var pad = (yMax - yMin) * 0.04;
+            yMin -= pad;
+            yMax += pad;
             var step = NiceStep((yMax - yMin) / 4);
             var bottom = Math.Floor(yMin / step) * step;
             var top = Math.Ceiling(yMax / step) * step;
