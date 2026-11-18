@@ -190,22 +190,43 @@ public partial class TrendView : UserControl
         Plot.Refresh();
     }
 
+    /// <summary>横轴可用的「整」时间步长（秒），保证刻度落在整分整秒上而不是 10:27:03。</summary>
+    private static readonly double[] TimeStepCandidates =
+        [1, 2, 5, 10, 15, 20, 30, 60, 120, 150, 300, 600, 900, 1800, 3600];
+
+    /// <summary>横轴按真实时刻标注：x=0 是「现在」，刻度对齐到整步长，标签为 HH:mm:ss。</summary>
     private void SetTimeTicks(Plot plot, double spanSec)
     {
-        const int divisions = 5;
-        var xs = new double[divisions + 1];
-        var labels = new string[divisions + 1];
-
-        for (int i = 0; i <= divisions; i++)
+        // 目标 6 格左右，取够用的最小整步长
+        double raw = spanSec / 6.0;
+        double stepSec = TimeStepCandidates[^1];
+        foreach (var candidate in TimeStepCandidates)
         {
-            var x = -spanSec * (1 - i / (double)divisions);
-            xs[i] = x;
-            labels[i] = i == divisions
-                ? "now"
-                : $"-{(int)Math.Round(-x)}s";
+            if (candidate < raw) continue;
+            stepSec = candidate;
+            break;
         }
 
-        plot.Axes.Bottom.SetTicks(xs, labels);
+        long nowMs = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+        long spanMs = (long)Math.Round(spanSec * 1000);
+        long stepMs = Math.Max(1, (long)Math.Round(stepSec * 1000));
+
+        var xs = new List<double>();
+        var labels = new List<string>();
+
+        // 先找到窗口里最老的那个整步长刻度，再按时间正序（left→right）铺到「最近整步长」
+        long newest = nowMs / stepMs * stepMs;
+        long oldest = newest;
+        while (oldest - stepMs >= nowMs - spanMs) oldest -= stepMs;
+
+        for (long t = oldest; t <= newest; t += stepMs)
+        {
+            xs.Add((t - nowMs) / 1000.0);
+            labels.Add(DateTimeOffset.FromUnixTimeMilliseconds(t).LocalDateTime.ToString("HH:mm:ss",
+                CultureInfo.InvariantCulture));
+        }
+
+        plot.Axes.Bottom.SetTicks(xs.ToArray(), labels.ToArray());
         plot.Axes.Bottom.TickLabelStyle.ForeColor = TickColor;
         plot.Axes.Left.TickLabelStyle.ForeColor = TickColor;
         plot.Axes.Bottom.TickLabelStyle.FontSize = 11;
