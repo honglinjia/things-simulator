@@ -9,6 +9,8 @@
     <RootNamespace>ThingsSimulator.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- 可执行文件图标：深色外框 + 品牌青圆角块 + 白色「物」字，与窗口图标同源 -->
+    <ApplicationIcon>..\ThingsSimulator.UI\Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <!-- ==================== NativeAOT 发布（仅 Release） ====================

@@ -20,6 +20,11 @@
     <PackageReference Include="ScottPlot.Avalonia" Version="5.1.59" />
   </ItemGroup>
 
+  <!-- 窗口图标走 avares 嵌入，AOT 裁剪下同样可用 -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\app.ico" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\ThingsSimulator.Core\ThingsSimulator.Core.csproj" />
     <ProjectReference Include="..\ThingsSimulator.Protocols.Abstractions\ThingsSimulator.Protocols.Abstractions.csproj" />

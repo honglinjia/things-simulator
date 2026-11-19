@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:ThingsSimulator.UI.Controls;assembly=ThingsSimulator.UI"
         x:Class="ThingsSimulator.UI.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
+        Icon="avares://ThingsSimulator.UI/Assets/app.ico"
         Title="ThingsSimulator · 物联网协议模拟器"
         Width="1500" Height="940" MinWidth="1180" MinHeight="720"
         WindowStartupLocation="CenterScreen"
@@ -59,8 +60,8 @@
                             <Border CornerRadius="10" Background="#07222C" BorderBrush="#1B6C80" BorderThickness="1"/>
                             <Border CornerRadius="10" Background="{DynamicResource AccentGradientV}" Opacity="0.22"/>
                             <Border CornerRadius="10" BorderBrush="#3D22D3EE" BorderThickness="1" Margin="2"/>
-                            <TextBlock Text="TS" FontSize="14" FontWeight="Bold" Foreground="#D6FBFF"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" LetterSpacing="0.4"/>
+                            <TextBlock Text="物" FontSize="18" FontWeight="Bold" Foreground="#D6FBFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                         <StackPanel Spacing="1" VerticalAlignment="Center">
                             <TextBlock Text="ThingsSimulator" FontSize="16.5" FontWeight="SemiBold"
