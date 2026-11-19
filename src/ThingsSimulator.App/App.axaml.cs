@@ -15,10 +15,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = Program.Services.GetRequiredService<MainWindowViewModel>()
-            };
+            var mainViewModel = Program.Services.GetRequiredService<MainWindowViewModel>();
+            mainViewModel.RestoreLastSession();
+            desktop.MainWindow = new MainWindow { DataContext = mainViewModel };
+            desktop.Exit += (_, _) => mainViewModel.SaveSnapshot();
         }
         base.OnFrameworkInitializationCompleted();
     }

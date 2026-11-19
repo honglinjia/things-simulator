@@ -40,6 +40,16 @@ public interface IMasterSession : IProtocolSession
     Task SendClockSyncAsync();
 }
 
+/// <summary>
+/// 具备可编辑点表的会话（IEC 60870 / Modbus）。
+/// 裸串口会话没有点表，因此不实现此接口；UI 通过类型判断安全跳过。
+/// </summary>
+public interface IPointTableSession : IProtocolSession
+{
+    /// <summary>整表替换（保留点位上的仿真参数、品质与时标）。</summary>
+    void ReplacePoints(IReadOnlyList<PointItem> points);
+}
+
 /// <summary>从站会话：能模拟点位、接收主站命令。</summary>
 public interface ISlaveSession : IProtocolSession
 {

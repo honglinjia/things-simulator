@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
+
 namespace ThingsSimulator.Core.Models;
 
 /// <summary>协议类型。新增协议时在此追加枚举值即可。</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ProtocolKind>))]
 public enum ProtocolKind
 {
     Iec60870_104,
@@ -10,6 +13,7 @@ public enum ProtocolKind
     RawSerial
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<StationRole>))]
 public enum StationRole
 {
     Master,
@@ -24,6 +28,7 @@ public enum LinkState
     Fault
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<PointKind>))]
 public enum PointKind
 {
     Boolean,
@@ -61,6 +66,7 @@ public enum FrameDirection
 }
 
 /// <summary>点位自动变化模式（对齐 Iec104Simulator 的 ChangeMode）。</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ChangeMode>))]
 public enum ChangeMode
 {
     RandomWalk,
@@ -69,6 +75,7 @@ public enum ChangeMode
     Increment
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<TransportMode>))]
 public enum TransportMode
 {
     Tcp,
@@ -76,6 +83,10 @@ public enum TransportMode
 }
 
 /// <summary>所有协议会话配置的基类。JSON 持久化友好。</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
+[JsonDerivedType(typeof(Iec60870Config), "iec")]
+[JsonDerivedType(typeof(ModbusConfig), "modbus")]
+[JsonDerivedType(typeof(RawSerialConfig), "raw")]
 public abstract class SessionConfig
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
@@ -85,6 +96,13 @@ public abstract class SessionConfig
     public ProtocolKind Protocol { get; set; }
 
     public StationRole Role { get; set; }
+
+    /// <summary>随工程保存的点表快照。会话启动时优先用它，空则回落默认点表。</summary>
+    public List<PointItem> Points { get; set; } = new();
+
+    /// <summary>写工程前从界面点表拍一份快照，避免保存 threaded 变化中的共享对象。</summary>
+    public void CapturePoints(IEnumerable<PointItem> source) =>
+        Points = source.Select(p => p.Clone()).ToList();
 }
 
 /// <summary>
@@ -171,7 +189,11 @@ public sealed class PointItem
     public int Group { get; set; } = 1;
 
     /// <summary>类型显示名（界面绑定用）。</summary>
+    [JsonIgnore]
     public string KindText => Kind.Display();
+
+    /// <summary>浅拷贝：字段均为标量，直接复用即可。</summary>
+    public PointItem Clone() => (PointItem)MemberwiseClone();
 
     // ---- 自动模拟参数（对齐 Iec104Simulator 的 DataPoint）----
     public bool AutoChange { get; set; }

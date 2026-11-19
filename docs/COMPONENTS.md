@@ -73,8 +73,11 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 | 文件 | 关键内容 |
 | --- | --- |
-| `Models/AppModels.cs` | `ProtocolKind`（104/101/ModbusTcp/ModbusRtu/RawSerial）、`StationRole`、`LinkState`、`PointKind`（布尔/双点/归一化/标度化/浮点/累计量）、`SessionConfig` 及其子类 `Iec60870Config` / `ModbusConfig` / `RawSerialConfig`、`PointItem`、`FrameLog`、`CommandReceived` |
+| `Models/AppModels.cs` | `ProtocolKind`（104/101/ModbusTcp/ModbusRtu/RawSerial）、`StationRole`、`LinkState`、`PointKind`（布尔/双点/归一化/标度化/浮点/累计量）、`SessionConfig`（`JsonPolymorphic` + `Points` 点表快照）及其子类 `Iec60870Config` / `ModbusConfig` / `RawSerialConfig`、`PointItem`、`FrameLog`、`CommandReceived` |
 | `Services/PointTableFactory.cs` | 默认 31 点标准点表（IOA 分组：1–100 开关量、101–200 双点、1001+ 测量值、3001+ 浮点、4001+ 电度） |
+| `Models/ProjectDocument.cs` | 工程文档：`ProjectDocument`（版本 / 名称 / 来源路径 / 会话列表）+ `SessionDocument`（配置 + 页内视图），主页不持久化 |
+| `Services/ProjectStore.cs` | AOT 安全的 `System.Text.Json` 源生成上下文（多态 `$type` 鉴别符 + 字符串枚举），工程保存 / 读取 / 版本校验 / 退出快照自动恢复 |
+| `Services/PointCsv.cs` | 点表 CSV 读写：UTF-8 BOM、列头别名、引号与逗号转义、中文类型名与 `是/否`、`1/0` 容错、带行号的错误信息；`PointCsvException.Line` |
 
 ### 4.2 ThingsSimulator.Protocols.Abstractions
 
@@ -85,6 +88,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `IProtocolSession` | 会话统一契约：`StartAsync` / `StopAsync`、`State`、`Points`，以及 `StateChanged` / `PointChanged` / `PointRemoved` / `PointsCleared` / `FrameLogged` / `Notification` 六类事件 |
 | `IMasterSession` | 主站能力：总召、读、单点/双点遥控、归一化/标度化/短浮点设点、电度召唤、时钟同步 |
 | `ISlaveSession` | 从站能力：点位改值/翻转、增删点、清空，并对外抛 `CommandReceived` |
+| `IPointTableSession` | 可选能力：`ReplacePoints` 整表替换（IEC / Modbus 会话实现，裸串口无点表则不实现），供工程恢复与 CSV 导入共用 |
 | `IProtocolPlugin` | 插件描述：名称、`Variants`（协议 × 角色）、`CreateDefaultConfig`、`CreateSession` |
 | `ProtocolVariant` | 一条可打开的菜单项（如「104 主站」），含 `Kind` / `Role` / 标题 / 副标题；图标由视图层按 `Kind + Role` 推导 |
 | `ProtocolCatalog` | 静态插件目录，`App` 启动时 `Register(...)`，`UI` 读它生成左侧菜单与主页卡片 |
@@ -136,11 +140,13 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 | 分组 | 文件 | 说明 |
 | --- | --- | --- |
-| 主窗口 | `Views/MainWindow.axaml(.cs)` | 66px 顶栏（品牌 / 协议胶囊 / 系统状态 / 本地时钟）、282px 左侧菜单（选中项贴边光条 + 辉光）、自绘标签栏、34px 状态栏、整窗点阵 + 双径向光晕 + 工作区环境光；代码后置负责秒级时钟与 DWM 深色标题栏（非 Windows 或调用失败自动跳过） |
+| 主窗口 | `Views/MainWindow.axaml(.cs)` | 66px 顶栏（品牌 / 协议胶囊 / 工程区「新建·打开·保存·另存」/ 系统状态 / 本地时钟）、282px 左侧菜单（选中项贴边光条 + 辉光）、自绘标签栏、34px 状态栏、整窗点阵 + 双径向光晕 + 工作区环境光；代码后置负责秒级时钟与 DWM 深色标题栏（非 Windows 或调用失败自动跳过） |
 | 主题 | `Styles/Theme.axaml` | 视觉系统 v2。①令牌：`PanelSheen`（面板顶端 1px 冷光）、`PageHeadGradient`（页头左沿钢蓝光带）、`ElevGradient`、`TabActiveGradient`、`CardGradient`、`DotGridBrush`、`HatchBrush`、`HeroGradient`、`SignalBarGradient`；②自绘 `Button` 模板（8px 圆角 + inset 高光，accent 带外辉光、danger 走描边红）；③`card / panel / page-head / subcard / stat-card` 统一圆角 9–13 + 1px 描边 + 上沿高光；④表格 33px 行高、可见横纵分割线、隔行底色、hover/选中分层；⑤`sect-mark` 分区标记；⑥所有悬停/按下走 120–200ms `BrushTransition`，卡片另加 `TransformOperationsTransition` 微浮起 |
 | 主页 | `Views/HomeView.axaml` + `ViewModels/HomeViewModel.cs` | Hero 区 + 4 张统计卡 + 链路拓扑 + 协议矩阵 + 快速开始（10 入口）+ 使用提示；所有数据取自 `ProtocolCatalog`，与左侧菜单同源 |
 | 标签体系 | `ViewModels/WorkspaceTabViewModel.cs`、`SessionTabViewModel.cs` | 标签基类（标题、`Variant`、强调色、`IsActive`）、会话标签（持有 `IProtocolSession` 并桥接事件）；标签图标复用 `ProtocolGlyph` |
-| 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案 |
+| 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案；工程命令（新建/打开/保存/另存）、配置快照与会话恢复 |
+| 文件对话框 | `Services/FileDialogService.cs` | 基于 `TopLevel.StorageProvider` 的工程 / CSV 打开保存对话框；主窗口 `Opened` 时 Attach，未就绪时给可读错误 |
+| 会话点表桥 | `ViewModels/SessionTabViewModel.cs` | `ApplyUiConfig` + `CaptureConfig` 在保存前把界面参数与点表写回 `SessionConfig.Points`；CSV 导入经 `IPointTableSession.ReplacePoints` 整表替换 |
 | 主从基类 | `ViewModels/MasterViewModelBase.cs`、`SlaveViewModelBase.cs` | 点位集合与报文集合的线程安全同步、命令可用性、连接参数双向绑定；`SessionTabViewModel` 暴露 `HasFrames` / `HasEvents`，供报文与事件区在无数据时显示占位提示（避免大片空黑区） |
 | 具体页面 | `Iec104Master/Slave`、`Iec101Master/Slave`、`ModbusMaster/Slave`、`RawSerialMaster/Slave`（各一套 `.axaml` + VM） | 统一「页头卡 + 参数卡 + 主表 + 报文区」骨架，10 个页面各自独立 |
 | 协议图标 | `Controls/ProtocolGlyph.cs` | 按 `ProtocolVariant` 在 24×24 网格上用 `DrawingContext` 画圆/线/圆角矩形，10 个协议变体各有独立图形（拓扑、机架、插头、水晶头、芯片、总线、终端、方波…）；不依赖图标字体或几何字符串，AOT 裁剪无反射风险 |

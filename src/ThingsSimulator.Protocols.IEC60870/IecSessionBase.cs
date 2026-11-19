@@ -6,7 +6,7 @@ using lib60870.CS101;
 namespace ThingsSimulator.Protocols.IEC60870;
 
 /// <summary>60870 主/从站会话的公共部分：点位、状态、事件、日志。</summary>
-public abstract class IecSessionBase : IProtocolSession
+public abstract class IecSessionBase : IProtocolSession, IPointTableSession
 {
     private readonly object _gate = new();
     private readonly Dictionary<int, PointItem> _points = new();
@@ -194,7 +194,16 @@ public abstract class IecSessionBase : IProtocolSession
 
     private void SeedDemoPoints()
     {
-        ApplyPoints(PointTableFactory.CreateDefault());
+        var saved = Config.Points?.Select(Clone).ToList();
+        if (saved is { Count: > 0 }) ApplyPoints(saved);
+        else ApplyPoints(PointTableFactory.CreateDefault());
+    }
+
+    /// <summary>工程恢复 / CSV 导入：整表替换，同时清空模拟状态避免旧相位串到新点。</summary>
+    public void ReplacePoints(IReadOnlyList<PointItem> points)
+    {
+        ClearLocalPoints();
+        ApplyPoints(points.Select(Clone));
     }
 
     // ---------------------------------------------------------------- 点位自动模拟

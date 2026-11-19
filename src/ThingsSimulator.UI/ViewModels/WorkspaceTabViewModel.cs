@@ -39,6 +39,9 @@ public abstract partial class WorkspaceTabViewModel : ObservableObject, IDisposa
         protected set => SetProperty(ref _statusText, value);
     }
 
+    /// <summary>主窗口的工程命令把结果提示写到当前标签页状态栏。</summary>
+    public void SetStatus(string text) => StatusText = text;
+
     /// <summary>是否为当前激活标签（由主窗口在切换时维护，用于自绘标签栏的高亮）。</summary>
     private bool _isActive;
     public bool IsActive

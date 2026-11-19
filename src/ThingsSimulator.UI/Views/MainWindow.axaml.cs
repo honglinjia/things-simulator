@@ -2,6 +2,8 @@ using System;
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using ThingsSimulator.UI.Services;
+using ThingsSimulator.UI.ViewModels;
 
 namespace ThingsSimulator.UI.Views;
 
@@ -24,8 +26,14 @@ public partial class MainWindow : Window
         {
             UpdateClock();
             ApplyDarkWindowFrame();
+            FileDialogService.Attach(this);
         };
-        Closed += (_, _) => _clock.Stop();
+        Closed += (_, _) =>
+        {
+            _clock.Stop();
+            (DataContext as MainWindowViewModel)?.SaveSnapshot();
+            FileDialogService.Detach(this);
+        };
     }
 
     private void UpdateClock()

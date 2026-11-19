@@ -91,9 +91,20 @@
                                 <TextBlock Text="RAW SERIAL" Classes="pill-text" Foreground="#8DE9C4"/>
                             </StackPanel>
                         </Border>
-                        <Border Classes="pill" Background="#0A1622" BorderBrush="#1A2C3F" Padding="10,3">
-                            <TextBlock Text="本地虚拟链路" Classes="pill-text"/>
+                        <!-- 工程区：存档、换工程、保存都从这里进 -->
+                        <Border Width="1" Height="20" Background="#182C42" Margin="4,0,2,0"/>
+                        <Border Classes="pill" Background="#0B1826" BorderBrush="#284358" Padding="9,3"
+                                ToolTip.Tip="{Binding ProjectStatus}">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Ellipse Width="5" Height="5" Fill="#F5B86B" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding ProjectTitle}" Classes="pill-text" Foreground="#E8D3A8"
+                                           MaxWidth="150" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
                         </Border>
+                        <Button Classes="toolbar" Content="新建" Command="{Binding NewProjectCommand}"/>
+                        <Button Classes="toolbar" Content="打开" Command="{Binding OpenProjectCommand}"/>
+                        <Button Classes="toolbar" Content="保存" Command="{Binding SaveProjectCommand}"/>
+                        <Button Classes="toolbar" Content="另存" Command="{Binding SaveAsProjectCommand}"/>
                     </StackPanel>
 
                     <!-- 运行状态 -->
