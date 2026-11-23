@@ -150,7 +150,7 @@
                                     <TextBlock Text="Avalonia 12" FontSize="10.5" Foreground="#9BB1CE"/>
                                 </Border>
                                 <Border Background="#0C2338" BorderBrush="#23506F" BorderThickness="1" CornerRadius="5" Padding="9,4">
-                                    <TextBlock Text="lib60870.NET" FontSize="10.5" Foreground="#9BB1CE"/>
+                                    <TextBlock Text="自研协议栈" FontSize="10.5" Foreground="#9BB1CE"/>
                                 </Border>
                                 <Border Background="#0C2338" BorderBrush="#23506F" BorderThickness="1" CornerRadius="5" Padding="9,4">
                                     <TextBlock Text="NModbus" FontSize="10.5" Foreground="#A78BFA"/>

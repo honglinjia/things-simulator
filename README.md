@@ -1,6 +1,6 @@
 # ThingsSimulator · 工业协议模拟器
 
-> 主从双端，一屏联调。IEC 60870-5-104/101、Modbus TCP/RTU、DL/T645-2007 电表规约、裸串口全内置，无需任何硬件即可在本机跑通完整链路。
+> 主从双端，一屏联调。IEC 60870-5-104/101、Modbus TCP/RTU、DL/T645-2007 电表规约、裸串口全内置，全栈自研、MIT 许可，无需任何硬件即可在本机跑通完整链路。
 
 基于 **.NET 10 + Avalonia 12** 的跨平台桌面应用，NativeAOT 发布，双击即用。
 
@@ -124,7 +124,7 @@ src/
 ├─ ThingsSimulator.App/                   入口 · DI · 插件注册 · 应用清单
 ├─ ThingsSimulator.Core/                  领域模型 · 默认点表
 ├─ ThingsSimulator.Protocols.Abstractions/ 协议契约（插件接口）
-├─ ThingsSimulator.Protocols.IEC60870/    101/104 主从（lib60870.NET）
+├─ ThingsSimulator.Protocols.IEC60870/    101/104 主从（全自研栈）
 ├─ ThingsSimulator.Protocols.Modbus/      TCP/RTU 主从（NModbus）
 ├─ ThingsSimulator.Protocols.RawSerial/   裸串口主从
 └─ ThingsSimulator.UI/                    主窗口 · 10 套页面 · 主题令牌
@@ -146,15 +146,12 @@ docs/                                     组件说明 · 许可分析 · 截图
 
 ## 许可证
 
-原创代码以 **MIT** 发布，见 [LICENSE](LICENSE)。
+本项目以 **MIT** 发布，见 [LICENSE](LICENSE)。所有协议栈（IEC 60870-5-101/104、
+Modbus、DL/T645-2007、裸串口）均为**自研实现**，不含 GPL 组件，可闭源商用、可嵌入自有产品。
 
-> ⚠️ **重要**：本项目依赖 `lib60870.NET`（**GPL-3.0-only**），它以静态链接方式编译进产物，
-> 因此任何**包含 IEC 60870-5 支持的可执行文件不得以 MIT 分发**，必须整体遵循 GPL-3.0；
-> 若需闭源商用，须向 MZ Automation 购买商业授权。
-> 其余依赖（Avalonia、Material.Avalonia、NModbus、SkiaSharp 等）均为 MIT / BSD 类许可，与 MIT 兼容。
+第三方组件（Avalonia、Material.Avalonia、NModbus、SkiaSharp、System.IO.Ports 等）
+均为 MIT / BSD 类许可，与 MIT 兼容；版权声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
-完整的依赖许可矩阵、冲突依据与四种处置方案，见 **[docs/LICENSING.md](docs/LICENSING.md)**；
-第三方组件版权声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
-
-若打算彻底摆脱 GPL 依赖（自研 101/104 栈），候选库筛查结果、可疑包的取证过程与
-工作量拆解见 **[docs/IEC60870-REPLACEMENT.md](docs/IEC60870-REPLACEMENT.md)**。
+早期依赖 lib60870.NET 时的许可冲突分析与迁移记录保留在
+[docs/LICENSING.md](docs/LICENSING.md) 与 [docs/IEC60870-REPLACEMENT.md](docs/IEC60870-REPLACEMENT.md)，
+仅供历史参考——**当前版本已不适用其中的 GPL 结论**。

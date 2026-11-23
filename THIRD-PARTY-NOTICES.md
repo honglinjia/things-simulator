@@ -2,10 +2,6 @@
 
 ThingsSimulator 使用了以下第三方组件。本文件汇总各组件版权与许可证信息，供再分发时随附。
 
-> ⚠️ 重要：其中 **lib60870.NET 采用 GPL-3.0-only**。凡包含 IEC 60870-5 支持的发布产物
-> （含 NativeAOT 单文件）都必须整体按 GPL-3.0 分发，不能声明为 MIT。
-> 详见 [`docs/LICENSING.md`](docs/LICENSING.md)。
-
 ## 运行时依赖
 
 | 组件 | 版本 | 许可证 | 版权 / 主页 |
@@ -18,7 +14,6 @@ ThingsSimulator 使用了以下第三方组件。本文件汇总各组件版权�
 | System.IO.Ports | 10.0.0 | MIT | .NET Foundation |
 | NModbus | 3.0.83 | MIT | © 2006 Scott Alexander, 2015 Dmitry Turin — https://github.com/NModbus/NModbus |
 | ScottPlot, ScottPlot.Avalonia | 5.1.59 | MIT | © Scott Harden / Harden Technologies, LLC — https://scottplot.net |
-| **lib60870.NET** | **2.3.0** | **GPL-3.0-only** | © Michael Zillgith / MZ Automation GmbH — 商业授权联系 info@mz-automation.de |
 | SkiaSharp, SkiaSharp.NativeAssets.* | 3.119.4 | MIT（Skia 本体 BSD-3-Clause） | .NET Foundation / Google |
 | HarfBuzzSharp, HarfBuzzSharp.NativeAssets.* | 8.3.1.3 | MIT（HarfBuzz 为 "Old MIT"） | .NET Foundation |
 | MicroCom.Runtime | 0.11.6 | MIT | AvaloniaUI OÜ |
@@ -35,7 +30,6 @@ ThingsSimulator 使用了以下第三方组件。本文件汇总各组件版权�
 - MIT：见 <https://opensource.org/license/mit>
 - BSD-3-Clause：见 <https://opensource.org/license/bsd-3-clause>
 - SIL OFL 1.1：见 <https://openfontlicense.org>
-- GPL-3.0：见 <https://www.gnu.org/licenses/gpl-3.0.txt>
 
 ## MIT 许可声明（适用于上表中标注 MIT 的组件）
 

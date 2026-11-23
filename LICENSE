@@ -19,14 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----------------------------------------------------------------------------
-注意（NOTICE）
-
-本许可证只覆盖本仓库中由本项目作者原创的源代码。
-本项目在运行时依赖 lib60870.NET（GPL-3.0-only），因此任何**包含 IEC 60870-5
-支持的可执行产物**（包括 `tools/publish-aot.ps1` 产出的 AOT 单文件）都不是
-MIT 作品，必须以 GPL-3.0 分发。
-
-详见 `docs/LICENSING.md` 与 `THIRD-PARTY-NOTICES.md`。
----------------------------------------------------------------------------

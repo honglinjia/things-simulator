@@ -1,20 +1,17 @@
-using System.IO;
 using System.IO.Ports;
+using System.IO;
+using System.Net;
 using ThingsSimulator.Core.Models;
 using ThingsSimulator.Protocols.Abstractions;
-using lib60870;
-using lib60870.CS101;
-using lib60870.linklayer;
 
 namespace ThingsSimulator.Protocols.IEC60870;
 
-/// <summary>IEC 60870-5-101 从站（串口 + 点位模拟器）。</summary>
+/// <summary>IEC 60870-5-101 从站（串口 / TCP 虚拟串口 + 模拟器，自研 FT1.2 栈）。</summary>
 public sealed class Iec101SlaveSession : IecSessionBase, ISlaveSession
 {
     private SerialPort? _port;
-    private TcpServerVirtualSerialPort? _tcpServer;
-    private CS101Slave? _slave;
-    private Task? _runTask;
+    private Iec101TcpServer? _tcpServer;
+    private readonly List<Iec101Link> _links = [];
     private Task? _simTask;
     private bool _running;
 
@@ -26,61 +23,31 @@ public sealed class Iec101SlaveSession : IecSessionBase, ISlaveSession
     {
         try
         {
-            var link = new LinkLayerParameters
-            {
-                AddressLength = Cfg.LinkAddressLength,
-                TimeoutForACK = Cfg.TimeoutForAck,
-                TimeoutRepeat = Cfg.TimeoutForAck,
-                UseSingleCharACK = Cfg.UseSingleCharAck
-            };
-
-            var mode = Cfg.BalancedMode ? LinkLayerMode.BALANCED : LinkLayerMode.UNBALANCED;
             if (Cfg.Transport == TransportMode.Tcp)
             {
-                _tcpServer = new TcpServerVirtualSerialPort();
-                _tcpServer.SetLocalAddress(Cfg.LocalAddress);
-                _tcpServer.SetTcpPort(Cfg.Port);
+                _tcpServer = new Iec101TcpServer(
+                    string.IsNullOrWhiteSpace(Cfg.LocalAddress) || Cfg.LocalAddress == "0.0.0.0"
+                        ? IPAddress.Any : IPAddress.Parse(Cfg.LocalAddress), Cfg.Port);
+                _tcpServer.Notice += Notify;
+                _tcpServer.ClientConnected += (stream, peer) =>
+                {
+                    var link = CreateLink(stream);
+                    lock (_links) _links.Add(link);
+                    Notify($"主站 {peer} 已接入");
+                    SetState(LinkState.Online);
+                };
                 _tcpServer.Start();
-                _slave = new CS101Slave(_tcpServer, link);
             }
             else
             {
-                _port = new SerialPort(Cfg.SerialPort, Cfg.BaudRate, ParseParity(Cfg.Parity), Cfg.DataBits, ParseStopBits(Cfg.StopBits));
+                _port = new SerialPort(Cfg.SerialPort, Cfg.BaudRate, ParseParity(Cfg.Parity),
+                    Cfg.DataBits, ParseStopBits(Cfg.StopBits));
                 _port.Open();
-                _slave = new CS101Slave(_port, link);
+                var link = CreateLink(_port.BaseStream);
+                lock (_links) _links.Add(link);
             }
 
-            _slave.LinkLayerAddress = Cfg.LinkAddress;
-            _slave.LinkLayerAddressOtherStation = Cfg.LinkPeerAddress;
-            _slave.Parameters = AppParams;
-            _slave.LinkLayerMode = mode;
-            _slave.SetUserDataQueueSizes(Cfg.Class1QueueSize, Cfg.Class2QueueSize);
-
-            _slave.SetInterrogationHandler(OnInterrogation, null);
-            _slave.SetASDUHandler(OnCommand, null);
-            _slave.SetReadHandler(OnRead, null);
-            _slave.SetClockSynchronizationHandler(OnClockSync, null);
-
-            // CS101Slave 的 linkLayer 在首次 Run() 时才创建，必须先初始化再注册原始帧回调。
-            _slave.Run();
-            _slave.SetReceivedRawMessageHandler((_, msg, len) =>
-            {
-                Log(FrameDirection.Rx, "链路原始帧", msg.AsSpan(0, len).ToArray());
-                return true;
-            }, null);
-            _slave.SetSentRawMessageHandler((_, msg, len) =>
-            {
-                Log(FrameDirection.Tx, "链路原始帧", msg.AsSpan(0, len).ToArray());
-                return true;
-            }, null);
-
             _running = true;
-            _runTask = Task.Run(() =>
-            {
-                try { _slave!.ReceiveMessageLoop(); }
-                catch (Exception ex) { Notify($"从站循环结束：{ex.Message}"); }
-            });
-
             SetState(LinkState.Online);
             Notify(Cfg.Transport == TransportMode.Tcp
                 ? $"TCP 虚拟串口从站已启动 {Cfg.LocalAddress}:{Cfg.Port}，链路地址 {Cfg.LinkAddress}"
@@ -95,13 +62,29 @@ public sealed class Iec101SlaveSession : IecSessionBase, ISlaveSession
         return Task.CompletedTask;
     }
 
+    private Iec101Link CreateLink(Stream stream)
+    {
+        var link = new Iec101Link(stream, AppParams, Cfg.LinkAddressLength,
+            Cfg.LinkAddress, Cfg.UseSingleCharAck, primary: false);
+        link.RawReceived += raw => Log(FrameDirection.Rx, "链路原始帧", raw);
+        link.RawSent += raw => Log(FrameDirection.Tx, "链路原始帧", raw);
+        link.Notice += Notify;
+        link.AsduReceived += asdu => OnAsduReceived(link, asdu);
+        link.Start();
+        return link;
+    }
+
     public override Task StopAsync()
     {
         _running = false;
-        try { _slave?.Stop(); } catch { /* ignore */ }
-        try { _tcpServer?.Stop(); } catch { /* ignore */ }
-        try { _port?.Close(); } catch { /* ignore */ }
-        _slave = null;
+        _simTask = null;
+        lock (_links)
+        {
+            foreach (var link in _links) try { link.Dispose(); } catch { }
+            _links.Clear();
+        }
+        try { _tcpServer?.Dispose(); } catch { }
+        try { _port?.Close(); } catch { }
         _tcpServer = null;
         _port = null;
         SetState(LinkState.Offline);
@@ -137,97 +120,85 @@ public sealed class Iec101SlaveSession : IecSessionBase, ISlaveSession
     }
 
     public void AddPoint(int ioa, string name, string value, PointKind kind) => AddLocalPoint(ioa, name, value, kind);
-
     public void RemovePoint(int ioa) => RemoveLocalPoint(ioa);
-
     public void ClearPoints() => ClearLocalPoints();
 
-    private bool OnInterrogation(object parameter, IMasterConnection connection, ASDU asdu, byte qoi)
+    private void OnAsduReceived(Iec101Link link, IecAsdu asdu)
     {
-        Log(FrameDirection.Rx, $"总召唤请求 QOI={qoi}");
-        foreach (var frame in BuildPointAsdus(CauseOfTransmission.INTERROGATED_BY_STATION))
+        var raw = asdu.Encode(AppParams);
+        switch (asdu.TypeId)
         {
-            connection.SendASDU(frame);
-            Log(FrameDirection.Tx, $"总召唤响应 {frame.TypeId} × {frame.NumberOfElements}", frame.AsByteArray());
+            case IecTypeId.C_IC_NA_1:
+            {
+                byte qoi = asdu.Objects.Count > 0 && asdu.Objects[0].Data.Length > 0 ? asdu.Objects[0].Data[0] : (byte)0;
+                Log(FrameDirection.Rx, $"总召唤请求 QOI={qoi}", raw);
+                foreach (var outAsdu in BuildPointAsdus(IecCot.INTERROGATED_BY_STATION))
+                {
+                    link.SendAsdu(outAsdu, Cfg.LinkPeerAddress);
+                    Log(FrameDirection.Tx, $"总召唤响应 {outAsdu.TypeId} × {outAsdu.Count}", outAsdu.Encode(AppParams));
+                }
+                var term = new IecAsdu(IecTypeId.C_IC_NA_1, IecCot.ACTIVATION_TERMINATION,
+                    AppParams, Cfg.CommonAddress, (byte)Cfg.SourceAddress);
+                term.Add(0, IecElements.Interrogation((byte)Cfg.Qoi));
+                link.SendAsdu(term, Cfg.LinkPeerAddress);
+                break;
+            }
+            case IecTypeId.C_RD_NA_1:
+            {
+                int ioa = asdu.Objects.Count > 0 ? asdu.Objects[0].IoA : 0;
+                var frame = BuildSinglePointAsdu(ioa, IecCot.REQUEST);
+                if (frame is not null) link.SendAsdu(frame, Cfg.LinkPeerAddress);
+                break;
+            }
+            case IecTypeId.C_CS_NA_1:
+            {
+                var time = asdu.Objects.Count > 0 ? IecTime.Decode(asdu.Objects[0].Data) : DateTime.Now;
+                Notify($"时钟同步：{time:yyyy-MM-dd HH:mm:ss}");
+                var ack = new IecAsdu(IecTypeId.C_CS_NA_1, IecCot.ACTIVATION_CON,
+                    AppParams, Cfg.CommonAddress, (byte)Cfg.SourceAddress);
+                if (asdu.Objects.Count > 0) ack.Add(asdu.Objects[0].IoA, asdu.Objects[0].Data);
+                link.SendAsdu(ack, Cfg.LinkPeerAddress);
+                break;
+            }
+            case IecTypeId.C_SC_NA_1:
+            case IecTypeId.C_DC_NA_1:
+            case IecTypeId.C_LC_NA_1:
+            case IecTypeId.C_SE_NA_1:
+            case IecTypeId.C_SE_NB_1:
+            case IecTypeId.C_SE_NC_1:
+            {
+                Log(FrameDirection.Rx, $"命令 ASDU {asdu.TypeId}", raw);
+                foreach (var obj in asdu.Objects)
+                {
+                    var parsed = IecElements.ParseCommand(asdu, obj);
+                    if (parsed is null) continue;
+                    var (kind, value) = parsed.Value;
+                    if (asdu.TypeId == IecTypeId.C_SC_NA_1)
+                        SetLocalValue(obj.IoA, IecAsduCodec.IsOn(value) ? "合" : "分");
+                    else if (asdu.TypeId == IecTypeId.C_DC_NA_1)
+                        SetLocalValue(obj.IoA, value == "合闸" ? "合" : "分");
+                    else
+                        SetLocalValue(obj.IoA, value);
+                    CommandReceived?.Invoke(this, new CommandReceived(obj.IoA, kind, value, DateTime.Now));
+                }
+                var ack = new IecAsdu(asdu.TypeId, IecCot.ACTIVATION_CON,
+                    AppParams, Cfg.CommonAddress, (byte)Cfg.SourceAddress);
+                foreach (var obj in asdu.Objects) ack.Add(obj.IoA, obj.Data);
+                link.SendAsdu(ack, Cfg.LinkPeerAddress);
+                break;
+            }
         }
-        var term = new ASDU(AppParams, CauseOfTransmission.ACTIVATION_TERMINATION, false, false, 0, Cfg.CommonAddress, false);
-        term.AddInformationObject(new InterrogationCommand(0, (byte)Cfg.Qoi));
-        connection.SendACT_TERM(term);
-        return true;
-    }
-
-    private bool OnRead(object parameter, IMasterConnection connection, ASDU asdu, int ioa)
-    {
-        var frame = BuildSinglePointAsdu(ioa, CauseOfTransmission.REQUEST);
-        if (frame is not null) connection.SendASDU(frame);
-        return true;
-    }
-
-    private bool OnClockSync(object parameter, IMasterConnection connection, ASDU asdu, CP56Time2a newTime)
-    {
-        Notify($"时钟同步：{newTime.GetDateTime():yyyy-MM-dd HH:mm:ss}");
-        return true;
-    }
-
-    private bool OnCommand(object parameter, IMasterConnection connection, ASDU asdu)
-    {
-        Log(FrameDirection.Rx, $"命令 ASDU {asdu.TypeId}", asdu.AsByteArray());
-        bool handled = false;
-        for (int i = 0; i < asdu.NumberOfElements; i++)
-        {
-            var io = asdu.GetElement(i);
-            string? kind = null;
-            string? value = null;
-            if (io is SingleCommand single)
-            {
-                kind = "单点命令";
-                value = single.State ? "合闸" : "分闸";
-                SetLocalValue(single.ObjectAddress, single.State ? "合" : "分");
-            }
-            else if (io is DoubleCommand dual)
-            {
-                kind = "双点命令";
-                value = dual.State == 1 ? "分闸" : dual.State == 2 ? "合闸" : "无效";
-                SetLocalValue(dual.ObjectAddress, value == "合闸" ? "合" : "分");
-            }
-            else if (io is StepCommand step)
-            {
-                kind = "升降命令";
-                value = step.State.ToString();
-            }
-            else if (io is SetpointCommandNormalized spn)
-            {
-                kind = "归一化设点";
-                value = spn.NormalizedValue.ToString("F5", System.Globalization.CultureInfo.InvariantCulture);
-                SetLocalValue(spn.ObjectAddress, value);
-            }
-            else if (io is SetpointCommandScaled spb)
-            {
-                kind = "标度化设点";
-                value = spb.ScaledValue.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                SetLocalValue(spb.ObjectAddress, value);
-            }
-            else if (io is SetpointCommandShort spf)
-            {
-                kind = "浮点设点";
-                value = spf.Value.ToString("F3", System.Globalization.CultureInfo.InvariantCulture);
-                SetLocalValue(spf.ObjectAddress, value);
-            }
-            if (kind is null) continue;
-            CommandReceived?.Invoke(this, new CommandReceived(io.ObjectAddress, kind, value!, DateTime.Now));
-            handled = true;
-        }
-        if (handled) connection.SendACT_CON(asdu, false);
-        return true;
     }
 
     private void PushToMaster(PointItem point)
     {
-        if (_slave is null) return;
-        var asdu = BuildSinglePointAsdu(point.IoA, CauseOfTransmission.SPONTANEOUS);
+        if (!_running) return;
+        var asdu = BuildSinglePointAsdu(point.IoA, IecCot.SPONTANEOUS);
         if (asdu is null) return;
-        if (!_slave.IsUserDataClass1QueueFull()) _slave.EnqueueUserDataClass1(asdu);
-        Log(FrameDirection.Tx, $"主动上送 IOA={point.IoA} = {point.Value}", asdu.AsByteArray());
+        List<Iec101Link> links;
+        lock (_links) links = _links.ToList();
+        foreach (var link in links) link.EnqueueClass1(asdu);
+        Log(FrameDirection.Tx, $"主动上送 IOA={point.IoA} = {point.Value}", asdu.Encode(AppParams));
     }
 
     private static Parity ParseParity(string value) => value?.ToUpperInvariant() switch

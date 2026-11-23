@@ -28,7 +28,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 视觉主题 | Material.Avalonia + 自研 `Theme.axaml` | 3.21.0 |
 | MVVM | CommunityToolkit.Mvvm（源生成） | 8.4.2 |
 | 依赖注入 | Microsoft.Extensions.DependencyInjection | 11.0.0 |
-| IEC 60870-5-101/104 | lib60870.NET | 2.3.0 |
+| IEC 60870-5-101/104 | 自研（IecSpec / Iec104Link / Iec101Link） | - |
 | Modbus TCP/RTU | NModbus | 3.0.83 |
 | 串口 | System.IO.Ports | 10.0.0 |
 | 发布形态 | NativeAOT（`win-x64`，非单文件） | — |
@@ -53,7 +53,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 ┌───────▼──────┐ ┌──────▼───────┐ ┌─────▼────────┐
 │ Protocols.   │ │ Protocols.   │ │ Protocols.   │ │ Protocols.   │
 │ IEC60870     │ │ Modbus       │ │ RawSerial    │
-│ (lib60870)   │ │ (NModbus)    │ │ (SerialPort) │
+│ (自研)       │ │ (NModbus)    │ │ (SerialPort) │
 └───────┬──────┘ └──────┬───────┘ └─────┬────────┘
         └───────────────┴───────────────┘
                         │
@@ -95,7 +95,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 ### 4.3 ThingsSimulator.Protocols.IEC60870
 
-基于 **lib60870.NET** 封装 101/104 两套链路的主从行为。
+全自研 IEC 60870-5-101/104 栈：IecSpec（ASDU/COT/CP56Time2a）、Iec104Link（APCI I/S/U 帧与序号窗口）、Iec101Link（FT1.2 可变/固定帧）。不含任何第三方协议库。
 
 | 文件 | 说明 |
 | --- | --- |
@@ -105,7 +105,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `Iec101MasterSession.cs` / `Iec101SlaveSession.cs` | 串口或 TCP 承载的 101 平衡/非平衡链路 |
 | `IecAsduCodec.cs` | ASDU 类型解析，把原始帧翻译成报文区可读的描述（类型标识、COT、IOA、值） |
 
-> 该程序集是整个仓库**唯一引入 GPL-3.0 依赖**的地方，许可影响见 [LICENSING.md](LICENSING.md)。
+> 该程序集为全自研实现，仓库已无任何 GPL 依赖，可整体以 MIT 分发。
 
 ### 4.4 ThingsSimulator.Protocols.Modbus
 
@@ -221,7 +221,7 @@ ThingsSimulator/
 │  ├─ ThingsSimulator.App/                  入口 · DI · 插件注册 · 清单
 │  ├─ ThingsSimulator.Core/                 模型 · 默认点表
 │  ├─ ThingsSimulator.Protocols.Abstractions/ 协议契约
-│  ├─ ThingsSimulator.Protocols.IEC60870/   101/104 主从（lib60870.NET）
+│  ├─ ThingsSimulator.Protocols.IEC60870/   101/104 主从（全自研栈）
 │  ├─ ThingsSimulator.Protocols.Modbus/     TCP/RTU 主从（NModbus）
 │  ├─ ThingsSimulator.Protocols.RawSerial/  裸串口主从
 │  └─ ThingsSimulator.UI/                   主窗口 · 10 套页面 · 主题

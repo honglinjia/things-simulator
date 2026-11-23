@@ -233,7 +233,7 @@
                         <Border Grid.Row="2" Background="#060C14" BorderBrush="#101D2C" BorderThickness="0,1,0,0" Padding="15,9">
                             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel Spacing="1">
-                                    <TextBlock Text="lib60870.NET · NModbus · 645" FontSize="10" Foreground="#63809F"/>
+                                    <TextBlock Text="全自研协议栈 · 101/104/645/Modbus" FontSize="10" Foreground="#63809F"/>
                                     <TextBlock Text="内置协议栈 · 离线可用" FontSize="9" Foreground="#4A617E"/>
                                 </StackPanel>
                                 <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center" Padding="7,2">

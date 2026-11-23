@@ -7,10 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="lib60870.NET" Version="2.3.0" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ThingsSimulator.Core\ThingsSimulator.Core.csproj" />
     <ProjectReference Include="..\ThingsSimulator.Protocols.Abstractions\ThingsSimulator.Protocols.Abstractions.csproj" />
   </ItemGroup>
 

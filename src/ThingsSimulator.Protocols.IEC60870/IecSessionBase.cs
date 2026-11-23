@@ -1,7 +1,6 @@
 using ThingsSimulator.Core.Models;
 using ThingsSimulator.Core.Services;
 using ThingsSimulator.Protocols.Abstractions;
-using lib60870.CS101;
 
 namespace ThingsSimulator.Protocols.IEC60870;
 
@@ -16,18 +15,12 @@ public abstract class IecSessionBase : IProtocolSession, IPointTableSession
     {
         Config = config;
         var iec = (Iec60870Config)config;
-        AppParams = new ApplicationLayerParameters
-        {
-            SizeOfCA = iec.SizeOfCa,
-            SizeOfIOA = iec.SizeOfIoa,
-            SizeOfCOT = 1,
-            MaxAsduLength = iec.MaxAsduLength,
-            OA = (byte)iec.SourceAddress
-        };
+        AppParams = new IecAppParameters(iec.SizeOfCa, iec.SizeOfIoa, 1,
+            iec.MaxAsduLength, (byte)iec.SourceAddress);
         SeedDemoPoints();
     }
 
-    protected ApplicationLayerParameters AppParams { get; }
+    protected IecAppParameters AppParams { get; }
     protected Iec60870Config Cfg => (Iec60870Config)Config;
 
     public string Id => Config.Id;
@@ -141,55 +134,55 @@ public abstract class IecSessionBase : IProtocolSession, IPointTableSession
     }
 
     /// <summary>按类型分组构造总召唤响应 ASDU（每帧最多 8 个点，避免超长）。</summary>
-    protected IEnumerable<ASDU> BuildPointAsdus(CauseOfTransmission cot)
+    protected IEnumerable<IecAsdu> BuildPointAsdus(IecCot cot)
     {
         var map = new[]
         {
-            (TypeID.M_SP_NA_1, PointKind.Boolean),
-            (TypeID.M_DP_NA_1, PointKind.Double),
-            (TypeID.M_ME_NA_1, PointKind.Normalized),
-            (TypeID.M_ME_NB_1, PointKind.Scaled),
-            (TypeID.M_ME_NC_1, PointKind.Float),
-            (TypeID.M_ST_NA_1, PointKind.Step),
-            (TypeID.M_IT_NA_1, PointKind.IntegratedTotal)
+            (IecTypeId.M_SP_NA_1, PointKind.Boolean),
+            (IecTypeId.M_DP_NA_1, PointKind.Double),
+            (IecTypeId.M_ME_NA_1, PointKind.Normalized),
+            (IecTypeId.M_ME_NB_1, PointKind.Scaled),
+            (IecTypeId.M_ME_NC_1, PointKind.Float),
+            (IecTypeId.M_ST_NA_1, PointKind.Step),
+            (IecTypeId.M_IT_NA_1, PointKind.IntegratedTotal)
         };
         foreach (var (type, kind) in map)
         {
             var items = Points.Where(p => p.Kind == kind).ToList();
             foreach (var batch in items.Chunk(8))
             {
-                var asdu = new ASDU(AppParams, cot, false, false, 0, Cfg.CommonAddress, false);
+                var asdu = new IecAsdu(type, cot, AppParams, Cfg.CommonAddress, (byte)Cfg.SourceAddress);
                 foreach (var item in batch)
                 {
-                    var io = IecAsduCodec.BuildInformationObject(item, type);
-                    if (io is not null) asdu.AddInformationObject(io);
+                    var data = IecAsduCodec.BuildInformationObject(item, type);
+                    if (data is not null) asdu.Add(item.IoA, data);
                 }
-                if (asdu.NumberOfElements > 0) yield return asdu;
+                if (asdu.Count > 0) yield return asdu;
             }
         }
     }
 
-    protected ASDU? BuildSinglePointAsdu(int ioa, CauseOfTransmission cot)
+    protected IecAsdu? BuildSinglePointAsdu(int ioa, IecCot cot)
     {
         var point = FindPoint(ioa);
         if (point is null) return null;
-        var io = IecAsduCodec.BuildInformationObject(point, MapType(point.Kind));
-        if (io is null) return null;
-        var asdu = new ASDU(AppParams, cot, false, false, 0, Cfg.CommonAddress, false);
-        asdu.AddInformationObject(io);
+        var data = IecAsduCodec.BuildInformationObject(point, MapType(point.Kind));
+        if (data is null) return null;
+        var asdu = new IecAsdu(MapType(point.Kind), cot, AppParams, Cfg.CommonAddress, (byte)Cfg.SourceAddress);
+        asdu.Add(ioa, data);
         return asdu;
     }
 
-    protected static TypeID MapType(PointKind kind) => kind switch
+    protected static IecTypeId MapType(PointKind kind) => kind switch
     {
-        PointKind.Float => TypeID.M_ME_NC_1,
-        PointKind.Scaled => TypeID.M_ME_NB_1,
-        PointKind.Normalized => TypeID.M_ME_NA_1,
-        PointKind.Step => TypeID.M_ST_NA_1,
-        PointKind.Double => TypeID.M_DP_NA_1,
-        PointKind.Bitstring => TypeID.M_BO_NA_1,
-        PointKind.IntegratedTotal => TypeID.M_IT_NA_1,
-        _ => TypeID.M_SP_NA_1
+        PointKind.Float => IecTypeId.M_ME_NC_1,
+        PointKind.Scaled => IecTypeId.M_ME_NB_1,
+        PointKind.Normalized => IecTypeId.M_ME_NA_1,
+        PointKind.Step => IecTypeId.M_ST_NA_1,
+        PointKind.Double => IecTypeId.M_DP_NA_1,
+        PointKind.Bitstring => IecTypeId.M_BO_NA_1,
+        PointKind.IntegratedTotal => IecTypeId.M_IT_NA_1,
+        _ => IecTypeId.M_SP_NA_1
     };
 
     private void SeedDemoPoints()
