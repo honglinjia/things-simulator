@@ -40,6 +40,10 @@
 | --- |
 | ![](docs/images/iec101-slave.png) |
 
+| DL/T645-2007 主站 | DL/T645-2007 从站 |
+| --- | --- |
+| ![](docs/images/dlt645-master.png) | ![](docs/images/dlt645-slave.png) |
+
 ### 主站实时曲线
 
 主站页面右上角的「运行监视 / 实时曲线」切换，曲线页把点表**全部点位**同时绘出：
