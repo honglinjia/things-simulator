@@ -18,6 +18,7 @@ namespace ThingsSimulator.Core.Services;
 [JsonSerializable(typeof(Iec60870Config))]
 [JsonSerializable(typeof(ModbusConfig))]
 [JsonSerializable(typeof(RawSerialConfig))]
+[JsonSerializable(typeof(Dlt645Config))]
 internal partial class ProjectJsonContext : JsonSerializerContext;
 
 /// <summary>工程文件的读写与自动恢复快照。异常信息面向工程师，不抛出裸 JsonException。</summary>

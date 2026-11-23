@@ -75,6 +75,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         "Modbus" => "TCP / RTU",
         "裸串口" => "RAW SERIAL",
+        "DL/T645-2007" => "DL/T645",
         _ => "104 / 101"
     };
 
@@ -88,6 +89,7 @@ public partial class MainWindowViewModel : ObservableObject
             ProtocolKind.ModbusTcp => "MB-TCP",
             ProtocolKind.ModbusRtu => "MB-RTU",
             ProtocolKind.RawSerial => "UART",
+            ProtocolKind.Dlt645_2007 => "645",
             _ => v.Kind.ToString()
         };
         return new MenuItem(

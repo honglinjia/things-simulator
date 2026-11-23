@@ -6,6 +6,7 @@
     <Project Path="src/ThingsSimulator.Protocols.IEC60870/ThingsSimulator.Protocols.IEC60870.csproj" />
     <Project Path="src/ThingsSimulator.Protocols.Modbus/ThingsSimulator.Protocols.Modbus.csproj" />
     <Project Path="src/ThingsSimulator.Protocols.RawSerial/ThingsSimulator.Protocols.RawSerial.csproj" />
+    <Project Path="src/ThingsSimulator.Protocols.Dlt645/ThingsSimulator.Protocols.Dlt645.csproj" />
     <Project Path="src/ThingsSimulator.UI/ThingsSimulator.UI.csproj" />
   </Folder>
 </Solution>

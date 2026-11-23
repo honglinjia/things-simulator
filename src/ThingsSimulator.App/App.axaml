@@ -39,5 +39,11 @@
         <DataTemplate DataType="vm:RawSerialSlaveViewModel">
             <views:RawSerialSlaveView/>
         </DataTemplate>
+        <DataTemplate DataType="vm:Dlt645MasterViewModel">
+            <views:Dlt645MasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Dlt645SlaveViewModel">
+            <views:Dlt645SlaveView/>
+        </DataTemplate>
     </Application.DataTemplates>
 </Application>

@@ -10,7 +10,8 @@ public enum ProtocolKind
     Iec60870_101,
     ModbusTcp,
     ModbusRtu,
-    RawSerial
+    RawSerial,
+    Dlt645_2007
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<StationRole>))]
@@ -87,6 +88,7 @@ public enum TransportMode
 [JsonDerivedType(typeof(Iec60870Config), "iec")]
 [JsonDerivedType(typeof(ModbusConfig), "modbus")]
 [JsonDerivedType(typeof(RawSerialConfig), "raw")]
+[JsonDerivedType(typeof(Dlt645Config), "dlt645")]
 public abstract class SessionConfig
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
@@ -267,6 +269,44 @@ public sealed class RawSerialConfig : SessionConfig
     public bool EchoEnabled { get; set; } = true;
     public bool AutoReply { get; set; } = true;
     public string ReplyText { get; set; } = "PONG";
+}
+
+/// <summary>
+/// DL/T645-2007 多功能电表会话配置。
+/// 点表约定：PointItem.IoA 存数据标识 DI 的十进制 BCD 形式（如 DI 02 01 01 00 → 2010100），
+/// Kind 决定界面显示类型；值的缩放小数位由协议层的数据标识库给出。
+/// </summary>
+public sealed class Dlt645Config : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+
+    // ---- TCP 虚拟串口 ----
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 6450;
+
+    // ---- 物理串口：645 规约默认 2400bps / 8E1 ----
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 2400;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "Even";
+
+    // ---- 电表地址（12 位十进制 BCD，帧中低字节在前）----
+    public string MeterAddress { get; set; } = "000000000001";
+    public string BroadcastAddress { get; set; } = "999999999999";
+    public int PreambleCount { get; set; } = 4;
+
+    // ---- 主站轮询 ----
+    public int PollIntervalMs { get; set; } = 2000;
+    public bool AutoPoll { get; set; } = true;
+    public int ResponseTimeoutMs { get; set; } = 1500;
+    public bool AutoReconnect { get; set; } = true;
+
+    // ---- 从站模拟 ----
+    public bool SimEnabled { get; set; } = true;
+    public int TickMs { get; set; } = 1000;
+    public int ResponseDelayMs { get; set; } = 0;
 }
 
 public sealed record FrameLog(DateTime Time, FrameDirection Direction, string Text, string Bytes);

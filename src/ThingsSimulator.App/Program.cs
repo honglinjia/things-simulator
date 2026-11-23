@@ -5,6 +5,7 @@ using ThingsSimulator.Protocols.Abstractions;
 using ThingsSimulator.Protocols.IEC60870;
 using ThingsSimulator.Protocols.Modbus;
 using ThingsSimulator.Protocols.RawSerial;
+using ThingsSimulator.Protocols.Dlt645;
 using ThingsSimulator.UI.ViewModels;
 
 namespace ThingsSimulator.App;
@@ -31,7 +32,8 @@ internal class Program
         {
             new Iec60870Plugin(),
             new ModbusPlugin(),
-            new RawSerialPlugin()
+            new RawSerialPlugin(),
+            new Dlt645Plugin()
         };
         ProtocolCatalog.Register(plugins);
 
@@ -51,6 +53,8 @@ internal class Program
         ViewModelFactory.Register(ProtocolKind.ModbusRtu, StationRole.Slave, s => new ModbusSlaveViewModel(s));
         ViewModelFactory.Register(ProtocolKind.RawSerial, StationRole.Master, s => new RawSerialMasterViewModel(s));
         ViewModelFactory.Register(ProtocolKind.RawSerial, StationRole.Slave, s => new RawSerialSlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Dlt645_2007, StationRole.Master, s => new Dlt645MasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Dlt645_2007, StationRole.Slave, s => new Dlt645SlaveViewModel(s));
 
         services.AddSingleton<MainWindowViewModel>();
 

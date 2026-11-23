@@ -17,7 +17,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | Modbus | TCP（MBAP）、RTU（CRC16） | 主站 / 从站 | 4 |
 | 裸串口 | UART 文本帧 | 主站 / 从站 | 2 |
 
-合计 **3 个协议族、10 个独立页面**，内置 31 点标准点表（断路器 / 隔离开关 / 母线电压 / 线路电流 / 有功功率 / 电度）。
+合计 **4 个协议族、12 个独立页面**，内置 31 点标准点表（断路器 / 隔离开关 / 母线电压 / 线路电流 / 有功功率 / 电度）。
 
 ## 2. 技术栈
 
@@ -51,7 +51,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 └───────┬───────────────┬───────────────┬──────────────────────┘
         │               │               │
 ┌───────▼──────┐ ┌──────▼───────┐ ┌─────▼────────┐
-│ Protocols.   │ │ Protocols.   │ │ Protocols.   │
+│ Protocols.   │ │ Protocols.   │ │ Protocols.   │ │ Protocols.   │
 │ IEC60870     │ │ Modbus       │ │ RawSerial    │
 │ (lib60870)   │ │ (NModbus)    │ │ (SerialPort) │
 └───────┬──────┘ └──────┬───────┘ └─────┬────────┘
@@ -62,7 +62,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 └──────────────────────────────────────────────────────────────┘
 ```
 
-依赖方向单向向下：`Core` 不引用任何上层，`Abstractions` 只引用 `Core`，三个协议实现彼此不可见，
+依赖方向单向向下：`Core` 不引用任何上层，`Abstractions` 只引用 `Core`，四个协议实现彼此不可见，
 `UI` 通过抽象与 `ViewModelFactory` 拿到具体会话，`App` 负责把协议实现「接线」进来。
 
 ## 4. 组件逐个说明
@@ -134,7 +134,19 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `RawSerialMasterSession.cs` | 主动发送自定义帧，支持定时发送 |
 | `RawSerialSlaveSession.cs` | 回显或按规则自动应答 |
 
-### 4.6 ThingsSimulator.UI
+### 4.6 ThingsSimulator.Protocols.Dlt645
+
+自行实现的 DL/T645-2007 栈（无第三方协议库，可闭源商用）：
+
+| 文件 | 职责 |
+| --- | --- |
+| `Dlt645Framing.cs` | 帧格式 `FE… 68 A0…A5 68 C L DATA CS 16`；地址/数据 ±0x33、BCD 编解码、CS 累加和；DI ↔ `PointItem.IoA`（8 位十进制 BCD）；14 个常用数据标识库、功能码与异常状态字文案 |
+| `Dlt645Link.cs` | TCP 虚拟串口 / 物理串口（默认 2400bps 8E1），FE 唤醒字节丢弃、按 68…16 与长度切帧、发前清空接收缓冲 |
+| `Dlt645SessionBase.cs` | 点表（IoA 即 DI）、事件、帧日志、数值模拟；工程恢复 / CSV 导入走 `IPointTableSession.ReplacePoints` |
+| `Dlt645MasterSession.cs` | 周期轮询；01/02 读数据、03 读地址、04 写数据、05 写地址、06 广播校时、0F 冻结；串行化收发避免应答串帧 |
+| `Dlt645SlaveSession.cs` | 多功能电表应答与异常状态字（无此 DI / 长度错 / 未知命令），实现 `ISlaveSession` 供界面改值 |
+
+### 4.7 ThingsSimulator.UI
 
 全部界面与视图模型。**只依赖 `Abstractions`，通过 `ViewModelFactory` 获得具体会话。**
 
@@ -142,32 +154,32 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | --- | --- | --- |
 | 主窗口 | `Views/MainWindow.axaml(.cs)` | 66px 顶栏（品牌 / 协议胶囊 / 工程区「新建·打开·保存·另存」/ 系统状态 / 本地时钟）、282px 左侧菜单（选中项贴边光条 + 辉光）、自绘标签栏、34px 状态栏、整窗点阵 + 双径向光晕 + 工作区环境光；代码后置负责秒级时钟与 DWM 深色标题栏（非 Windows 或调用失败自动跳过） |
 | 应用图标 | `Assets/app.ico` + `Assets/app-icon.png` | 参照车辆网模拟器构图：深色圆角外框 + 品牌青 `#22D3EE` 圆角内块 + 白色「物」字；多尺寸 ICO（16–256），`ApplicationIcon` 设 exe 图标，`avares://` 设窗口图标，顶栏徽章复用同一字形 || 主题 | `Styles/Theme.axaml` | 视觉系统 v2。①令牌：`PanelSheen`（面板顶端 1px 冷光）、`PageHeadGradient`（页头左沿钢蓝光带）、`ElevGradient`、`TabActiveGradient`、`CardGradient`、`DotGridBrush`、`HatchBrush`、`HeroGradient`、`SignalBarGradient`；②自绘 `Button` 模板（8px 圆角 + inset 高光，accent 带外辉光、danger 走描边红）；③`card / panel / page-head / subcard / stat-card` 统一圆角 9–13 + 1px 描边 + 上沿高光；④表格 33px 行高、可见横纵分割线、隔行底色、hover/选中分层；⑤`sect-mark` 分区标记；⑥所有悬停/按下走 120–200ms `BrushTransition`，卡片另加 `TransformOperationsTransition` 微浮起 |
-| 主页 | `Views/HomeView.axaml` + `ViewModels/HomeViewModel.cs` | Hero 区 + 4 张统计卡 + 链路拓扑 + 协议矩阵 + 快速开始（10 入口）+ 使用提示；所有数据取自 `ProtocolCatalog`，与左侧菜单同源 |
+| 主页 | `Views/HomeView.axaml` + `ViewModels/HomeViewModel.cs` | Hero 区 + 4 张统计卡 + 链路拓扑 + 协议矩阵（2×2）+ 快速开始（12 入口）+ 使用提示；所有数据取自 `ProtocolCatalog`，与左侧菜单同源 |
 | 标签体系 | `ViewModels/WorkspaceTabViewModel.cs`、`SessionTabViewModel.cs` | 标签基类（标题、`Variant`、强调色、`IsActive`）、会话标签（持有 `IProtocolSession` 并桥接事件）；标签图标复用 `ProtocolGlyph` |
 | 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案；工程命令（新建/打开/保存/另存）、配置快照与会话恢复 |
 | 文件对话框 | `Services/FileDialogService.cs` | 基于 `TopLevel.StorageProvider` 的工程 / CSV 打开保存对话框；主窗口 `Opened` 时 Attach，未就绪时给可读错误 |
 | 会话点表桥 | `ViewModels/SessionTabViewModel.cs` | `ApplyUiConfig` + `CaptureConfig` 在保存前把界面参数与点表写回 `SessionConfig.Points`；CSV 导入经 `IPointTableSession.ReplacePoints` 整表替换 |
 | 主从基类 | `ViewModels/MasterViewModelBase.cs`、`SlaveViewModelBase.cs` | 点位集合与报文集合的线程安全同步、命令可用性、连接参数双向绑定；`SessionTabViewModel` 暴露 `HasFrames` / `HasEvents`，供报文与事件区在无数据时显示占位提示（避免大片空黑区） |
 | 具体页面 | `Iec104Master/Slave`、`Iec101Master/Slave`、`ModbusMaster/Slave`、`RawSerialMaster/Slave`（各一套 `.axaml` + VM） | 统一「页头卡 + 参数卡 + 主表 + 报文区」骨架，10 个页面各自独立 |
-| 协议图标 | `Controls/ProtocolGlyph.cs` | 按 `ProtocolVariant` 在 24×24 网格上用 `DrawingContext` 画圆/线/圆角矩形，10 个协议变体各有独立图形（拓扑、机架、插头、水晶头、芯片、总线、终端、方波…）；不依赖图标字体或几何字符串，AOT 裁剪无反射风险 |
+| 协议图标 | `Controls/ProtocolGlyph.cs` | 按 `ProtocolVariant` 在 24×24 网格上用 `DrawingContext` 画圆/线/圆角矩形，12 个协议变体各有独立图形（拓扑、机架、插头、水晶头、芯片、总线、终端、方波…）；不依赖图标字体或几何字符串，AOT 裁剪无反射风险 |
 | 实时曲线 | `Views/TrendView.axaml(.cs)` + `ViewModels/TrendViewModel.cs` | 主站页内「运行监视 / 实时曲线」切换。`TrendViewModel` 每 500 ms 采样点表写入各点的环形缓冲（2400 样本/点）；`TrendView` 用 ScottPlot 5（`AvaPlot`）绘制，负责深色样式、曲线形态（模拟量走 `CubicSpline` 平滑；开关量按阶梯补点——每个采样点补一个同 X 的拐点，ScottPlot 5.1 无现成阶梯图元）、归一化/绝对值两套纵轴、横轴按真实时刻标注（从 1 s 到 1 h 的候选步长里取够用的最小整步长，刻度对齐整秒/整分，标签 `HH:mm:ss`），图例侧栏负责可见性与实时值 |
 | 工厂 | `ViewModels/ViewModelFactory.cs` | `(ProtocolKind, StationRole) → ViewModel` 注册表，`App` 启动时填充 |
 
 界面约定：全部启用编译绑定（`AvaloniaUseCompiledBindingsByDefault=true`），根节点与 `DataTemplate`
 必须标注 `x:DataType`；`DataGridColumn` 与 `$parent[Window]` 场景使用 `{ReflectionBinding}`。
 
-### 4.7 ThingsSimulator.App
+### 4.8 ThingsSimulator.App
 
 可执行入口，只做「接线」不做业务。
 
 | 文件 | 说明 |
 | --- | --- |
-| `Program.cs` | `ConfigureServices()`：注册 3 个协议插件 → `ProtocolCatalog.Register` → 逐条登记 `ViewModelFactory` → 注册 `MainWindowViewModel`；AOT 下保留 DI 描述符，避免裁剪 |
+| `Program.cs` | `ConfigureServices()`：注册 4 个协议插件 → `ProtocolCatalog.Register` → 逐条登记 `ViewModelFactory` → 注册 `MainWindowViewModel`；AOT 下保留 DI 描述符，避免裁剪 |
 | `App.axaml` | 装载主题资源，并为 9 个视图模型类型登记 `DataTemplate`（主页 + 8 类页面，Modbus TCP/RTU 复用） |
 | `app.manifest` | Windows 清单（DPI 感知、Win10/11 兼容声明） |
 | `ThingsSimulator.App.csproj` | Release 下 `PublishAot=true`、`TrimMode=full`、`IlcOptimizationPreference=Speed`、6 个 `TrimmerRootAssembly`、`RuntimeIdentifier=win-x64` |
 
-### 4.8 构建工具
+### 4.9 构建工具
 
 | 文件 | 说明 |
 | --- | --- |
@@ -176,7 +188,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 ## 5. 插件注册的三处改动点
 
-新增协议时**只需动这三处**，UI 与主窗口无需改动：
+新增协议时**至少动这三处**（插件契约层），另外还要同步 `Program.cs` 的页面工厂、`App.axaml` 的 `DataTemplate`、菜单/主页/图标的族名映射，以及验证工装的计数断言：
 
 1. `Program.cs` → 把新插件加入 `IProtocolPlugin[] plugins`；
 2. `Program.cs` → 为每个 `(Kind, Role)` 调用 `ViewModelFactory.Register(...)`；

@@ -101,6 +101,8 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         (ProtocolKind.ModbusRtu, StationRole.Slave) => "CRC16 · 从站应答",
         (ProtocolKind.RawSerial, StationRole.Master) => "文本帧 · 发送",
         (ProtocolKind.RawSerial, StationRole.Slave) => "文本帧 · 回显",
+        (ProtocolKind.Dlt645_2007, StationRole.Master) => "68 帧 · 轮询抄表",
+        (ProtocolKind.Dlt645_2007, StationRole.Slave) => "68 帧 · 电表应答",
         _ => v.Role == StationRole.Master ? "主站" : "从站"
     };
 
@@ -108,6 +110,7 @@ public partial class HomeViewModel : WorkspaceTabViewModel
     {
         "Modbus" => "TCP / RTU",
         "裸串口" => "RAW SERIAL",
+        "DL/T645-2007" => "DL/T645",
         _ => "IEC 60870-5"
     };
 
@@ -115,6 +118,7 @@ public partial class HomeViewModel : WorkspaceTabViewModel
     {
         "Modbus" => "#A78BFA",
         "裸串口" => "#34D399",
+        "DL/T645-2007" => "#F59E0B",
         _ => "#22D3EE"
     };
 
@@ -122,6 +126,7 @@ public partial class HomeViewModel : WorkspaceTabViewModel
     {
         "Modbus" => "工业现场总线，TCP / RTU 双传输，标准功能码读写线圈与保持寄存器",
         "裸串口" => "自定义文本帧收发，支持回显与自动应答，用于串口链路联调",
+        "DL/T645-2007" => "多功能电表通信规约，数据标识读写、广播校时与异常状态字模拟",
         _ => "电力远动规约，104 网络 / 101 串口，含总召、设点与电度等完整命令集"
     };
 

@@ -48,6 +48,7 @@
     <TrimmerRootAssembly Include="ThingsSimulator.Protocols.IEC60870" />
     <TrimmerRootAssembly Include="ThingsSimulator.Protocols.Modbus" />
     <TrimmerRootAssembly Include="ThingsSimulator.Protocols.RawSerial" />
+    <TrimmerRootAssembly Include="ThingsSimulator.Protocols.Dlt645" />
   </ItemGroup>
 
   <ItemGroup>
@@ -56,6 +57,7 @@
     <ProjectReference Include="..\ThingsSimulator.Protocols.IEC60870\ThingsSimulator.Protocols.IEC60870.csproj" />
     <ProjectReference Include="..\ThingsSimulator.Protocols.Modbus\ThingsSimulator.Protocols.Modbus.csproj" />
     <ProjectReference Include="..\ThingsSimulator.Protocols.RawSerial\ThingsSimulator.Protocols.RawSerial.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.Dlt645\ThingsSimulator.Protocols.Dlt645.csproj" />
   </ItemGroup>
 
   <ItemGroup>
