@@ -151,7 +151,3 @@ Modbus、DL/T645-2007、裸串口）均为**自研实现**，不含 GPL 组件�
 
 第三方组件（Avalonia、Material.Avalonia、NModbus、SkiaSharp、System.IO.Ports 等）
 均为 MIT / BSD 类许可，与 MIT 兼容；版权声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
-
-早期依赖 lib60870.NET 时的许可冲突分析与迁移记录保留在
-[docs/LICENSING.md](docs/LICENSING.md) 与 [docs/IEC60870-REPLACEMENT.md](docs/IEC60870-REPLACEMENT.md)，
-仅供历史参考——**当前版本已不适用其中的 GPL 结论**。

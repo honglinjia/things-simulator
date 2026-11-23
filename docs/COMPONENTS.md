@@ -1,7 +1,7 @@
 # 组件说明
 
 > 本文描述 ThingsSimulator 的分层结构、各程序集职责、依赖关系与扩展方式。
-> 许可证相关的结论见 [LICENSING.md](LICENSING.md)。
+> 许可证与第三方声明见根目录 `LICENSE` 与 `THIRD-PARTY-NOTICES.md`。
 
 ## 1. 项目概览
 
@@ -105,7 +105,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `Iec101MasterSession.cs` / `Iec101SlaveSession.cs` | 串口或 TCP 承载的 101 平衡/非平衡链路 |
 | `IecAsduCodec.cs` | ASDU 类型解析，把原始帧翻译成报文区可读的描述（类型标识、COT、IOA、值） |
 
-> 该程序集为全自研实现，仓库已无任何 GPL 依赖，可整体以 MIT 分发。
+> 该程序集为全自研实现，可整体以 MIT 分发。
 
 ### 4.4 ThingsSimulator.Protocols.Modbus
 
@@ -228,7 +228,6 @@ ThingsSimulator/
 ├─ tools/publish-aot.ps1                    AOT 发布脚本
 ├─ docs/
 │  ├─ COMPONENTS.md                         本文
-│  ├─ LICENSING.md                          许可证与冲突分析
 │  └─ images/                               README 用截图
 ├─ LICENSE                                  MIT（仅覆盖原创代码）
 └─ THIRD-PARTY-NOTICES.md                   第三方组件许可声明
