@@ -151,6 +151,8 @@ docs/                                     组件说明 · 截图
 
 每个组件的职责、关键类型、依赖与扩展方式，见 **[docs/COMPONENTS.md](docs/COMPONENTS.md)**。
 
+初学者建议先读 **[《ThingsSimulator 协议与点表入门手册》](docs/ThingsSimulator%20协议与点表入门手册.docx)**（Word 版，含通信基础、各协议参数与点表的完整对照；同目录提供 Markdown 源稿）。
+
 ## 扩展新协议
 
 只需三处改动，UI 与主窗口无需修改：
