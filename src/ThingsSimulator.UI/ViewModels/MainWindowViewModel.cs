@@ -56,11 +56,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     public MainWindowViewModel()
     {
-        MenuGroups = new ObservableCollection<MenuGroup>(
-            ProtocolCatalog.All.Select(plugin => new MenuGroup(
-                plugin.Name,
-                GroupCode(plugin.Name),
-                plugin.Variants.Select(CreateMenuItem).ToList())));
+        MenuGroups = new ObservableCollection<MenuGroup>
+        {
+            Group("IEC 60870-5", "104 / 101 / 102 / 103",
+                "IEC 60870-5", "IEC 60870-5-102", "IEC 60870-5-103"),
+            Group("DL/T", "719 / 667 / 645",
+                "DL/T 719-2000", "DL/T 667-1999", "DL/T645-2007"),
+            Group("Modbus", "TCP / RTU", "Modbus"),
+            Group("裸串口", "RAW SERIAL", "裸串口")
+        };
 
         _allMenuItems = MenuGroups.SelectMany(g => g.Items).ToList();
 
@@ -71,17 +75,16 @@ public partial class MainWindowViewModel : ObservableObject
         _selectedTab = home;
     }
 
-    private static string GroupCode(string pluginName) => pluginName switch
+    /// <summary>把若干协议插件合并成一个左侧菜单分组，保持页面本身仍各自独立。</summary>
+    private static MenuGroup Group(string title, string code, params string[] pluginNames)
     {
-        "Modbus" => "TCP / RTU",
-        "裸串口" => "RAW SERIAL",
-        "DL/T645-2007" => "DL/T645",
-        "DL/T 719-2000" => "DL/T 719",
-        "DL/T 667-1999" => "DL/T 667",
-        "IEC 60870-5-102" => "IEC 102",
-        "IEC 60870-5-103" => "IEC 103",
-        _ => "104 / 101"
-    };
+        var items = ProtocolCatalog.All
+            .Where(p => pluginNames.Contains(p.Name, StringComparer.Ordinal))
+            .SelectMany(p => p.Variants)
+            .Select(CreateMenuItem)
+            .ToList();
+        return new MenuGroup(title, code, items);
+    }
 
     private static MenuItem CreateMenuItem(ProtocolVariant v)
     {
