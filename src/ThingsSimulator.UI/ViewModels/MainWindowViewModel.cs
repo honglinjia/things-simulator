@@ -58,7 +58,7 @@ public partial class MainWindowViewModel : ObservableObject
     {
         MenuGroups = new ObservableCollection<MenuGroup>
         {
-            Group("IEC 60870-5", "104 / 101 / 102 / 103",
+            Group("IEC 60870-5", "101 / 102 / 103 / 104",
                 "IEC 60870-5", "IEC 60870-5-102", "IEC 60870-5-103"),
             Group("DL/T", "719 / 667 / 645",
                 "DL/T 719-2000", "DL/T 667-1999", "DL/T645-2007"),
@@ -81,10 +81,24 @@ public partial class MainWindowViewModel : ObservableObject
         var items = ProtocolCatalog.All
             .Where(p => pluginNames.Contains(p.Name, StringComparer.Ordinal))
             .SelectMany(p => p.Variants)
+            .OrderBy(v => MenuOrder(v.Kind))
             .Select(CreateMenuItem)
             .ToList();
         return new MenuGroup(title, code, items);
     }
+
+    /// <summary>菜单排序：IEC 按 101 → 102 → 103 → 104，其余按协议号升序。</summary>
+    private static int MenuOrder(ProtocolKind kind) => kind switch
+    {
+        ProtocolKind.Iec60870_101 => 101,
+        ProtocolKind.Iec60870_102 => 102,
+        ProtocolKind.Iec60870_103 => 103,
+        ProtocolKind.Iec60870_104 => 104,
+        ProtocolKind.Dlt645_2007 => 645,
+        ProtocolKind.Dlt667 => 667,
+        ProtocolKind.Dlt719 => 719,
+        _ => 1000
+    };
 
     private static MenuItem CreateMenuItem(ProtocolVariant v)
     {

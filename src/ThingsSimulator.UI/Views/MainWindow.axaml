@@ -77,7 +77,7 @@
                         <Border Classes="pill" Background="#0A1F2C" BorderBrush="#1C4A5E" Padding="10,3">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <Ellipse Width="5" Height="5" Fill="#22D3EE" VerticalAlignment="Center"/>
-                                <TextBlock Text="IEC 60870-5-104 / 101" Classes="pill-text" Foreground="#8FE4F5"/>
+                                <TextBlock Text="IEC 60870-5-101 / 102 / 103 / 104" Classes="pill-text" Foreground="#8FE4F5"/>
                             </StackPanel>
                         </Border>
                         <Border Classes="pill" Background="#12112B" BorderBrush="#3A3468" Padding="10,3">
