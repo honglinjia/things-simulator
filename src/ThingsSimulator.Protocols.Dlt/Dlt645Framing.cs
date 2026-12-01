@@ -94,7 +94,7 @@ public static class Dlt645Framing
 
     // ---------------------------------------------------------------- 数据标识
 
-    /// <summary>DI0..DI3 → PointItem.IoA（8 位十进制 BCD，便于 CSV/工程存档）。</summary>
+    /// <summary>DI0..DI3 → PointItem.IoA（8 位十进制 BCD）。</summary>
     public static int DiToIoA(byte di0, byte di1, byte di2, byte di3) =>
         ((di3 * 100 + di2) * 100 + di1) * 100 + di0;
 

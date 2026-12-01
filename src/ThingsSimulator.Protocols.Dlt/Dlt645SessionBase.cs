@@ -6,7 +6,7 @@ namespace ThingsSimulator.Protocols.Dlt;
 /// <summary>
 /// 645 主/从站公共部分：点表（IoA 即数据标识）、事件、帧日志、数值模拟。
 /// </summary>
-public abstract class Dlt645SessionBase : IProtocolSession, IPointTableSession
+public abstract class Dlt645SessionBase : IProtocolSession
 {
     protected readonly object Gate = new();
     private readonly Dictionary<int, PointItem> _points = new();
@@ -79,13 +79,6 @@ public abstract class Dlt645SessionBase : IProtocolSession, IPointTableSession
 
     private void SeedDefaultPoints()
     {
-        var saved = Config.Points?.Select(Clone).ToList();
-        if (saved is { Count: > 0 })
-        {
-            ApplyPoints(saved);
-            return;
-        }
-
         foreach (var def in Dlt645Framing.KnownDataIds)
         {
             if (def.IoA == 80000) continue; // 时间由从站实时生成，不作为固定点位
@@ -178,13 +171,6 @@ public abstract class Dlt645SessionBase : IProtocolSession, IPointTableSession
             _simPhase.Clear();
         }
         PointsCleared?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>工程恢复 / CSV 导入：整表替换，同时清空模拟相位。</summary>
-    public void ReplacePoints(IReadOnlyList<PointItem> points)
-    {
-        ClearLocalPoints();
-        ApplyPoints(points.Select(Clone));
     }
 
     protected void SetLocalValue(int ioa, string value)

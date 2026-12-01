@@ -519,25 +519,6 @@
         <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
     </Style>
 
-    <!-- 顶栏工程工具按钮 -->
-    <Style Selector="Button.toolbar">
-        <Setter Property="Background" Value="#0C1C2A"/>
-        <Setter Property="BorderBrush" Value="#1E3A52"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="6"/>
-        <Setter Property="Foreground" Value="#A8C6DA"/>
-        <Setter Property="FontSize" Value="10.5"/>
-        <Setter Property="Padding" Value="9,3"/>
-        <Setter Property="MinHeight" Value="0"/>
-        <Setter Property="Height" Value="NaN"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
-    </Style>
-    <Style Selector="Button.toolbar:pointerover">
-        <Setter Property="Background" Value="#163247"/>
-        <Setter Property="Foreground" Value="#8FE4F5"/>
-        <Setter Property="BorderBrush" Value="#2B6C86"/>
-    </Style>
-
     <!-- 自绘标签按钮 -->
     <Style Selector="Button.tab">
         <Setter Property="Background" Value="Transparent"/>

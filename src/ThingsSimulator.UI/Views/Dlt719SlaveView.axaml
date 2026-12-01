@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ThingsSimulator.UI.Views.Dlt719SlaveView"
              x:DataType="vm:Dlt719SlaveViewModel"
@@ -71,8 +71,6 @@
                         </StackPanel>
                         <TextBlock Grid.Column="1" Text="双击点位切换分/合 · 累计量按模拟周期递增" Classes="dim" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                            <Button Classes="toolbar" Content="导入 CSV" Command="{Binding ImportCsvCommand}"/>
-                            <Button Classes="toolbar" Content="导出 CSV" Command="{Binding ExportCsvCommand}"/>
                         </StackPanel>
                     </Grid>
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Points}" SelectedItem="{Binding SelectedPoint}">

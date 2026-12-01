@@ -12,7 +12,7 @@ namespace ThingsSimulator.Protocols.IEC60870;
 /// 102/103 共用会话基类：点位快照、状态、事件、报文日志、FT1.2 链路建立。
 /// 与 IecSessionBase 的区别：ASDU 走原始字节，由派生类用 Iec102Spec/Iec103Spec 解析。
 /// </summary>
-public abstract class Ft12SessionBase : IProtocolSession, IPointTableSession
+public abstract class Ft12SessionBase : IProtocolSession
 {
     private readonly object _gate = new();
     private readonly Dictionary<int, PointItem> _points = new();
@@ -121,18 +121,7 @@ public abstract class Ft12SessionBase : IProtocolSession, IPointTableSession
         PointsCleared?.Invoke(this, EventArgs.Empty);
     }
 
-    public void ReplacePoints(IReadOnlyList<PointItem> points)
-    {
-        ClearLocalPoints();
-        ApplyPoints(points.Select(Clone));
-    }
-
-    private void SeedDemoPoints()
-    {
-        var saved = Config.Points?.Select(Clone).ToList();
-        if (saved is { Count: > 0 }) ApplyPoints(saved);
-        else ApplyPoints(PointTableFactory.CreateDefault());
-    }
+    private void SeedDemoPoints() => ApplyPoints(PointTableFactory.CreateDefault());
 
     // ---------------------------------------------------------------- 链路建立
 

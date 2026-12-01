@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ThingsSimulator.UI.Views.Dlt667MasterView"
              x:DataType="vm:Dlt667MasterViewModel"
@@ -72,8 +72,6 @@
                         </StackPanel>
                         <TextBlock Grid.Column="1" Text="IoA = FUN*256+INF · 遥信/遥测来自 103 ASDU" Classes="dim" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                            <Button Classes="toolbar" Content="导入 CSV" Command="{Binding ImportCsvCommand}"/>
-                            <Button Classes="toolbar" Content="导出 CSV" Command="{Binding ExportCsvCommand}"/>
                         </StackPanel>
                     </Grid>
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Points}" SelectedItem="{Binding SelectedPoint}"

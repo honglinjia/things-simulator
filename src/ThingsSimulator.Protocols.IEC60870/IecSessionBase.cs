@@ -5,7 +5,7 @@ using ThingsSimulator.Protocols.Abstractions;
 namespace ThingsSimulator.Protocols.IEC60870;
 
 /// <summary>60870 主/从站会话的公共部分：点位、状态、事件、日志。</summary>
-public abstract class IecSessionBase : IProtocolSession, IPointTableSession
+public abstract class IecSessionBase : IProtocolSession
 {
     private readonly object _gate = new();
     private readonly Dictionary<int, PointItem> _points = new();
@@ -185,19 +185,7 @@ public abstract class IecSessionBase : IProtocolSession, IPointTableSession
         _ => IecTypeId.M_SP_NA_1
     };
 
-    private void SeedDemoPoints()
-    {
-        var saved = Config.Points?.Select(Clone).ToList();
-        if (saved is { Count: > 0 }) ApplyPoints(saved);
-        else ApplyPoints(PointTableFactory.CreateDefault());
-    }
-
-    /// <summary>工程恢复 / CSV 导入：整表替换，同时清空模拟状态避免旧相位串到新点。</summary>
-    public void ReplacePoints(IReadOnlyList<PointItem> points)
-    {
-        ClearLocalPoints();
-        ApplyPoints(points.Select(Clone));
-    }
+    private void SeedDemoPoints() => ApplyPoints(PointTableFactory.CreateDefault());
 
     // ---------------------------------------------------------------- 点位自动模拟
 

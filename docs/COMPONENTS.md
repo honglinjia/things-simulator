@@ -82,11 +82,8 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 | 文件 | 关键内容 |
 | --- | --- |
-| `Models/AppModels.cs` | `ProtocolKind`（104/101/102/103/719/667/645/ModbusTcp/ModbusRtu/RawSerial）、`StationRole`、`LinkState`、`PointKind`（布尔/双点/归一化/标度化/浮点/累计量）、`SessionConfig`（`JsonPolymorphic` + `Points` 点表快照）及其子类 `Iec60870Config` / `Iec102Config` / `Iec103Config` / `Dlt719Config` / `Dlt667Config` / `Dlt645Config` / `ModbusConfig` / `RawSerialConfig`、`PointItem`、`FrameLog`、`CommandReceived` |
+| `Models/AppModels.cs` | `ProtocolKind`（104/101/102/103/719/667/645/ModbusTcp/ModbusRtu/RawSerial）、`StationRole`、`LinkState`、`PointKind`（布尔/双点/归一化/标度化/浮点/累计量）、`SessionConfig` 及其子类 `Iec60870Config` / `Iec102Config` / `Iec103Config` / `Dlt719Config` / `Dlt667Config` / `Dlt645Config` / `ModbusConfig` / `RawSerialConfig`、`PointItem`、`FrameLog`、`CommandReceived` |
 | `Services/PointTableFactory.cs` | 默认 31 点标准点表（IOA 分组：1–100 开关量、101–200 双点、1001+ 测量值、3001+ 浮点、4001+ 电度） |
-| `Models/ProjectDocument.cs` | 工程文档：`ProjectDocument`（版本 / 名称 / 来源路径 / 会话列表）+ `SessionDocument`（配置 + 页内视图），主页不持久化 |
-| `Services/ProjectStore.cs` | AOT 安全的 `System.Text.Json` 源生成上下文（多态 `$type` 鉴别符 + 字符串枚举），工程保存 / 读取 / 版本校验 / 退出快照自动恢复 |
-| `Services/PointCsv.cs` | 点表 CSV 读写：UTF-8 BOM、列头别名、引号与逗号转义、中文类型名与 `是/否`、`1/0` 容错、带行号的错误信息；`PointCsvException.Line` |
 
 ### 4.2 ThingsSimulator.Protocols.Abstractions
 
@@ -97,7 +94,6 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `IProtocolSession` | 会话统一契约：`StartAsync` / `StopAsync`、`State`、`Points`，以及 `StateChanged` / `PointChanged` / `PointRemoved` / `PointsCleared` / `FrameLogged` / `Notification` 六类事件 |
 | `IMasterSession` | 主站能力：总召、读、单点/双点遥控、归一化/标度化/短浮点设点、电度召唤、时钟同步 |
 | `ISlaveSession` | 从站能力：点位改值/翻转、增删点、清空，并对外抛 `CommandReceived` |
-| `IPointTableSession` | 可选能力：`ReplacePoints` 整表替换（IEC / Modbus 会话实现，裸串口无点表则不实现），供工程恢复与 CSV 导入共用 |
 | `IProtocolPlugin` | 插件描述：名称、`Variants`（协议 × 角色）、`CreateDefaultConfig`、`CreateSession` |
 | `ProtocolVariant` | 一条可打开的菜单项（如「104 主站」），含 `Kind` / `Role` / 标题 / 副标题；图标由视图层按 `Kind + Role` 推导 |
 | `ProtocolCatalog` | 静态插件目录，`App` 启动时 `Register(...)`，`UI` 读它生成左侧菜单与主页卡片 |
@@ -156,7 +152,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | --- | --- |
 | `Dlt645Framing.cs` | 帧格式 `FE… 68 A0…A5 68 C L DATA CS 16`；地址/数据 ±0x33、BCD 编解码、CS 累加和；DI ↔ `PointItem.IoA`（8 位十进制 BCD）；14 个常用数据标识库、功能码与异常状态字文案 |
 | `Dlt645Link.cs` | TCP 虚拟串口 / 物理串口（默认 2400bps 8E1），FE 唤醒字节丢弃、按 68…16 与长度切帧、发前清空接收缓冲 |
-| `Dlt645SessionBase.cs` | 点表（IoA 即 DI）、事件、帧日志、数值模拟；工程恢复 / CSV 导入走 `IPointTableSession.ReplacePoints` |
+| `Dlt645SessionBase.cs` | 点表（IoA 即 DI）、事件、帧日志、数值模拟 |
 | `Dlt645MasterSession.cs` | 周期轮询；01/02 读数据、03 读地址、04 写数据、05 写地址、06 广播校时、0F 冻结；串行化收发避免应答串帧 |
 | `Dlt645SlaveSession.cs` | 多功能电表应答与异常状态字（无此 DI / 长度错 / 未知命令），实现 `ISlaveSession` 供界面改值 |
 | `Dlt719Spec.cs` | DL/T 719-2000 ASDU 编解码：Type/VSQ/COT/CA(2)/IOA(2)、BCR 累计量、品质位、CP40 时标与可读报文描述 |
@@ -172,13 +168,12 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 | 分组 | 文件 | 说明 |
 | --- | --- | --- |
-| 主窗口 | `Views/MainWindow.axaml(.cs)` | 66px 顶栏（品牌 / 协议胶囊 / 工程区「新建·打开·保存·另存」/ 系统状态 / 本地时钟）、282px 左侧菜单（选中项贴边光条 + 辉光）、自绘标签栏、34px 状态栏、整窗点阵 + 双径向光晕 + 工作区环境光；代码后置负责秒级时钟与 DWM 深色标题栏（非 Windows 或调用失败自动跳过） |
+| 主窗口 | `Views/MainWindow.axaml(.cs)` | 66px 顶栏（品牌 / 协议胶囊 / 系统状态 / 本地时钟）、282px 左侧菜单（选中项贴边光条 + 辉光）、自绘标签栏、34px 状态栏、整窗点阵 + 双径向光晕 + 工作区环境光；代码后置负责秒级时钟与 DWM 深色标题栏（非 Windows 或调用失败自动跳过） |
 | 应用图标 | `Assets/app.ico` + `Assets/app-icon.png` | 参照车辆网模拟器构图：深色圆角外框 + 品牌青 `#22D3EE` 圆角内块 + 白色「物」字；多尺寸 ICO（16–256），`ApplicationIcon` 设 exe 图标，`avares://` 设窗口图标，顶栏徽章复用同一字形 || 主题 | `Styles/Theme.axaml` | 视觉系统 v2。①令牌：`PanelSheen`（面板顶端 1px 冷光）、`PageHeadGradient`（页头左沿钢蓝光带）、`ElevGradient`、`TabActiveGradient`、`CardGradient`、`DotGridBrush`、`HatchBrush`、`HeroGradient`、`SignalBarGradient`；②自绘 `Button` 模板（8px 圆角 + inset 高光，accent 带外辉光、danger 走描边红）；③`card / panel / page-head / subcard / stat-card` 统一圆角 9–13 + 1px 描边 + 上沿高光；④表格 33px 行高、可见横纵分割线、隔行底色、hover/选中分层；⑤`sect-mark` 分区标记；⑥所有悬停/按下走 120–200ms `BrushTransition`，卡片另加 `TransformOperationsTransition` 微浮起 |
 | 主页 | `Views/HomeView.axaml` + `ViewModels/HomeViewModel.cs` | Hero 区 + 4 张统计卡 + 链路拓扑 + 协议矩阵（8 张卡）+ 快速开始（20 入口）+ 使用提示；所有数据取自 `ProtocolCatalog`，与左侧菜单同源 |
 | 标签体系 | `ViewModels/WorkspaceTabViewModel.cs`、`SessionTabViewModel.cs` | 标签基类（标题、`Variant`、强调色、`IsActive`）、会话标签（持有 `IProtocolSession` 并桥接事件）；标签图标复用 `ProtocolGlyph` |
-| 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组（IEC 按 101 → 102 → 103 → 104 合并为「IEC 60870-5」；DL/T 719/667/645 合并为「DL/T」，页面仍各自独立）、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案；工程命令（新建/打开/保存/另存）、配置快照与会话恢复 |
-| 文件对话框 | `Services/FileDialogService.cs` | 基于 `TopLevel.StorageProvider` 的工程 / CSV 打开保存对话框；主窗口 `Opened` 时 Attach，未就绪时给可读错误 |
-| 会话点表桥 | `ViewModels/SessionTabViewModel.cs` | `ApplyUiConfig` + `CaptureConfig` 在保存前把界面参数与点表写回 `SessionConfig.Points`；CSV 导入经 `IPointTableSession.ReplacePoints` 整表替换 |
+| 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组（IEC 按 101 → 102 → 103 → 104 合并为「IEC 60870-5」；DL/T 719/667/645 合并为「DL/T」，页面仍各自独立）、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案 |
+| 会话标签 | `ViewModels/SessionTabViewModel.cs` | 会话生命周期、点表与报文事件桥接、页内「运行监视 / 实时曲线」切换、启动前把界面参数写回会话配置 |
 | 主从基类 | `ViewModels/MasterViewModelBase.cs`、`SlaveViewModelBase.cs` | 点位集合与报文集合的线程安全同步、命令可用性、连接参数双向绑定；`SessionTabViewModel` 暴露 `HasFrames` / `HasEvents`，供报文与事件区在无数据时显示占位提示（避免大片空黑区） |
 | 具体页面 | `Iec104Master/Slave`、`Iec101Master/Slave`、`Iec102Master/Slave`、`Iec103Master/Slave`、`Dlt719Master/Slave`、`Dlt667Master/Slave`、`Dlt645Master/Slave`、`ModbusMaster/Slave`、`RawSerialMaster/Slave`（各一套 `.axaml` + VM） | 统一「页头卡 + 参数卡 + 主表 + 报文区」骨架，20 个页面各自独立；DL/T 719/667 不与 IEC 102/103 共用界面 |
 | 协议图标 | `Controls/ProtocolGlyph.cs` | 按 `ProtocolVariant` 在 24×24 网格上用 `DrawingContext` 画圆/线/圆角矩形，20 个协议变体各有独立图形（拓扑、机架、插头、水晶头、芯片、总线、终端、方波、累计量仓、保护机箱…）；不依赖图标字体或几何字符串，AOT 裁剪无反射风险 |

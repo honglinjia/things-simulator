@@ -10,7 +10,7 @@ namespace ThingsSimulator.Protocols.Modbus;
 /// 区映射由 Kind 决定：Boolean=线圈，Double=离散输入，
 /// Normalized/Scaled/Float/Step=保持寄存器，IntegratedTotal=输入寄存器。
 /// </summary>
-public abstract class ModbusSessionBase : IProtocolSession, IPointTableSession
+public abstract class ModbusSessionBase : IProtocolSession
 {
     protected readonly object Gate = new();
     private readonly Dictionary<int, PointItem> _points = new();
@@ -77,13 +77,6 @@ public abstract class ModbusSessionBase : IProtocolSession, IPointTableSession
 
     private void SeedDefaultPoints()
     {
-        var saved = Config.Points?.Select(Clone).ToList();
-        if (saved is { Count: > 0 })
-        {
-            ApplyPoints(saved);
-            return;
-        }
-
         // 8 线圈(0-7) + 4 离散输入(100-103) + 4 保持寄存器(200-203) + 2 输入寄存器(300-301)
         for (int i = 0; i < 8; i++)
             AddLocalPoint(i, $"线圈 QF{i + 1}", i % 3 == 0 ? "合" : "分", PointKind.Boolean, true);
@@ -162,13 +155,6 @@ public abstract class ModbusSessionBase : IProtocolSession, IPointTableSession
             _simPhase.Clear();
         }
         PointsCleared?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>工程恢复 / CSV 导入：整表替换，同时清空模拟状态避免旧相位串到新点。</summary>
-    public void ReplacePoints(IReadOnlyList<PointItem> points)
-    {
-        ClearLocalPoints();
-        ApplyPoints(points.Select(Clone));
     }
 
     protected void SetLocalValue(int addr, string value)

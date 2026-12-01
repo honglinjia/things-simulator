@@ -3,9 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ThingsSimulator.Core.Models;
-using ThingsSimulator.Core.Services;
 using ThingsSimulator.Protocols.Abstractions;
-using ThingsSimulator.UI.Services;
 
 namespace ThingsSimulator.UI.ViewModels;
 
@@ -39,15 +37,6 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
 
     protected IProtocolSession Session => _session;
     protected Iec60870Config IecCfg => (Iec60870Config)_session.Config;
-
-    /// <summary>供工程保存读取的配置快照（点表在保存前由 CaptureConfig 刷新）。</summary>
-    public SessionConfig Config => _session.Config;
-
-    /// <summary>保存工程前把当前点表拍进配置；派生类可追加自己的界面参数。</summary>
-    public virtual void CaptureConfig() => Config.CapturePoints(Points.Select(p => p.Clone()));
-
-    /// <summary>打开工程后恢复页内视图（运行监视 / 实时曲线）。</summary>
-    public void RestoreView(bool trendView) => SwitchView(trendView);
 
     public ObservableCollection<PointItem> Points { get; } = new();
     public ObservableCollection<FrameLog> Frames { get; } = new();
@@ -116,48 +105,8 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
         catch (Exception ex) { StatusText = $"停止异常：{ex.Message}"; }
     }
 
-    /// <summary>把界面上的配置写回会话配置（启动前、保存工程前调用）。</summary>
+    /// <summary>把界面上的配置写回会话配置（启动前调用）。</summary>
     protected virtual void ApplyConfig() { }
-
-    public void ApplyUiConfig() => ApplyConfig();
-
-    /// <summary>点表 CSV 导入：整表替换会话与界面里的数据。</summary>
-    public void ImportPoints(IReadOnlyList<PointItem> points)
-    {
-        if (Session is IPointTableSession table) table.ReplacePoints(points);
-        else
-        {
-            Points.Clear();
-            foreach (var p in points) Points.Add(p.Clone());
-        }
-        Report($"已导入 {points.Count} 个点位");
-    }
-
-    [RelayCommand]
-    private async Task ImportCsv()
-    {
-        try
-        {
-            var path = await new FileDialogService().OpenCsvAsync();
-            if (path is null) return;
-            ImportPoints(PointCsv.Load(path));
-            Report($"已从 {Path.GetFileName(path)} 导入 {Points.Count} 个点位");
-        }
-        catch (Exception ex) { Report($"导入失败：{ex.Message}"); }
-    }
-
-    [RelayCommand]
-    private async Task ExportCsv()
-    {
-        try
-        {
-            var path = await new FileDialogService().SaveCsvAsync($"{Config.Name}-点表.csv");
-            if (path is null) return;
-            PointCsv.Save(path, Points.Select(p => p.Clone()));
-            Report($"已导出 {Points.Count} 个点位到 {Path.GetFileName(path)}");
-        }
-        catch (Exception ex) { Report($"导出失败：{ex.Message}"); }
-    }
 
     protected void Report(string message) => StatusText = message;
 

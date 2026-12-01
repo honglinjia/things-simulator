@@ -1,4 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="ThingsSimulator.UI.Views.ModbusMasterView"
         x:DataType="vm:ModbusMasterViewModel"
@@ -130,10 +130,6 @@
                         </StackPanel>
                         <TextBlock Grid.Column="2" Text="线圈 / 离散输入 / 保持寄存器 / 输入寄存器" Classes="dim" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
-                            <Button Classes="toolbar" Content="导入 CSV" Command="{Binding ImportCsvCommand}"
-                                    ToolTip.Tip="从 CSV 文件整表替换当前点表"/>
-                            <Button Classes="toolbar" Content="导出 CSV" Command="{Binding ExportCsvCommand}"
-                                    ToolTip.Tip="把当前点表保存为 Excel 可直接打开的 UTF-8 CSV"/>
                         </StackPanel>
                     </Grid>
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Points}" SelectedItem="{Binding SelectedPoint}"
