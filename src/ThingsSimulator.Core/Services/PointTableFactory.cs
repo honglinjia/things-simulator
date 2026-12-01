@@ -90,4 +90,98 @@ public static class PointTableFactory
 
         return list;
     }
+
+    /// <summary>
+    /// IEC 60870-5-102 / DL/T 719 常用电能累计量点表：
+    /// 正向/反向有功与无功的总、峰、平、谷及组合有功，全部为递增 BCR。
+    /// </summary>
+    public static List<PointItem> CreateEnergyTotals()
+    {
+        var defs = new (int IoA, string Name, string Value)[]
+        {
+            (1, "正向有功总 (kWh)", "125680"),
+            (2, "正向有功峰 (kWh)", "36120"),
+            (3, "正向有功平 (kWh)", "52340"),
+            (4, "正向有功谷 (kWh)", "37220"),
+            (5, "反向有功总 (kWh)", "1820"),
+            (6, "正向无功总 (kvarh)", "28540"),
+            (7, "反向无功总 (kvarh)", "960"),
+            (8, "组合有功总 (kWh)", "127500")
+        };
+        return defs.Select(d => new PointItem
+        {
+            IoA = d.IoA,
+            Name = d.Name,
+            Kind = PointKind.IntegratedTotal,
+            Group = 3,
+            Value = d.Value,
+            Good = true,
+            Time = DateTime.Now,
+            Source = "本地模拟",
+            AutoChange = true,
+            Mode = ChangeMode.Increment,
+            PeriodMs = 5000,
+            Amplitude = 1
+        }).ToList();
+    }
+
+    /// <summary>
+    /// IEC 60870-5-103 / DL/T 667 常用保护测控点表。
+    /// FUN/INF 由各规约自己的 MakeIoa 计算，避免把 104 的 IOA 直接套到保护设备。
+    /// </summary>
+    public static List<PointItem> CreateProtection(Func<byte, byte, int> makeIoa)
+    {
+        var list = new List<PointItem>();
+
+        void Add(byte fun, byte inf, string name, PointKind kind, string value, int group,
+            bool autoChange = false, ChangeMode mode = ChangeMode.Toggle, int periodMs = 4000,
+            double min = 0, double max = 100, double amplitude = 5)
+        {
+            list.Add(new PointItem
+            {
+                IoA = makeIoa(fun, inf),
+                Name = name,
+                Kind = kind,
+                Group = group,
+                Value = value,
+                Good = true,
+                Time = DateTime.Now,
+                Source = "本地模拟",
+                AutoChange = autoChange,
+                Mode = mode,
+                PeriodMs = periodMs,
+                Min = min,
+                Max = max,
+                Amplitude = amplitude
+            });
+        }
+
+        // 测控单元 FUN=0x20：断路器/隔离开关与保护动作信号
+        Add(0x20, 0x01, "断路器 QF01 合位", PointKind.Boolean, "合", 1, autoChange: true, periodMs: 5000);
+        Add(0x20, 0x02, "断路器 QF02 合位", PointKind.Boolean, "分", 1, autoChange: true, periodMs: 7000);
+        Add(0x20, 0x03, "隔离开关 QS01 合位", PointKind.Boolean, "合", 1, autoChange: true, periodMs: 9000);
+        Add(0x20, 0x04, "隔离开关 QS02 合位", PointKind.Boolean, "分", 1, autoChange: true, periodMs: 11000);
+        Add(0x20, 0x05, "保护启动", PointKind.Boolean, "分", 1);
+        Add(0x20, 0x06, "保护跳闸", PointKind.Boolean, "分", 1);
+        Add(0x20, 0x07, "重合闸动作", PointKind.Boolean, "分", 1);
+        Add(0x20, 0x08, "装置告警", PointKind.Boolean, "分", 1);
+
+        // 测量值 FUN=0x20：电压/电流/功率，分别走 MEI(标度化) 与 MEII(浮点)
+        Add(0x20, 0x21, "母线电压 Ua", PointKind.Float, "57.30", 2, true, ChangeMode.Sine, 4000, 50, 60, 2);
+        Add(0x20, 0x22, "母线电压 Ub", PointKind.Float, "57.10", 2, true, ChangeMode.Sine, 4200, 50, 60, 2);
+        Add(0x20, 0x23, "母线电压 Uc", PointKind.Float, "57.20", 2, true, ChangeMode.Sine, 4400, 50, 60, 2);
+        Add(0x20, 0x24, "线路电流 Ia", PointKind.Scaled, "185", 2, true, ChangeMode.RandomWalk, 2500, 0, 600, 20);
+        Add(0x20, 0x25, "线路电流 Ib", PointKind.Scaled, "182", 2, true, ChangeMode.RandomWalk, 2600, 0, 600, 20);
+        Add(0x20, 0x26, "线路电流 Ic", PointKind.Scaled, "188", 2, true, ChangeMode.RandomWalk, 2700, 0, 600, 20);
+        Add(0x20, 0x27, "有功功率 P", PointKind.Float, "120.50", 2, true, ChangeMode.Sine, 3500, -200, 200, 30);
+        Add(0x20, 0x28, "无功功率 Q", PointKind.Float, "35.20", 2, true, ChangeMode.Sine, 4500, -100, 100, 15);
+
+        // 常见保护功能：距离、过流、差动
+        Add(0x01, 0x20, "距离 I 段动作", PointKind.Boolean, "分", 1);
+        Add(0x01, 0x21, "距离 II 段动作", PointKind.Boolean, "分", 1);
+        Add(0x02, 0x20, "过流 I 段动作", PointKind.Boolean, "分", 1);
+        Add(0x04, 0x20, "差动保护动作", PointKind.Boolean, "分", 1);
+
+        return list;
+    }
 }

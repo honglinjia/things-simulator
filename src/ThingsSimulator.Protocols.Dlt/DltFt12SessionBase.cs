@@ -122,7 +122,15 @@ public abstract class DltFt12SessionBase : IProtocolSession
         PointsCleared?.Invoke(this, EventArgs.Empty);
     }
 
-    private void SeedDemoPoints() => ApplyPoints(PointTableFactory.CreateDefault());
+    private void SeedDemoPoints() => ApplyPoints(CreateSeedPoints());
+
+    /// <summary>按规约给出常用点表：719 用累计量，667 用 FUN/INF 保护测控点。</summary>
+    protected virtual List<PointItem> CreateSeedPoints() => Config switch
+    {
+        Dlt719Config => PointTableFactory.CreateEnergyTotals(),
+        Dlt667Config => PointTableFactory.CreateProtection(Dlt667Spec.MakeIoa),
+        _ => PointTableFactory.CreateDefault()
+    };
 
     // ---------------------------------------------------------------- 链路建立
 

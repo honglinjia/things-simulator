@@ -121,7 +121,15 @@ public abstract class Ft12SessionBase : IProtocolSession
         PointsCleared?.Invoke(this, EventArgs.Empty);
     }
 
-    private void SeedDemoPoints() => ApplyPoints(PointTableFactory.CreateDefault());
+    private void SeedDemoPoints() => ApplyPoints(CreateSeedPoints());
+
+    /// <summary>按规约给出常用点表：102 用累计量，103 用 FUN/INF 保护测控点，其余沿用通用表。</summary>
+    protected virtual List<PointItem> CreateSeedPoints() => Config switch
+    {
+        Iec102Config => PointTableFactory.CreateEnergyTotals(),
+        Iec103Config => PointTableFactory.CreateProtection(Iec103Spec.MakeIoa),
+        _ => PointTableFactory.CreateDefault()
+    };
 
     // ---------------------------------------------------------------- 链路建立
 

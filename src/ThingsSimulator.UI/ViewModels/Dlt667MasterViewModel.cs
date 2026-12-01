@@ -23,7 +23,7 @@ public partial class Dlt667MasterViewModel : SessionTabViewModel
         var cfg = (Dlt667Config)session.Config;
         _host = cfg.Host; _port = cfg.Port; _linkAddress = cfg.LinkPeerAddress;
         _commonAddress = cfg.CommonAddress; _pollIntervalMs = cfg.PollIntervalMs; _autoPoll = cfg.AutoPoll;
-        _ioa = Dlt667Spec.MakeIoa(cfg.FunctionType, 0);
+        _ioa = Dlt667Spec.MakeIoa(cfg.FunctionType, 0x01);
     }
 
     private IMasterSession Master => (IMasterSession)Session;

@@ -22,7 +22,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 裸串口 | UART 文本帧 | 主站 / 从站 | 2 |
 | DL/T645-2007 | 串口（2400bps 8E1）/ TCP 虚拟串口 | 主站 / 从站 | 2 |
 
-合计 **8 个协议族、20 个独立页面**，内置 31 点标准点表（断路器 / 隔离开关 / 母线电压 / 线路电流 / 有功功率 / 电度）。
+合计 **8 个协议族、20 个独立页面**。点表按协议常用业务区分：104/101 用 31 点变电站表，102/719 用 8 点电能累计量表，103/667 用 20 点 FUN/INF 保护测控表，645/Modbus/裸串口使用各自专属点位。
 
 ## 2. 技术栈
 
@@ -83,7 +83,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 文件 | 关键内容 |
 | --- | --- |
 | `Models/AppModels.cs` | `ProtocolKind`（104/101/102/103/719/667/645/ModbusTcp/ModbusRtu/RawSerial）、`StationRole`、`LinkState`、`PointKind`（布尔/双点/归一化/标度化/浮点/累计量）、`SessionConfig` 及其子类 `Iec60870Config` / `Iec102Config` / `Iec103Config` / `Dlt719Config` / `Dlt667Config` / `Dlt645Config` / `ModbusConfig` / `RawSerialConfig`、`PointItem`、`FrameLog`、`CommandReceived` |
-| `Services/PointTableFactory.cs` | 默认 31 点标准点表（IOA 分组：1–100 开关量、101–200 双点、1001+ 测量值、3001+ 浮点、4001+ 电度） |
+| `Services/PointTableFactory.cs` | `CreateDefault()` 为 104/101 的 31 点变电站表（IOA 1–100 开关量、101–200 双点、1001+ 测量值、3001+ 浮点、4001+ 电度）；`CreateEnergyTotals()` 为 102/719 的 8 点累计量表；`CreateProtection(makeIoa)` 为 103/667 的 20 点 FUN/INF 保护测控表 |
 
 ### 4.2 ThingsSimulator.Protocols.Abstractions
 
@@ -107,7 +107,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `Iec60870Plugin.cs` | 声明 4 个变体（104/101 × 主/从）并创建对应会话 |
 | `Iec102103Plugin.cs` | 声明 IEC 102 与 IEC 103 各主/从共 4 个变体；DL/T 719/667 在 `Protocols.Dlt` 中独立声明 |
 | `IecSessionBase.cs` | 101/104 公共部分：点表快照、事件转发、报文日志、状态机、通知文案 |
-| `Ft12SessionBase.cs` | 102/103 公共部分：FT1.2 链路建立、点表快照、日志转发 |
+| `Ft12SessionBase.cs` | 102/103 公共部分：FT1.2 链路建立、点表快照、日志转发；按配置类型分发专用默认点表（102 累计量 / 103 FUN/INF 保护测控） |
 | `Iec104MasterSession.cs` / `Iec104SlaveSession.cs` | TCP 主站（主动连接、周期总召）/ 从站（监听、应答） |
 | `Iec101MasterSession.cs` / `Iec101SlaveSession.cs` | 串口或 TCP 承载的 101 平衡/非平衡链路 |
 | `Iec102MasterSession.cs` / `Iec102SlaveSession.cs` | 102 电能累计量召唤（C_CI_NA_2）/ 电表累计量应答（M_IT_TA_2 + CP40） |
@@ -157,7 +157,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `Dlt645SlaveSession.cs` | 多功能电表应答与异常状态字（无此 DI / 长度错 / 未知命令），实现 `ISlaveSession` 供界面改值 |
 | `Dlt719Spec.cs` | DL/T 719-2000 ASDU 编解码：Type/VSQ/COT/CA(2)/IOA(2)、BCR 累计量、品质位、CP40 时标与可读报文描述 |
 | `Dlt667Spec.cs` | DL/T 667-1999 ASDU 编解码：Type/VSQ/COT/CA(1)/FUN/INF、IoA = FUN×256 + INF、测量值 I/II、带时标报文、通用命令 |
-| `DltFt12SessionBase.cs` | 719/667 共用会话基类：点表快照、状态、事件、帧日志、FT1.2 链路建立；复用 IEC60870 的链路工具，不复用其 ASDU 或会话 |
+| `DltFt12SessionBase.cs` | 719/667 共用会话基类：点表快照、状态、事件、帧日志、FT1.2 链路建立；按配置类型分发专用点表（719 累计量 / 667 FUN/INF 保护测控）；复用 IEC60870 的链路工具，不复用其 ASDU 或会话 |
 | `Dlt719MasterSession.cs` / `Dlt719SlaveSession.cs` | 719 累计量召唤 / 抄读与电表累计量应答，默认端口 7190 |
 | `Dlt667MasterSession.cs` / `Dlt667SlaveSession.cs` | 667 总查询 / 对时 / 通用命令与保护装置 FUN/INF 上送，默认端口 6670 |
 | `Dlt719Plugin.cs` | 声明 DL/T 719 与 DL/T 667 各主/从共 4 个独立变体、独立配置与会话工厂 |

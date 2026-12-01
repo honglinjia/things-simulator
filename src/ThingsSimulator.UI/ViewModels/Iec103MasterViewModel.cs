@@ -23,7 +23,7 @@ public partial class Iec103MasterViewModel : SessionTabViewModel
         var cfg = (Iec103Config)session.Config;
         _host = cfg.Host; _port = cfg.Port; _linkAddress = cfg.LinkPeerAddress;
         _commonAddress = cfg.CommonAddress; _pollIntervalMs = cfg.PollIntervalMs; _autoPoll = cfg.AutoPoll;
-        _ioa = Iec103Spec.MakeIoa(cfg.FunctionType, 0);
+        _ioa = Iec103Spec.MakeIoa(cfg.FunctionType, 0x01);
     }
 
     private IMasterSession Master => (IMasterSession)Session;

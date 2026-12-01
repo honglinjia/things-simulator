@@ -51,13 +51,14 @@
                     <Border Classes="sect-mark" Background="#A78BFA"/>
                     <TextBlock Text="保护装置参数" Classes="h2" VerticalAlignment="Center"/>
                 </StackPanel>
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
                     <StackPanel Spacing="4">
                         <TextBlock Text="装置标识" Classes="field-label"/>
                         <TextBox Text="{Binding DeviceId}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="功能类型 FUN" Classes="field-label"/><TextBox Text="{Binding FunctionType}"/></StackPanel>
                     <StackPanel Grid.Column="2" Spacing="4"><TextBlock Text="公共地址" Classes="field-label"/><TextBox Text="{Binding CommonAddress}"/></StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="4"><TextBlock Text="监听端口" Classes="field-label"/><TextBox Text="{Binding Port}"/></StackPanel>
                 </Grid>
             </StackPanel>
         </Border>
