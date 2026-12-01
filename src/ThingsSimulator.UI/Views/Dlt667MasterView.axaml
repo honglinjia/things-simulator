@@ -3,6 +3,7 @@
              x:Class="ThingsSimulator.UI.Views.Dlt667MasterView"
              x:DataType="vm:Dlt667MasterViewModel"
              xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
+             xmlns:views="clr-namespace:ThingsSimulator.UI.Views;assembly=ThingsSimulator.UI"
              xmlns:controls="clr-namespace:ThingsSimulator.UI.Controls;assembly=ThingsSimulator.UI">
 
     <Grid RowDefinitions="Auto,Auto,*,212" Margin="14">
@@ -38,8 +39,8 @@
                     </StackPanel>
                 </Border>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button Content="启动连接" Classes="accent" Command="{Binding StartCommand}"/>
-                    <Button Content="停止" Classes="danger" Command="{Binding StopCommand}"/>
+                    <Button Content="启动连接" Classes="accent" IsEnabled="{Binding CanStart}" Command="{Binding StartCommand}"/>
+                    <Button Content="停止" Classes="danger" IsEnabled="{Binding CanStop}" Command="{Binding StopCommand}"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -120,6 +121,11 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>
+        </Border>
+
+        <!-- ==================== 实时曲线（页内视图切换） ==================== -->
+        <Border Grid.Row="1" Grid.RowSpan="3" Margin="0,10,0,0" IsVisible="{Binding IsTrendView}">
+            <views:TrendView DataContext="{Binding Trend}"/>
         </Border>
     </Grid>
 </UserControl>

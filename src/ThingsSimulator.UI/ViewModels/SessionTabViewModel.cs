@@ -81,8 +81,21 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
     public LinkState State
     {
         get => _state;
-        private set => SetProperty(ref _state, value);
+        private set
+        {
+            if (!SetProperty(ref _state, value)) return;
+            OnPropertyChanged(nameof(CanStart));
+            OnPropertyChanged(nameof(CanStop));
+            StartCommand.NotifyCanExecuteChanged();
+            StopCommand.NotifyCanExecuteChanged();
+        }
     }
+
+    /// <summary>离线/故障时可启动；启动中与在线时不允许重复启动。</summary>
+    public bool CanStart => State is LinkState.Offline or LinkState.Fault;
+
+    /// <summary>启动中与在线时允许停止；离线/故障时停止无意义。</summary>
+    public bool CanStop => State is LinkState.Starting or LinkState.Online;
 
     public PointItem? SelectedPoint
     {
@@ -90,7 +103,7 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
         set => SetProperty(ref _selectedPoint, value);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task StartAsync()
     {
         ApplyConfig();
@@ -98,7 +111,7 @@ public abstract partial class SessionTabViewModel : WorkspaceTabViewModel
         catch (Exception ex) { StatusText = $"启动异常：{ex.Message}"; }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanStop))]
     private async Task StopAsync()
     {
         try { await _session.StopAsync(); StatusText = "已停止"; }
