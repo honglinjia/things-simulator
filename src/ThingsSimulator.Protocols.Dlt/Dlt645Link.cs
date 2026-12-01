@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using ThingsSimulator.Core.Models;
 
-namespace ThingsSimulator.Protocols.Dlt645;
+namespace ThingsSimulator.Protocols.Dlt;
 
 /// <summary>
 /// 645 链路抽象：把帧承载在 TCP 虚拟串口或物理串口（默认 2400bps 8E1）上。

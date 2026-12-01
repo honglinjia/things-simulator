@@ -2,7 +2,7 @@ using System.Globalization;
 using ThingsSimulator.Core.Models;
 using ThingsSimulator.Protocols.Abstractions;
 
-namespace ThingsSimulator.Protocols.Dlt645;
+namespace ThingsSimulator.Protocols.Dlt;
 
 /// <summary>
 /// 645 从站（多功能电表）：读数据 / 读地址 / 写数据 / 写地址 / 广播校时 / 冻结应答，

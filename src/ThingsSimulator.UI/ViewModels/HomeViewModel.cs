@@ -95,6 +95,14 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         (ProtocolKind.Iec60870_104, StationRole.Slave) => "TCP · 监听应答",
         (ProtocolKind.Iec60870_101, StationRole.Master) => "串口/TCP · 主叫",
         (ProtocolKind.Iec60870_101, StationRole.Slave) => "串口/TCP · 被叫",
+        (ProtocolKind.Iec60870_102, StationRole.Master) => "FT1.2 · 电度总召",
+        (ProtocolKind.Iec60870_102, StationRole.Slave) => "FT1.2 · 累计量应答",
+        (ProtocolKind.Iec60870_103, StationRole.Master) => "FUN/INF · 总查询",
+        (ProtocolKind.Iec60870_103, StationRole.Slave) => "FUN/INF · 保护模拟",
+        (ProtocolKind.Dlt719, StationRole.Master) => "719 FT1.2 · 电度总召",
+        (ProtocolKind.Dlt719, StationRole.Slave) => "719 FT1.2 · 累计量应答",
+        (ProtocolKind.Dlt667, StationRole.Master) => "667 FUN/INF · 保护总召",
+        (ProtocolKind.Dlt667, StationRole.Slave) => "667 FUN/INF · 保护模拟",
         (ProtocolKind.ModbusTcp, StationRole.Master) => "MBAP · 周期轮询",
         (ProtocolKind.ModbusTcp, StationRole.Slave) => "MBAP · 标准应答",
         (ProtocolKind.ModbusRtu, StationRole.Master) => "CRC16 · 主动读",
@@ -111,6 +119,10 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         "Modbus" => "TCP / RTU",
         "裸串口" => "RAW SERIAL",
         "DL/T645-2007" => "DL/T645",
+        "DL/T 719-2000" => "DL/T 719",
+        "DL/T 667-1999" => "DL/T 667",
+        "IEC 60870-5-102" => "IEC 102",
+        "IEC 60870-5-103" => "IEC 103",
         _ => "IEC 60870-5"
     };
 
@@ -119,6 +131,10 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         "Modbus" => "#A78BFA",
         "裸串口" => "#34D399",
         "DL/T645-2007" => "#F59E0B",
+        "DL/T 719-2000" => "#A3E635",
+        "DL/T 667-1999" => "#E879F9",
+        "IEC 60870-5-102" => "#38BDF8",
+        "IEC 60870-5-103" => "#FB7185",
         _ => "#22D3EE"
     };
 
@@ -127,6 +143,10 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         "Modbus" => "工业现场总线，TCP / RTU 双传输，标准功能码读写线圈与保持寄存器",
         "裸串口" => "自定义文本帧收发，支持回显与自动应答，用于串口链路联调",
         "DL/T645-2007" => "多功能电表通信规约，数据标识读写、广播校时与异常状态字模拟",
+        "DL/T 719-2000" => "电力电能累计量传输规约，独立 FT1.2 会话与页面，会计累计量召唤和抄读",
+        "DL/T 667-1999" => "继电保护设备信息接口，独立 FUN/INF 编址与页面，总查询、时标报文和通用命令",
+        "IEC 60870-5-102" => "IEC 电能累计量传输规约，FT1.2 链路，会计/运行累计量召唤与抄读",
+        "IEC 60870-5-103" => "IEC 继电保护设备信息接口，FUN/INF 编址，总查询、带时标报文与通用命令",
         _ => "电力远动规约，104 网络 / 101 串口，含总召、设点与电度等完整命令集"
     };
 

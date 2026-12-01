@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Threading;
 using ThingsSimulator.Core.Models;
 
-namespace ThingsSimulator.Protocols.Dlt645;
+namespace ThingsSimulator.Protocols.Dlt;
 
 /// <summary>
 /// 645 主站：按点对点方式读写电表数据标识，支持自动轮询。

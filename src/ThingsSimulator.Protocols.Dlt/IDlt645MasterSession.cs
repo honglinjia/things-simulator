@@ -1,6 +1,6 @@
 using ThingsSimulator.Protocols.Abstractions;
 
-namespace ThingsSimulator.Protocols.Dlt645;
+namespace ThingsSimulator.Protocols.Dlt;
 
 /// <summary>645 主站可下发的命令集。</summary>
 public interface IDlt645MasterSession : IProtocolSession

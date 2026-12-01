@@ -27,6 +27,30 @@
         <DataTemplate DataType="vm:Iec101SlaveViewModel">
             <views:Iec101SlaveView/>
         </DataTemplate>
+        <DataTemplate DataType="vm:Iec102MasterViewModel">
+            <views:Iec102MasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Iec102SlaveViewModel">
+            <views:Iec102SlaveView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Iec103MasterViewModel">
+            <views:Iec103MasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Iec103SlaveViewModel">
+            <views:Iec103SlaveView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Dlt719MasterViewModel">
+            <views:Dlt719MasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Dlt719SlaveViewModel">
+            <views:Dlt719SlaveView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Dlt667MasterViewModel">
+            <views:Dlt667MasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Dlt667SlaveViewModel">
+            <views:Dlt667SlaveView/>
+        </DataTemplate>
         <DataTemplate DataType="vm:ModbusMasterViewModel">
             <views:ModbusMasterView/>
         </DataTemplate>

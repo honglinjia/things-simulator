@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ThingsSimulator.Core\ThingsSimulator.Core.csproj" />
     <ProjectReference Include="..\ThingsSimulator.Protocols.Abstractions\ThingsSimulator.Protocols.Abstractions.csproj" />
+    <ProjectReference Include="..\ThingsSimulator.Protocols.IEC60870\ThingsSimulator.Protocols.IEC60870.csproj" />
   </ItemGroup>
 
 </Project>

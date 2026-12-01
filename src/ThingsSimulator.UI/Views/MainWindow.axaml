@@ -98,6 +98,18 @@
                                 <TextBlock Text="DL/T645-2007" Classes="pill-text" Foreground="#FCD34D"/>
                             </StackPanel>
                         </Border>
+                        <Border Classes="pill" Background="#081F2E" BorderBrush="#1E5470" Padding="10,3">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="5" Height="5" Fill="#38BDF8" VerticalAlignment="Center"/>
+                                <TextBlock Text="IEC 102/103" Classes="pill-text" Foreground="#7DD3FC"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="pill" Background="#0B2118" BorderBrush="#2C5B38" Padding="10,3">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="5" Height="5" Fill="#A3E635" VerticalAlignment="Center"/>
+                                <TextBlock Text="DL/T 719/667" Classes="pill-text" Foreground="#C2F08A"/>
+                            </StackPanel>
+                        </Border>
                         <!-- 工程区：存档、换工程、保存都从这里进 -->
                         <Border Width="1" Height="20" Background="#182C42" Margin="4,0,2,0"/>
                         <Border Classes="pill" Background="#0B1826" BorderBrush="#284358" Padding="9,3"
@@ -233,7 +245,7 @@
                         <Border Grid.Row="2" Background="#060C14" BorderBrush="#101D2C" BorderThickness="0,1,0,0" Padding="15,9">
                             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel Spacing="1">
-                                    <TextBlock Text="全自研协议栈 · 101/104/645/Modbus" FontSize="10" Foreground="#63809F"/>
+                                    <TextBlock Text="全自研协议栈 · 101/104/102/103/645/719/667" FontSize="10" Foreground="#63809F"/>
                                     <TextBlock Text="内置协议栈 · 离线可用" FontSize="9" Foreground="#4A617E"/>
                                 </StackPanel>
                                 <Border Grid.Column="1" Classes="pill" VerticalAlignment="Center" Padding="7,2">

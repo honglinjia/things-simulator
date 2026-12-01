@@ -1,7 +1,7 @@
 using ThingsSimulator.Core.Models;
 using ThingsSimulator.Protocols.Abstractions;
 
-namespace ThingsSimulator.Protocols.Dlt645;
+namespace ThingsSimulator.Protocols.Dlt;
 
 /// <summary>DL/T645-2007 插件：主站（轮询抄表）/ 从站（多功能电表模拟）两个变体。</summary>
 public sealed class Dlt645Plugin : IProtocolPlugin

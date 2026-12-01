@@ -8,6 +8,10 @@ public enum ProtocolKind
 {
     Iec60870_104,
     Iec60870_101,
+    Iec60870_102,
+    Iec60870_103,
+    Dlt719,
+    Dlt667,
     ModbusTcp,
     ModbusRtu,
     RawSerial,
@@ -86,6 +90,10 @@ public enum TransportMode
 /// <summary>所有协议会话配置的基类。JSON 持久化友好。</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]
 [JsonDerivedType(typeof(Iec60870Config), "iec")]
+[JsonDerivedType(typeof(Iec102Config), "iec102")]
+[JsonDerivedType(typeof(Iec103Config), "iec103")]
+[JsonDerivedType(typeof(Dlt719Config), "dlt719")]
+[JsonDerivedType(typeof(Dlt667Config), "dlt667")]
 [JsonDerivedType(typeof(ModbusConfig), "modbus")]
 [JsonDerivedType(typeof(RawSerialConfig), "raw")]
 [JsonDerivedType(typeof(Dlt645Config), "dlt645")]
@@ -174,6 +182,136 @@ public sealed class Iec60870Config : SessionConfig
     public bool SimEnabled { get; set; } = true;
     public int TickMs { get; set; } = 500;
     public bool SendSpontaneous { get; set; } = true;
+}
+
+/// <summary>
+/// IEC 60870-5-102 电能累计量会话配置。DL/T 719-2000 使用独立的 Dlt719Config。
+/// 点表：PointItem.IoA 为 2 字节信息对象地址，Kind 用 IntegratedTotal，Value 为累计量整数。
+/// </summary>
+public sealed class Iec102Config : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 10200;
+
+    public int LinkOwnAddress { get; set; } = 1;
+    public int LinkPeerAddress { get; set; } = 3;
+    public int LinkAddressLength { get; set; } = 1;
+    public int CommonAddress { get; set; } = 1;
+
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 9600;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "None";
+
+    /// <summary>累计时段：15分钟/60分钟/日。</summary>
+    public string AccountingPeriod { get; set; } = "60分钟";
+    public int PollIntervalMs { get; set; } = 2000;
+    public bool AutoPoll { get; set; } = true;
+
+    public bool SimEnabled { get; set; } = true;
+    public int TickMs { get; set; } = 1000;
+}
+
+/// <summary>
+/// IEC 60870-5-103 继电保护接口会话配置。DL/T 667-1999 使用独立的 Dlt667Config。
+/// 点表：PointItem.IoA = FUN*256 + INF；Fun 为保护功能类型，Inf 为信息序号。
+/// </summary>
+public sealed class Iec103Config : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 10300;
+
+    public int LinkOwnAddress { get; set; } = 1;
+    public int LinkPeerAddress { get; set; } = 3;
+    public int LinkAddressLength { get; set; } = 1;
+    public int CommonAddress { get; set; } = 1;
+
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 9600;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "None";
+
+    /// <summary>保护功能类型 FUN（0x20 测控单元）。</summary>
+    public byte FunctionType { get; set; } = 0x20;
+    public string DeviceId { get; set; } = "RELAY-103";
+    public byte ScanNumber { get; set; } = 1;
+    public double SimStep { get; set; } = 1.5;
+
+    public int PollIntervalMs { get; set; } = 2000;
+    public bool AutoPoll { get; set; } = true;
+    public bool SimEnabled { get; set; } = true;
+    public int TickMs { get; set; } = 800;
+}
+
+/// <summary>
+/// DL/T 719-2000 电能累计量会话配置（独立协议族）。
+/// 点表：PointItem.IoA 为 2 字节信息对象地址，Kind 用 IntegratedTotal，Value 为累计量整数。
+/// </summary>
+public sealed class Dlt719Config : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 7190;
+
+    public int LinkOwnAddress { get; set; } = 1;
+    public int LinkPeerAddress { get; set; } = 3;
+    public int LinkAddressLength { get; set; } = 1;
+    public int CommonAddress { get; set; } = 1;
+
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 9600;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "None";
+
+    /// <summary>累计时段：15分钟/60分钟/日。</summary>
+    public string AccountingPeriod { get; set; } = "60分钟";
+    public int PollIntervalMs { get; set; } = 2000;
+    public bool AutoPoll { get; set; } = true;
+
+    public bool SimEnabled { get; set; } = true;
+    public int TickMs { get; set; } = 1000;
+}
+
+/// <summary>
+/// DL/T 667-1999 继电保护接口会话配置（独立协议族）。
+/// 点表：PointItem.IoA = FUN*256 + INF；Fun 为保护功能类型，Inf 为信息序号。
+/// </summary>
+public sealed class Dlt667Config : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 6670;
+
+    public int LinkOwnAddress { get; set; } = 1;
+    public int LinkPeerAddress { get; set; } = 3;
+    public int LinkAddressLength { get; set; } = 1;
+    public int CommonAddress { get; set; } = 1;
+
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 9600;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "None";
+
+    /// <summary>保护功能类型 FUN（0x20 测控单元）。</summary>
+    public byte FunctionType { get; set; } = 0x20;
+    public string DeviceId { get; set; } = "RELAY-667";
+    public byte ScanNumber { get; set; } = 1;
+    public double SimStep { get; set; } = 1.5;
+
+    public int PollIntervalMs { get; set; } = 2000;
+    public bool AutoPoll { get; set; } = true;
+    public bool SimEnabled { get; set; } = true;
+    public int TickMs { get; set; } = 800;
 }
 
 /// <summary>界面与协议层之间传递的点位模型。</summary>

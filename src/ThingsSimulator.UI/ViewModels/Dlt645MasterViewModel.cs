@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using ThingsSimulator.Core.Models;
 using ThingsSimulator.Protocols.Abstractions;
-using ThingsSimulator.Protocols.Dlt645;
+using ThingsSimulator.Protocols.Dlt;
 
 namespace ThingsSimulator.UI.ViewModels;
 

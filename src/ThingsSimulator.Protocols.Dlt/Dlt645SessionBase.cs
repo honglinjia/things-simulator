@@ -1,7 +1,7 @@
 using ThingsSimulator.Core.Models;
 using ThingsSimulator.Protocols.Abstractions;
 
-namespace ThingsSimulator.Protocols.Dlt645;
+namespace ThingsSimulator.Protocols.Dlt;
 
 /// <summary>
 /// 645 主/从站公共部分：点表（IoA 即数据标识）、事件、帧日志、数值模拟。

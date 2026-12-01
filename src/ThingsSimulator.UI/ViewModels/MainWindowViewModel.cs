@@ -76,6 +76,10 @@ public partial class MainWindowViewModel : ObservableObject
         "Modbus" => "TCP / RTU",
         "裸串口" => "RAW SERIAL",
         "DL/T645-2007" => "DL/T645",
+        "DL/T 719-2000" => "DL/T 719",
+        "DL/T 667-1999" => "DL/T 667",
+        "IEC 60870-5-102" => "IEC 102",
+        "IEC 60870-5-103" => "IEC 103",
         _ => "104 / 101"
     };
 
@@ -86,6 +90,10 @@ public partial class MainWindowViewModel : ObservableObject
         {
             ProtocolKind.Iec60870_104 => "104",
             ProtocolKind.Iec60870_101 => "101",
+            ProtocolKind.Iec60870_102 => "102",
+            ProtocolKind.Iec60870_103 => "103",
+            ProtocolKind.Dlt719 => "719",
+            ProtocolKind.Dlt667 => "667",
             ProtocolKind.ModbusTcp => "MB-TCP",
             ProtocolKind.ModbusRtu => "MB-RTU",
             ProtocolKind.RawSerial => "UART",

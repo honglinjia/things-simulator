@@ -5,7 +5,7 @@ using ThingsSimulator.Protocols.Abstractions;
 using ThingsSimulator.Protocols.IEC60870;
 using ThingsSimulator.Protocols.Modbus;
 using ThingsSimulator.Protocols.RawSerial;
-using ThingsSimulator.Protocols.Dlt645;
+using ThingsSimulator.Protocols.Dlt;
 using ThingsSimulator.UI.ViewModels;
 
 namespace ThingsSimulator.App;
@@ -31,6 +31,10 @@ internal class Program
         IProtocolPlugin[] plugins =
         {
             new Iec60870Plugin(),
+            new Iec102Plugin(),
+            new Iec103Plugin(),
+            new Dlt719Plugin(),
+            new Dlt667Plugin(),
             new ModbusPlugin(),
             new RawSerialPlugin(),
             new Dlt645Plugin()
@@ -46,6 +50,14 @@ internal class Program
         ViewModelFactory.Register(ProtocolKind.Iec60870_104, StationRole.Slave, s => new Iec104SlaveViewModel(s));
         ViewModelFactory.Register(ProtocolKind.Iec60870_101, StationRole.Master, s => new Iec101MasterViewModel(s));
         ViewModelFactory.Register(ProtocolKind.Iec60870_101, StationRole.Slave, s => new Iec101SlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Iec60870_102, StationRole.Master, s => new Iec102MasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Iec60870_102, StationRole.Slave, s => new Iec102SlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Iec60870_103, StationRole.Master, s => new Iec103MasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Iec60870_103, StationRole.Slave, s => new Iec103SlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Dlt719, StationRole.Master, s => new Dlt719MasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Dlt719, StationRole.Slave, s => new Dlt719SlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Dlt667, StationRole.Master, s => new Dlt667MasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Dlt667, StationRole.Slave, s => new Dlt667SlaveViewModel(s));
         // Modbus TCP/RTU 共用主/从界面（命令与点位模型一致，仅链路不同）
         ViewModelFactory.Register(ProtocolKind.ModbusTcp, StationRole.Master, s => new ModbusMasterViewModel(s));
         ViewModelFactory.Register(ProtocolKind.ModbusRtu, StationRole.Master, s => new ModbusMasterViewModel(s));

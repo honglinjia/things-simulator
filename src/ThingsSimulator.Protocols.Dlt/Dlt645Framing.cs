@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace ThingsSimulator.Protocols.Dlt645;
+namespace ThingsSimulator.Protocols.Dlt;
 
 /// <summary>一帧已解析的 645 报文：地址为 12 位十进制串，DATA 已减去 0x33。</summary>
 public sealed record Dlt645Frame(string Address, byte Control, byte[] Data)
