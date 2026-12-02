@@ -8,6 +8,9 @@ namespace ThingsSimulator.UI.ViewModels;
 /// <summary>报文输入格式：HEX 字节串或普通文本。</summary>
 public sealed record InputFormatOption(string Label, bool IsHex);
 
+/// <summary>FT1.2 链路地址字节数选项。</summary>
+public sealed record LinkAddressOption(string Label, int Value);
+
 /// <summary>
 /// 左侧菜单「报文解析器」打开的独立标签页：不创建通信会话，
 /// 粘贴一帧报文即可逐层查看字段解释，适合初学与联调对照。
@@ -19,6 +22,7 @@ public partial class ParserViewModel : WorkspaceTabViewModel
     private string _input = string.Empty;
     private string _hintText = string.Empty;
     private int _linkAddressLength = 1;
+    private LinkAddressOption? _selectedLinkAddress;
     private string _resultSummary = string.Empty;
     private string _errorMessage = string.Empty;
     private bool _hasResult;
@@ -33,6 +37,13 @@ public partial class ParserViewModel : WorkspaceTabViewModel
             new("HEX", true),
             new("文本", false)
         };
+        LinkAddressOptions = new ObservableCollection<LinkAddressOption>
+        {
+            new("0 字节", 0),
+            new("1 字节", 1),
+            new("2 字节", 2)
+        };
+        SelectedLinkAddress = LinkAddressOptions[1];
 
         ProtocolKey = protocolKey;
         SelectedProtocol = ProtocolFrameParser.Find(protocolKey) ?? Protocols[0];
@@ -46,6 +57,7 @@ public partial class ParserViewModel : WorkspaceTabViewModel
 
     public ObservableCollection<ParserOption> Protocols { get; }
     public ObservableCollection<InputFormatOption> InputFormats { get; }
+    public ObservableCollection<LinkAddressOption> LinkAddressOptions { get; }
     public ObservableCollection<ParserField> Fields { get; } = new();
 
     public string HeaderText => SelectedProtocol?.Label ?? "报文解析器";
@@ -84,6 +96,17 @@ public partial class ParserViewModel : WorkspaceTabViewModel
     {
         get => _hintText;
         set => SetProperty(ref _hintText, value);
+    }
+
+    /// <summary>FT1.2 协议的链路地址字节数下拉项，与 LinkAddressLength 同步。</summary>
+    public LinkAddressOption? SelectedLinkAddress
+    {
+        get => _selectedLinkAddress;
+        set
+        {
+            if (!SetProperty(ref _selectedLinkAddress, value)) return;
+            if (value is not null) LinkAddressLength = value.Value;
+        }
     }
 
     /// <summary>FT1.2 协议的链路地址字节数；其他协议忽略。</summary>
