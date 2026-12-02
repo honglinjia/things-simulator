@@ -45,11 +45,18 @@ public partial class ParserViewModel : WorkspaceTabViewModel
         };
         SelectedLinkAddress = LinkAddressOptions[1];
 
-        ProtocolKey = protocolKey;
         SelectedProtocol = ProtocolFrameParser.Find(protocolKey) ?? Protocols[0];
     }
 
-    public string ProtocolKey { get; }
+    /// <summary>当前选中的协议键；页面内切换协议时同步更新。</summary>
+    public string ProtocolKey => SelectedProtocol?.Key ?? string.Empty;
+
+    /// <summary>页面内切换协议：复用选项变更逻辑，载入对应示例与格式。</summary>
+    public void SwitchProtocol(string key)
+    {
+        var option = ProtocolFrameParser.Find(key);
+        if (option is not null) SelectedProtocol = option;
+    }
 
     public override bool IsSession => false;
     public override string TabAccent => "#F59E0B";

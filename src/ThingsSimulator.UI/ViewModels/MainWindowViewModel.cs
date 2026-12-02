@@ -85,8 +85,7 @@ public sealed partial class ParserMenuItem : ObservableObject
     }
 }
 
-public sealed record MenuGroup(
-    string Title, string Code, IReadOnlyList<MenuItem> Items, IReadOnlyList<ParserMenuItem> ParserItems);
+public sealed record MenuGroup(string Title, string Code, IReadOnlyList<MenuItem> Items);
 
 /// <summary>主窗口：左侧协议菜单 + 右侧多标签页工作区。</summary>
 public partial class MainWindowViewModel : ObservableObject
@@ -98,22 +97,18 @@ public partial class MainWindowViewModel : ObservableObject
         MenuGroups = new ObservableCollection<MenuGroup>
         {
             Group("IEC 60870-5", "101 / 102 / 103 / 104",
-                [("iec101", "101 解析器"), ("iec102", "102 解析器"),
-                 ("iec103", "103 解析器"), ("iec104", "104 解析器")],
                 "IEC 60870-5", "IEC 60870-5-102", "IEC 60870-5-103"),
             Group("DL/T", "719 / 667 / 645",
-                [("dlt645", "645 解析器"), ("dlt667", "667 解析器"), ("dlt719", "719 解析器")],
                 "DL/T 719-2000", "DL/T 667-1999", "DL/T645-2007"),
-            Group("Modbus", "TCP / RTU",
-                [("modbustcp", "TCP 解析器"), ("modbusrtu", "RTU 解析器")],
-                "Modbus"),
-            Group("裸串口", "RAW SERIAL",
-                [("rawserial", "裸串口解析器")],
-                "裸串口")
+            Group("Modbus", "TCP / RTU", "Modbus"),
+            Group("裸串口", "RAW SERIAL", "裸串口")
         };
 
+        // 报文解析器作为独立工具菜单：一个入口，页面内可切换协议
+        ParserEntry = new ParserMenuItem("iec101", null, "#F59E0B", "TOOL", "报文解析", "#F59E0B",
+            "报文解析器", "粘贴报文，逐层查看字段");
+
         _allMenuItems = MenuGroups.SelectMany(g => g.Items).ToList();
-        _allParserItems = MenuGroups.SelectMany(g => g.ParserItems).ToList();
 
         // 默认打开主页，避免初始工作区空白
         var home = new HomeViewModel(v => Open(v));
@@ -123,8 +118,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>把若干协议插件合并成一个左侧菜单分组，保持页面本身仍各自独立。</summary>
-    private static MenuGroup Group(string title, string code,
-        IReadOnlyList<(string Key, string Label)> parsers, params string[] pluginNames)
+    private static MenuGroup Group(string title, string code, params string[] pluginNames)
     {
         var items = ProtocolCatalog.All
             .Where(p => pluginNames.Contains(p.Name, StringComparer.Ordinal))
@@ -132,8 +126,7 @@ public partial class MainWindowViewModel : ObservableObject
             .OrderBy(v => MenuOrder(v.Kind))
             .Select(CreateMenuItem)
             .ToList();
-        var parserItems = parsers.Select(p => CreateParserMenuItem(p.Key, p.Label)).ToList();
-        return new MenuGroup(title, code, items, parserItems);
+        return new MenuGroup(title, code, items);
     }
 
     /// <summary>菜单排序：IEC 按 101 → 102 → 103 → 104，其余按协议号升序。</summary>
@@ -177,39 +170,12 @@ public partial class MainWindowViewModel : ObservableObject
             v.Subtitle);
     }
 
-    /// <summary>
-    /// 解析器工具项：复用协议卡片样式与自绘图标，副标题标注「报文解析」以区别于会话页。
-    /// 按协议族取一个主站变体作为图标来源，保证图标形状与同族协议一致。
-    /// </summary>
-    private static ParserMenuItem CreateParserMenuItem(string key, string label)
-    {
-        var kind = key switch
-        {
-            "iec101" => ProtocolKind.Iec60870_101,
-            "iec102" => ProtocolKind.Iec60870_102,
-            "iec103" => ProtocolKind.Iec60870_103,
-            "iec104" => ProtocolKind.Iec60870_104,
-            "dlt645" => ProtocolKind.Dlt645_2007,
-            "dlt667" => ProtocolKind.Dlt667,
-            "dlt719" => ProtocolKind.Dlt719,
-            "modbustcp" => ProtocolKind.ModbusTcp,
-            "modbusrtu" => ProtocolKind.ModbusRtu,
-            "rawserial" => ProtocolKind.RawSerial,
-            _ => ProtocolKind.RawSerial
-        };
-        var all = ProtocolCatalog.AllVariants().ToList();
-        var variant = all.FirstOrDefault(v => v.Kind == kind && v.Role == StationRole.Master)
-                      ?? all.FirstOrDefault(v => v.Kind == kind);
-        const string accent = "#F59E0B";
-        return new ParserMenuItem(
-            key, variant, accent, ProtocolCode(kind), "报文解析", accent,
-            label, "粘贴报文，逐层查看字段");
-    }
-
     private readonly List<MenuItem> _allMenuItems;
-    private readonly List<ParserMenuItem> _allParserItems;
 
     public ObservableCollection<MenuGroup> MenuGroups { get; }
+
+    /// <summary>独立的报文解析器工具入口，页面内可切换协议。</summary>
+    public ParserMenuItem ParserEntry { get; }
 
     public ObservableCollection<WorkspaceTabViewModel> Tabs { get; } = new();
 
@@ -249,12 +215,9 @@ public partial class MainWindowViewModel : ObservableObject
             item.IsSelected = tab is not null && tab == SelectedTab;
         }
 
-        foreach (var item in _allParserItems)
-        {
-            var tab = Tabs.FirstOrDefault(t => t is ParserViewModel p && p.ProtocolKey == item.Key);
-            item.IsOpen = tab is not null;
-            item.IsSelected = tab is not null && tab == SelectedTab;
-        }
+        var parserTab = Tabs.FirstOrDefault(t => t is ParserViewModel);
+        ParserEntry.IsOpen = parserTab is not null;
+        ParserEntry.IsSelected = parserTab is not null && parserTab == SelectedTab;
     }
 
     /// <summary>主页快速入口使用：与左侧菜单共用同一套单开逻辑。</summary>
@@ -285,20 +248,19 @@ public partial class MainWindowViewModel : ObservableObject
         SyncMenuStates();
     }
 
-    /// <summary>左侧菜单的解析器入口：每个协议单开一个标签页，重复点击直接激活。</summary>
+    /// <summary>左侧独立的解析器入口：全局只开一个标签，重复点击直接激活；页面内可切换协议。</summary>
     [RelayCommand]
-    private void OpenParser(string? key)
+    private void OpenParser()
     {
-        if (string.IsNullOrWhiteSpace(key)) return;
-
-        var existing = Tabs.FirstOrDefault(t => t is ParserViewModel p && p.ProtocolKey == key);
+        var existing = Tabs.FirstOrDefault(t => t is ParserViewModel);
         if (existing is not null)
         {
             SelectedTab = existing;
+            SyncMenuStates();
             return;
         }
 
-        var tab = new ParserViewModel(key);
+        var tab = new ParserViewModel("iec101");
         Tabs.Add(tab);
         SelectedTab = tab;
         SyncMenuStates();
