@@ -222,33 +222,64 @@
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
 
-                                            <!-- 报文解析器：每个协议族单独一列，点击只开工具页 -->
-                                            <Border Height="1" Background="#102134" Margin="8,3,8,4"/>
-                                            <TextBlock Text="报文解析器" FontSize="10" Foreground="#C79A4A"
-                                                       Margin="8,0,0,1" LetterSpacing="0.5"/>
+                                            <!-- 报文解析器：与协议菜单项共用同一套卡片样式，点击只开工具页 -->
+                                            <Border Height="1" Background="#102134" Margin="6,4,6,5"/>
+                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="6,0,6,4">
+                                                <Border Width="3" Height="11" CornerRadius="2"
+                                                        Background="#F59E0B"
+                                                        VerticalAlignment="Center" Opacity="0.75"/>
+                                                <TextBlock Grid.Column="1" Text="报文解析器" FontSize="11.5" FontWeight="SemiBold"
+                                                           Foreground="#A9C2DC" Margin="9,0,0,0" VerticalAlignment="Center"
+                                                           LetterSpacing="0.4"/>
+                                                <TextBlock Grid.Column="2" Text="FRAME PARSER" Classes="eyebrow"
+                                                           VerticalAlignment="Center" LetterSpacing="0.9" FontSize="9"/>
+                                            </Grid>
                                             <ItemsControl ItemsSource="{Binding ParserItems}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="vm:ParserMenuItem">
-                                                        <Button Classes="ghost" Padding="0" Margin="0,1,0,0"
-                                                                HorizontalAlignment="Stretch"
-                                                                HorizontalContentAlignment="Stretch"
+                                                        <Button Classes="menu-card" Classes.sel="{Binding IsSelected}"
                                                                 Command="{ReflectionBinding $parent[Window].DataContext.OpenParserCommand}"
                                                                 CommandParameter="{Binding Key}"
-                                                                ToolTip.Tip="粘贴报文，逐层查看协议字段">
-                                                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="7,4,7,4">
-                                                                <Border Width="19" Height="19" CornerRadius="5"
-                                                                        Background="#2A1E08" BorderBrush="#8A5B12"
-                                                                        BorderThickness="1" VerticalAlignment="Center">
-                                                                    <TextBlock Text="解" FontSize="10" Foreground="#FCD34D"
-                                                                               HorizontalAlignment="Center"
-                                                                               VerticalAlignment="Center"/>
+                                                                ToolTip.Tip="{Binding Subtitle}"
+                                                                Padding="0" CornerRadius="10">
+                                                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                                                <Border Width="3" CornerRadius="0,2,2,0"
+                                                                        Background="{DynamicResource AccentBrush}"
+                                                                        IsVisible="{Binding IsSelected}"
+                                                                        VerticalAlignment="Stretch"
+                                                                        BoxShadow="0 0 10 0 #8022D3EE"/>
+                                                                <Border Grid.Column="1" Width="34" Height="34" CornerRadius="9"
+                                                                        BorderBrush="{Binding BadgeColor}"
+                                                                        BorderThickness="1" VerticalAlignment="Center"
+                                                                        Margin="10,0,0,0"
+                                                                        ClipToBounds="True">
+                                                                    <Border.Background>
+                                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
+                                                                            <GradientStop Color="#152A42" Offset="0"/>
+                                                                            <GradientStop Color="#091522" Offset="1"/>
+                                                                        </LinearGradientBrush>
+                                                                    </Border.Background>
+                                                                    <controls:ProtocolGlyph Variant="{Binding Variant}"
+                                                                                            Accent="{Binding BadgeColor}"
+                                                                                            Width="19" Height="19"
+                                                                                            HorizontalAlignment="Center"
+                                                                                            VerticalAlignment="Center"
+                                                                                            IsHitTestVisible="False"/>
                                                                 </Border>
-                                                                <TextBlock Grid.Column="1" Text="{Binding Label}"
-                                                                           FontSize="11.5" Foreground="#D7B771"
-                                                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                                                <Border Grid.Column="2" Width="5" Height="5" CornerRadius="3"
-                                                                        Background="#F59E0B" VerticalAlignment="Center"
-                                                                        IsVisible="{Binding IsOpen}" Opacity="0.9"/>
+                                                                <StackPanel Grid.Column="2" Spacing="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                                               Foreground="#E2EEFB"/>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                        <TextBlock Text="{Binding Protocol}" FontSize="9" Foreground="#5C7796"
+                                                                                   LetterSpacing="0.5"/>
+                                                                        <TextBlock Text="·" FontSize="9" Foreground="#3A4F6B"/>
+                                                                        <TextBlock Text="{Binding RoleLabel}" FontSize="9" Foreground="{Binding RoleColor}"
+                                                                                   Opacity="0.85"/>
+                                                                    </StackPanel>
+                                                                </StackPanel>
+                                                                <Border Grid.Column="3" Width="5" Height="5" CornerRadius="3"
+                                                                        Background="{Binding BadgeColor}" VerticalAlignment="Center"
+                                                                        Margin="6,0,4,0" IsVisible="{Binding IsOpen}" Opacity="0.9"/>
                                                             </Grid>
                                                         </Button>
                                                     </DataTemplate>

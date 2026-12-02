@@ -45,17 +45,30 @@ public sealed partial class MenuItem : ObservableObject
     }
 }
 
-/// <summary>左侧菜单项：协议解析器工具，不创建通信会话。</summary>
+/// <summary>左侧菜单项：协议解析器工具，不创建通信会话。字段与菜单项一致以复用同一套卡片样式。</summary>
 public sealed partial class ParserMenuItem : ObservableObject
 {
-    public ParserMenuItem(string key, string label)
+    public ParserMenuItem(string key, ProtocolVariant? variant, string badgeColor, string protocol,
+        string roleLabel, string roleColor, string title, string subtitle)
     {
         Key = key;
-        Label = label;
+        Variant = variant;
+        BadgeColor = badgeColor;
+        Protocol = protocol;
+        RoleLabel = roleLabel;
+        RoleColor = roleColor;
+        Title = title;
+        Subtitle = subtitle;
     }
 
     public string Key { get; }
-    public string Label { get; }
+    public ProtocolVariant? Variant { get; }
+    public string BadgeColor { get; }
+    public string Protocol { get; }
+    public string RoleLabel { get; }
+    public string RoleColor { get; }
+    public string Title { get; }
+    public string Subtitle { get; }
 
     private bool _isOpen;
     public bool IsOpen
@@ -119,7 +132,7 @@ public partial class MainWindowViewModel : ObservableObject
             .OrderBy(v => MenuOrder(v.Kind))
             .Select(CreateMenuItem)
             .ToList();
-        var parserItems = parsers.Select(p => new ParserMenuItem(p.Key, p.Label)).ToList();
+        var parserItems = parsers.Select(p => CreateParserMenuItem(p.Key, p.Label)).ToList();
         return new MenuGroup(title, code, items, parserItems);
     }
 
@@ -136,31 +149,61 @@ public partial class MainWindowViewModel : ObservableObject
         _ => 1000
     };
 
+    private static string ProtocolCode(ProtocolKind kind) => kind switch
+    {
+        ProtocolKind.Iec60870_104 => "104",
+        ProtocolKind.Iec60870_101 => "101",
+        ProtocolKind.Iec60870_102 => "102",
+        ProtocolKind.Iec60870_103 => "103",
+        ProtocolKind.Dlt719 => "719",
+        ProtocolKind.Dlt667 => "667",
+        ProtocolKind.ModbusTcp => "MB-TCP",
+        ProtocolKind.ModbusRtu => "MB-RTU",
+        ProtocolKind.RawSerial => "UART",
+        ProtocolKind.Dlt645_2007 => "645",
+        _ => kind.ToString()
+    };
+
     private static MenuItem CreateMenuItem(ProtocolVariant v)
     {
         bool isMaster = v.Role == StationRole.Master;
-        string protocol = v.Kind switch
-        {
-            ProtocolKind.Iec60870_104 => "104",
-            ProtocolKind.Iec60870_101 => "101",
-            ProtocolKind.Iec60870_102 => "102",
-            ProtocolKind.Iec60870_103 => "103",
-            ProtocolKind.Dlt719 => "719",
-            ProtocolKind.Dlt667 => "667",
-            ProtocolKind.ModbusTcp => "MB-TCP",
-            ProtocolKind.ModbusRtu => "MB-RTU",
-            ProtocolKind.RawSerial => "UART",
-            ProtocolKind.Dlt645_2007 => "645",
-            _ => v.Kind.ToString()
-        };
         return new MenuItem(
             v,
             isMaster ? "#22D3EE" : "#A78BFA",
-            protocol,
+            ProtocolCode(v.Kind),
             isMaster ? "主站" : "从站",
             isMaster ? "#22D3EE" : "#A78BFA",
             v.Title,
             v.Subtitle);
+    }
+
+    /// <summary>
+    /// 解析器工具项：复用协议卡片样式与自绘图标，副标题标注「报文解析」以区别于会话页。
+    /// 按协议族取一个主站变体作为图标来源，保证图标形状与同族协议一致。
+    /// </summary>
+    private static ParserMenuItem CreateParserMenuItem(string key, string label)
+    {
+        var kind = key switch
+        {
+            "iec101" => ProtocolKind.Iec60870_101,
+            "iec102" => ProtocolKind.Iec60870_102,
+            "iec103" => ProtocolKind.Iec60870_103,
+            "iec104" => ProtocolKind.Iec60870_104,
+            "dlt645" => ProtocolKind.Dlt645_2007,
+            "dlt667" => ProtocolKind.Dlt667,
+            "dlt719" => ProtocolKind.Dlt719,
+            "modbustcp" => ProtocolKind.ModbusTcp,
+            "modbusrtu" => ProtocolKind.ModbusRtu,
+            "rawserial" => ProtocolKind.RawSerial,
+            _ => ProtocolKind.RawSerial
+        };
+        var all = ProtocolCatalog.AllVariants().ToList();
+        var variant = all.FirstOrDefault(v => v.Kind == kind && v.Role == StationRole.Master)
+                      ?? all.FirstOrDefault(v => v.Kind == kind);
+        const string accent = "#F59E0B";
+        return new ParserMenuItem(
+            key, variant, accent, ProtocolCode(kind), "报文解析", accent,
+            label, "粘贴报文，逐层查看字段");
     }
 
     private readonly List<MenuItem> _allMenuItems;
