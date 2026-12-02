@@ -2,8 +2,8 @@ using System.Globalization;
 
 namespace ThingsSimulator.UI.Services;
 
-/// <summary>分层图中的一个字段块：短字段名 + 实际值 + 中文含义。</summary>
-public sealed record ParserChip(string Field, string Value, string Meaning);
+/// <summary>分层图中的一个字段块：短字段名 + 实际值 + 中文含义 + 原始字节 HEX。</summary>
+public sealed record ParserChip(string Field, string Value, string Meaning, string Raw = "");
 
 /// <summary>
 /// 报文解析结果的可视化分层。<br/>
@@ -54,6 +54,7 @@ public sealed class ParserDiagram
         {
             var chip = HeadChip(f, protocolKey);
             if (chip is null) continue;
+            chip = chip with { Raw = Shorten(f.Raw, 20) };
             if (f.Name.Contains("校验", StringComparison.Ordinal) || f.Name == "结束符") trailer.Add(chip);
             else header.Add(chip);
         }
@@ -64,7 +65,8 @@ public sealed class ParserDiagram
         {
             header.RemoveAll(c => c.Field == "CF");
             for (int i = 0; i < 4; i++)
-                header.Add(new ParserChip($"CF{i + 1}", cf.Value.Substring(i * 2, 2), "控制域"));
+                header.Add(new ParserChip($"CF{i + 1}", cf.Value.Substring(i * 2, 2), "控制域",
+                    cf.Raw.Length >= (i + 1) * 2 ? cf.Raw.Substring(i * 2, 2) : ""));
         }
 
         var asdu = new List<ParserChip>();
@@ -73,11 +75,11 @@ public sealed class ParserDiagram
             if (f.Name.Contains("校验", StringComparison.Ordinal) || f.Name == "结束符" || f.Name == "CRC16")
             {
                 var t = HeadChip(f, protocolKey);
-                if (t is not null) trailer.Add(t);
+                if (t is not null) trailer.Add(t with { Raw = Shorten(f.Raw, 20) });
                 continue;
             }
             var chip = AsduChip(f, protocolKey);
-            if (chip is not null) asdu.Add(chip);
+            if (chip is not null) asdu.Add(chip with { Raw = Shorten(f.Raw, 20) });
             if (asdu.Count >= MaxChips) break;
         }
         if (asduSource.Count > MaxChips)

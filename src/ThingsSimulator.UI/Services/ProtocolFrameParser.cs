@@ -11,8 +11,8 @@ namespace ThingsSimulator.UI.Services;
 public sealed record ParserOption(
     string Key, string Label, string Family, string Sample, bool DefaultHex, string Hint);
 
-/// <summary>解析器输出的一行字段。Level=1 表示上一层字段的子项。</summary>
-public sealed record ParserField(string Name, string Value, string Meaning, int Level = 0)
+/// <summary>解析器输出的一行字段。Level=1 表示上一层字段的子项；Raw 是该字段对应的原始字节 HEX。</summary>
+public sealed record ParserField(string Name, string Value, string Meaning, int Level = 0, string Raw = "")
 {
     /// <summary>用两个空格表示一层，避免引入额外转换器。</summary>
     public string DisplayName => new string(' ', Level * 2) + Name;
@@ -50,9 +50,11 @@ public static class ProtocolFrameParser
     {
         public readonly List<ParserField> Fields = [];
 
-        public void Add(string name, string value, string meaning, int level = 0) =>
-            Fields.Add(new ParserField(name, value, meaning, level));
+        public void Add(string name, string value, string meaning, int level = 0, string raw = "") =>
+            Fields.Add(new ParserField(name, value, meaning, level, raw));
     }
+
+    private static string Hx(ReadOnlySpan<byte> bytes) => Convert.ToHexString(bytes);
 
     // ---------------------------------------------------------------- 目录与示例
 
@@ -143,10 +145,11 @@ public static class ProtocolFrameParser
         if (frame.Length < total)
             return ParserResult.Fail($"帧不完整：长度域声明 {total} 字节，实际只有 {frame.Length} 字节。");
 
-        b.Add("起始符", "68", "APDU 固定起始字节");
+        b.Add("起始符", "68", "APDU 固定起始字节", raw: Hx(frame.AsSpan(0, 1)));
         b.Add("长度域", declared.ToString(CultureInfo.InvariantCulture),
-            $"控制域 4 字节 + ASDU {declared - 4} 字节");
-        b.Add("控制域", Convert.ToHexString(frame.AsSpan(2, 4)), "APCI 的 4 字节控制域");
+            $"控制域 4 字节 + ASDU {declared - 4} 字节", raw: Hx(frame.AsSpan(1, 1)));
+        b.Add("控制域", Convert.ToHexString(frame.AsSpan(2, 4)), "APCI 的 4 字节控制域",
+            raw: Hx(frame.AsSpan(2, 4)));
 
         var apci = Iec104Frame.Decode(frame[..total]);
         if (apci is null)
@@ -180,11 +183,15 @@ public static class ProtocolFrameParser
         var asdu = IecAsdu.Decode(apci.Asdu, par);
         if (asdu is null) return ParserResult.Fail("APCI 后面的 ASDU 无法解码（类型/长度不匹配）。");
 
-        b.Add("ASDU 类型", $"{asdu.TypeName} ({ (byte)asdu.TypeId:X2})", "Type Identifier");
-        b.Add("VSQ", $"SQ={(asdu.Sequenced ? 1 : 0)} 数量={asdu.Count}", "可变结构限定词：最高位表示连续寻址");
+        b.Add("ASDU 类型", $"{asdu.TypeName} ({ (byte)asdu.TypeId:X2})", "Type Identifier",
+            raw: apci.Asdu.Length > 0 ? $"{(byte)asdu.TypeId:X2}" : "");
+        b.Add("VSQ", $"SQ={(asdu.Sequenced ? 1 : 0)} 数量={asdu.Count}", "可变结构限定词：最高位表示连续寻址",
+            raw: apci.Asdu.Length > 1 ? $"{apci.Asdu[1]:X2}" : "");
         b.Add("传送原因 COT", $"{asdu.Cot} ({ (byte)asdu.Cot:X2})",
-            $"测试={asdu.Test} 否定确认={asdu.Negative}");
-        b.Add("公共地址 CA", asdu.Ca.ToString(CultureInfo.InvariantCulture), "站地址/公共地址");
+            $"测试={asdu.Test} 否定确认={asdu.Negative}",
+            raw: apci.Asdu.Length > 2 ? $"{apci.Asdu[2]:X2}" : "");
+        b.Add("公共地址 CA", asdu.Ca.ToString(CultureInfo.InvariantCulture), "站地址/公共地址",
+            raw: apci.Asdu.Length > 3 ? $"{apci.Asdu[3]:X2}" : "");
 
         var points = IecAsduCodec.Decode(asdu, par);
         if (points.Count == 0)
@@ -224,7 +231,7 @@ public static class ProtocolFrameParser
 
         if (frame.Length == 1 && frame[0] == 0xE5)
         {
-            b.Add("单字符确认", "E5", "FT1.2 的肯定确认，无地址与 ASDU");
+            b.Add("单字符确认", "E5", "FT1.2 的肯定确认，无地址与 ASDU", raw: "E5");
             return ParserResult.Success("FT1.2 单字符确认 E5", b.Fields);
         }
 
@@ -239,12 +246,13 @@ public static class ProtocolFrameParser
             for (int i = 1; i < fixedLength - 2; i++) cs += frame[i];
             bool csOk = cs == frame[fixedLength - 2];
 
-            b.Add("起始符", "10", "FT1.2 固定帧");
+            b.Add("起始符", "10", "FT1.2 固定帧", raw: Hx(frame.AsSpan(0, 1)));
             AddLinkControl(b, frame[1]);
             b.Add("链路地址 A", ReadLe(frame.AsSpan(2, addressLength)).ToString(CultureInfo.InvariantCulture),
-                $"{addressLength} 字节，低字节在前");
-            b.Add("校验和 CS", $"0x{frame[fixedLength - 2]:X2}", csOk ? "校验通过" : $"应为 0x{cs:X2}，校验失败");
-            b.Add("结束符", "16", "固定帧结束");
+                $"{addressLength} 字节，低字节在前", raw: Hx(frame.AsSpan(2, addressLength)));
+            b.Add("校验和 CS", $"0x{frame[fixedLength - 2]:X2}", csOk ? "校验通过" : $"应为 0x{cs:X2}，校验失败",
+                raw: Hx(frame.AsSpan(fixedLength - 2, 1)));
+            b.Add("结束符", "16", "固定帧结束", raw: Hx(frame.AsSpan(fixedLength - 1, 1)));
             if (!csOk) return ParserResult.Fail($"链路校验和错误：收到 0x{frame[fixedLength - 2]:X2}，应为 0x{cs:X2}。");
             return ParserResult.Success("FT1.2 固定帧（确认或数据请求）", b.Fields);
         }
@@ -264,20 +272,23 @@ public static class ProtocolFrameParser
         for (int i = 4; i < 4 + length; i++) checksum += frame[i];
         bool checksumOk = checksum == frame[4 + length];
 
-        b.Add("起始符", "68 L L 68", "FT1.2 可变帧头");
-        b.Add("长度域 L", length.ToString(CultureInfo.InvariantCulture), "C + 地址 + ASDU 的字节数（不含 CS 与 16）");
+        b.Add("起始符", "68 L L 68", "FT1.2 可变帧头", raw: Hx(frame.AsSpan(0, 4)));
+        b.Add("长度域 L", length.ToString(CultureInfo.InvariantCulture), "C + 地址 + ASDU 的字节数（不含 CS 与 16）",
+            raw: Hx(frame.AsSpan(1, 2)));
         AddLinkControl(b, frame[4]);
         b.Add("链路地址 A", ReadLe(frame.AsSpan(5, addressLength)).ToString(CultureInfo.InvariantCulture),
-            $"{addressLength} 字节，低字节在前");
+            $"{addressLength} 字节，低字节在前", raw: Hx(frame.AsSpan(5, addressLength)));
 
         int asduStart = 5 + addressLength;
         int asduEnd = 4 + length;
         if (asduStart > asduEnd) return ParserResult.Fail("链路地址字节数超过帧长度，请把左侧「链路地址字节」改成 0 或 1。");
 
         var asduBytes = frame.AsSpan(asduStart, asduEnd - asduStart).ToArray();
-        b.Add("ASDU", Convert.ToHexString(asduBytes), $"{asduBytes.Length} 字节，已剥离 C 与链路地址");
-        b.Add("校验和 CS", $"0x{frame[4 + length]:X2}", checksumOk ? "校验通过" : $"应为 0x{checksum:X2}，校验失败");
-        b.Add("结束符", "16", "可变帧结束");
+        b.Add("ASDU", Convert.ToHexString(asduBytes), $"{asduBytes.Length} 字节，已剥离 C 与链路地址",
+            raw: Hx(asduBytes));
+        b.Add("校验和 CS", $"0x{frame[4 + length]:X2}", checksumOk ? "校验通过" : $"应为 0x{checksum:X2}，校验失败",
+            raw: Hx(frame.AsSpan(4 + length, 1)));
+        b.Add("结束符", "16", "可变帧结束", raw: Hx(frame.AsSpan(total - 1, 1)));
         if (!checksumOk) return ParserResult.Fail($"链路校验和错误：收到 0x{frame[4 + length]:X2}，应为 0x{checksum:X2}。");
 
         if (asduBytes.Length == 0) return ParserResult.Success("FT1.2 可变帧：空 ASDU", b.Fields);
@@ -325,8 +336,9 @@ public static class ProtocolFrameParser
         bool fcb = (c & 0x20) != 0;
         bool fcv = (c & 0x10) != 0;
         int fc = c & 0x0F;
-        b.Add("控制域 C", $"0x{c:X2}", $"DIR={(dir ? "从站→主站" : "主站→从站")} PRM={(prm ? 1 : 0)} FCB={(fcb ? 1 : 0)} FCV={(fcv ? 1 : 0)}");
-        b.Add("链路功能码 FC", fc.ToString(CultureInfo.InvariantCulture), FcName(fc, prm));
+        b.Add("控制域 C", $"0x{c:X2}", $"DIR={(dir ? "从站→主站" : "主站→从站")} PRM={(prm ? 1 : 0)} FCB={(fcb ? 1 : 0)} FCV={(fcv ? 1 : 0)}",
+            raw: $"{c:X2}");
+        b.Add("链路功能码 FC", fc.ToString(CultureInfo.InvariantCulture), FcName(fc, prm), raw: $"{c:X2}");
     }
 
     private static string FcName(int fc, bool prm) => prm switch
@@ -354,18 +366,27 @@ public static class ProtocolFrameParser
         var asdu = IecAsdu.Decode(asduBytes, par);
         if (asdu is null) { b.Add("ASDU 解码", "失败", "类型标识或长度不匹配", 1); return; }
 
-        b.Add("ASDU 类型", $"{asdu.TypeName} ({ (byte)asdu.TypeId:X2})", "Type Identifier", 1);
-        b.Add("VSQ", $"SQ={(asdu.Sequenced ? 1 : 0)} 数量={asdu.Count}", "可变结构限定词", 1);
+        b.Add("ASDU 类型", $"{asdu.TypeName} ({ (byte)asdu.TypeId:X2})", "Type Identifier", 1,
+            raw: asduBytes.Length > 0 ? $"{(byte)asdu.TypeId:X2}" : "");
+        b.Add("VSQ", $"SQ={(asdu.Sequenced ? 1 : 0)} 数量={asdu.Count}", "可变结构限定词", 1,
+            raw: asduBytes.Length > 1 ? $"{asduBytes[1]:X2}" : "");
         b.Add("传送原因 COT", $"{asdu.Cot} ({ (byte)asdu.Cot:X2})",
-            $"测试={asdu.Test} 否定={asdu.Negative}", 1);
-        b.Add("公共地址 CA", asdu.Ca.ToString(CultureInfo.InvariantCulture), "公共地址/站地址", 1);
+            $"测试={asdu.Test} 否定={asdu.Negative}", 1,
+            raw: asduBytes.Length > 2 ? $"{asduBytes[2]:X2}" : "");
+        b.Add("公共地址 CA", asdu.Ca.ToString(CultureInfo.InvariantCulture), "公共地址/站地址", 1,
+            raw: asduBytes.Length > 3 ? $"{asduBytes[3]:X2}" : "");
 
         var points = IecAsduCodec.Decode(asdu, par);
         foreach (var p in points)
-            b.Add($"IOA={p.IoA}", p.Value, $"{p.Kind.Display()} · 品质={(p.Good ? "有效" : "无效")}", 2);
+        {
+            var matched = asdu.Objects.FirstOrDefault(o => o.IoA == p.IoA);
+            b.Add($"IOA={p.IoA}", p.Value, $"{p.Kind.Display()} · 品质={(p.Good ? "有效" : "无效")}", 2,
+                raw: matched is null ? "" : Convert.ToHexString(matched.Data));
+        }
         if (points.Count == 0)
             foreach (var obj in asdu.Objects)
-                b.Add($"IOA={obj.IoA}", Convert.ToHexString(obj.Data), "命令/系统类 ASDU 原始信息体", 2);
+                b.Add($"IOA={obj.IoA}", Convert.ToHexString(obj.Data), "命令/系统类 ASDU 原始信息体", 2,
+                    raw: Convert.ToHexString(obj.Data));
     }
 
     private static void AddCounterAsdu(
@@ -428,16 +449,23 @@ public static class ProtocolFrameParser
         int preamble = 0;
         while (preamble < frame.Length && frame[preamble] == Dlt645Framing.Preamble) preamble++;
         int length = frame[preamble + 9];
-        b.Add("前导字节 FE", preamble.ToString(CultureInfo.InvariantCulture), "唤醒字节，可省略");
-        b.Add("起始符", "68", "帧起始");
-        b.Add("通讯地址", f.Address, "12 位地址，低字节在前，已减 0x33");
+        b.Add("前导字节 FE", preamble.ToString(CultureInfo.InvariantCulture), "唤醒字节，可省略",
+            raw: preamble > 0 ? Hx(frame.AsSpan(0, preamble)) : "");
+        b.Add("起始符", "68", "帧起始", raw: Hx(frame.AsSpan(preamble, 1)));
+        b.Add("通讯地址", f.Address, "12 位地址，低字节在前，已减 0x33",
+            raw: Hx(frame.AsSpan(preamble + 1, 6)));
         b.Add("控制码 C", $"0x{f.Control:X2}",
-            $"D7 方向={(f.FromSlave ? "从站→主站" : "主站→从站")} D6 异常={(f.Abnormal ? 1 : 0)} D5 后续={(f.FollowUp ? 1 : 0)}");
-        b.Add("功能码", f.Function.ToString(CultureInfo.InvariantCulture), f.FunctionName);
-        b.Add("数据长度 L", length.ToString(CultureInfo.InvariantCulture), "DATA 域字节数");
-        b.Add("数据域 DATA", Convert.ToHexString(f.Data), "已逐字节减 0x33");
-        b.Add("校验和 CS", $"0x{frame[preamble + 10 + length]:X2}", "从第一个 68 累加到 DATA 末尾，校验通过");
-        b.Add("结束符", "16", "帧结束");
+            $"D7 方向={(f.FromSlave ? "从站→主站" : "主站→从站")} D6 异常={(f.Abnormal ? 1 : 0)} D5 后续={(f.FollowUp ? 1 : 0)}",
+            raw: Hx(frame.AsSpan(preamble + 8, 1)));
+        b.Add("功能码", f.Function.ToString(CultureInfo.InvariantCulture), f.FunctionName,
+            raw: Hx(frame.AsSpan(preamble + 8, 1)));
+        b.Add("数据长度 L", length.ToString(CultureInfo.InvariantCulture), "DATA 域字节数",
+            raw: Hx(frame.AsSpan(preamble + 9, 1)));
+        b.Add("数据域 DATA", Convert.ToHexString(f.Data), "已逐字节减 0x33",
+            raw: Hx(frame.AsSpan(preamble + 10, length)));
+        b.Add("校验和 CS", $"0x{frame[preamble + 10 + length]:X2}", "从第一个 68 累加到 DATA 末尾，校验通过",
+            raw: Hx(frame.AsSpan(preamble + 10 + length, 1)));
+        b.Add("结束符", "16", "帧结束", raw: Hx(frame.AsSpan(preamble + 11 + length, 1)));
 
         if (f.Abnormal)
         {
@@ -486,9 +514,12 @@ public static class ProtocolFrameParser
         if (6 + len > frame.Length)
             return ParserResult.Fail($"MBAP 长度域={len}，声明 {6 + len} 字节，实际只有 {frame.Length} 字节。");
 
-        b.Add("事务标识 TID", tid.ToString(CultureInfo.InvariantCulture), "请求/应答配对用");
-        b.Add("协议标识 PID", pid.ToString(CultureInfo.InvariantCulture), "Modbus TCP 固定为 0");
-        b.Add("长度域 LEN", len.ToString(CultureInfo.InvariantCulture), "单元标识 + PDU 的字节数");
+        b.Add("事务标识 TID", tid.ToString(CultureInfo.InvariantCulture), "请求/应答配对用",
+            raw: Hx(frame.AsSpan(0, 2)));
+        b.Add("协议标识 PID", pid.ToString(CultureInfo.InvariantCulture), "Modbus TCP 固定为 0",
+            raw: Hx(frame.AsSpan(2, 2)));
+        b.Add("长度域 LEN", len.ToString(CultureInfo.InvariantCulture), "单元标识 + PDU 的字节数",
+            raw: Hx(frame.AsSpan(4, 2)));
 
         byte unit = frame[6];
         var pdu = frame.AsSpan(7, len - 1).ToArray();
@@ -506,10 +537,12 @@ public static class ProtocolFrameParser
         byte unit = frame[0];
         var pdu = frame.AsSpan(1, frame.Length - 3).ToArray();
 
-        b.Add("站号", unit.ToString(CultureInfo.InvariantCulture), "RTU 从站地址");
+        b.Add("站号", unit.ToString(CultureInfo.InvariantCulture), "RTU 从站地址",
+            raw: Hx(frame.AsSpan(0, 1)));
         b.Add("CRC16", $"0x{received:X4}",
-            calculated == received ? "校验通过（低字节在前）" : $"校验失败，应为 0x{calculated:X4}");
-        b.Add("PDU", Convert.ToHexString(pdu), "功能码 + 数据");
+            calculated == received ? "校验通过（低字节在前）" : $"校验失败，应为 0x{calculated:X4}",
+            raw: Hx(frame.AsSpan(frame.Length - 2, 2)));
+        b.Add("PDU", Convert.ToHexString(pdu), "功能码 + 数据", raw: Hx(pdu));
         AddPdu(b, unit, pdu, "RTU", 1);
 
         if (calculated != received)
@@ -529,7 +562,7 @@ public static class ProtocolFrameParser
         if (transport == "TCP") b.Add("单元标识", unit.ToString(CultureInfo.InvariantCulture), "Unit Identifier", level);
 
         byte fc = pdu[0];
-        b.Add("功能码", $"0x{fc:X2}", FcText(fc), level);
+        b.Add("功能码", $"0x{fc:X2}", FcText(fc), level, raw: $"{fc:X2}");
 
         if ((fc & 0x80) != 0)
         {
@@ -668,7 +701,8 @@ public static class ProtocolFrameParser
     private static ParserResult ParseRawSerial(byte[] frame)
     {
         var b = new Builder();
-        b.Add("字节数", frame.Length.ToString(CultureInfo.InvariantCulture), "本帧原始长度");
+        b.Add("字节数", frame.Length.ToString(CultureInfo.InvariantCulture), "本帧原始长度",
+            raw: Hx(frame));
 
         string text;
         try { text = new UTF8Encoding(false, true).GetString(frame); }
@@ -684,7 +718,14 @@ public static class ProtocolFrameParser
         string delimiter = frame.Length >= 2 && frame[^2] == 0x0D && frame[^1] == 0x0A ? "CRLF"
             : frame.Length >= 1 && frame[^1] == 0x0A ? "LF"
             : frame.Length >= 1 && frame[^1] == 0x0D ? "CR" : "无";
-        b.Add("帧分隔符", delimiter, "裸串口按分隔符切帧；无分隔符时按 500ms 静默切帧");
+        b.Add("帧分隔符", delimiter, "裸串口按分隔符切帧；无分隔符时按 500ms 静默切帧",
+            raw: delimiter switch
+            {
+                "CRLF" => "0D 0A",
+                "LF" => "0A",
+                "CR" => "0D",
+                _ => ""
+            });
         return ParserResult.Success($"裸串口帧 · {frame.Length} 字节", b.Fields);
     }
 

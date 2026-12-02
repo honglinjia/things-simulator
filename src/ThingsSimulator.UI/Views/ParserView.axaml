@@ -97,6 +97,8 @@
                                         <TextBlock Text="{Binding Value}" FontSize="11" FontFamily="Consolas,monospace"
                                                    Foreground="#F8C77A" TextWrapping="Wrap"/>
                                         <TextBlock Text="{Binding Meaning}" FontSize="9.5" Foreground="#7FA8CC"/>
+                                        <TextBlock Text="{Binding Raw}" FontSize="9" FontFamily="Consolas,monospace"
+                                                   Foreground="#8BD6A0" IsVisible="{Binding Raw.Length}" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -131,6 +133,8 @@
                                                 <TextBlock Text="{Binding Value}" FontSize="10.5"
                                                            FontFamily="Consolas,monospace" Foreground="#F6E1D2"/>
                                                 <TextBlock Text="{Binding Meaning}" FontSize="9" Foreground="#B98F75"/>
+                                                <TextBlock Text="{Binding Raw}" FontSize="9" FontFamily="Consolas,monospace"
+                                                           Foreground="#8BD6A0" IsVisible="{Binding Raw.Length}" TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
@@ -218,8 +222,9 @@
                                       GridLinesVisibility="Horizontal" HeadersVisibility="Column"
                                       CanUserResizeColumns="True" Background="Transparent">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="字段" Binding="{ReflectionBinding DisplayName}" Width="200"/>
-                                    <DataGridTextColumn Header="值" Binding="{ReflectionBinding Value}" Width="210"/>
+                                    <DataGridTextColumn Header="字段" Binding="{ReflectionBinding DisplayName}" Width="180"/>
+                                    <DataGridTextColumn Header="原始" Binding="{ReflectionBinding Raw}" Width="140"/>
+                                    <DataGridTextColumn Header="值" Binding="{ReflectionBinding Value}" Width="190"/>
                                     <DataGridTextColumn Header="含义" Binding="{ReflectionBinding Meaning}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
