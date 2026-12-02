@@ -5,8 +5,34 @@
              x:Class="ThingsSimulator.UI.Views.ParserView"
              x:DataType="vm:ParserViewModel">
 
+    <UserControl.Styles>
+        <Style Selector="Border.frame-chip">
+            <Setter Property="Background" Value="#0E2E4C"/>
+            <Setter Property="BorderBrush" Value="#1D5B8C"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="MinWidth" Value="76"/>
+        </Style>
+        <Style Selector="Border.asdu-chip">
+            <Setter Property="Background" Value="#2A1A16"/>
+            <Setter Property="BorderBrush" Value="#7A4A32"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="7,4"/>
+            <Setter Property="MinWidth" Value="82"/>
+        </Style>
+        <Style Selector="TextBlock.arrow">
+            <Setter Property="Text" Value="↓"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="Foreground" Value="#F59E0B"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="LineHeight" Value="18"/>
+        </Style>
+    </UserControl.Styles>
+
     <Border Classes="panel">
-        <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 
             <!-- ==================== 工具条 ==================== -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,10,14,10">
@@ -41,8 +67,110 @@
 
             <Border Grid.Row="1" Height="1" Background="#132234"/>
 
-            <!-- ==================== 输入区 + 解析结果 ==================== -->
-            <Grid Grid.Row="2" ColumnDefinitions="380,*" Margin="12,10,12,10">
+            <!-- ==================== 三层结构图：上帧头 → 中 ASDU → 下明细 ==================== -->
+            <Border Grid.Row="2" Margin="12,8,12,2" Padding="11,8"
+                    Background="#091828" BorderBrush="#163352" BorderThickness="1" CornerRadius="10"
+                    IsVisible="{Binding HasDiagram}">
+                <StackPanel Spacing="3">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Text="{Binding Diagram.Title}" Classes="h3"/>
+                        <Border Grid.Column="1" Classes="pill" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                IsVisible="{Binding HasResult}">
+                            <TextBlock Text="{Binding ResultSummary}" Classes="pill-text" FontSize="10"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- 上：帧头字段块 -->
+                    <TextBlock Text="{Binding Diagram.HeaderTitle}" FontSize="11" Foreground="#7FA8CC" Margin="0,3,0,1"/>
+                    <ItemsControl ItemsSource="{Binding Diagram.Header}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="svc:ParserChip">
+                                <Border Classes="frame-chip" Margin="0,2,6,2">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock Text="{Binding Field}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="#EAF3FF"/>
+                                        <TextBlock Text="{Binding Value}" FontSize="11" FontFamily="Consolas,monospace"
+                                                   Foreground="#F8C77A" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Meaning}" FontSize="9.5" Foreground="#7FA8CC"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="arrow" Margin="0,1,0,1"/>
+
+                    <!-- 中：ASDU / PDU 块 -->
+                    <Border BorderBrush="#E07B4A" BorderThickness="1.4" CornerRadius="9" Padding="8,6"
+                            Background="#1C1416">
+                        <StackPanel Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Diagram.AsduTitle}" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="#F2A26B"/>
+                                <TextBlock Text="{Binding Diagram.AsduSummary}" FontSize="10.5"
+                                           FontFamily="Consolas,monospace" Foreground="#D7B49B"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Diagram.Asdu}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:ParserChip">
+                                        <Border Classes="asdu-chip" Margin="0,2,6,2">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="{Binding Field}" FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="#F2A26B"/>
+                                                <TextBlock Text="{Binding Value}" FontSize="10.5"
+                                                           FontFamily="Consolas,monospace" Foreground="#F6E1D2"/>
+                                                <TextBlock Text="{Binding Meaning}" FontSize="9" Foreground="#B98F75"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 校验 / 结束 -->
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,3,0,0"
+                                IsVisible="{Binding Diagram.HasTrailer}">
+                        <TextBlock Text="{Binding Diagram.TrailerTitle}" FontSize="10.5" Foreground="#7FA8CC"
+                                   VerticalAlignment="Center"/>
+                        <ItemsControl ItemsSource="{Binding Diagram.Trailer}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="svc:ParserChip">
+                                    <Border Classes="frame-chip" Margin="0,0,5,0" Padding="6,3" MinWidth="58">
+                                        <StackPanel Orientation="Horizontal" Spacing="5">
+                                            <TextBlock Text="{Binding Field}" FontSize="10.5" Foreground="#EAF3FF"/>
+                                            <TextBlock Text="{Binding Value}" FontSize="10.5"
+                                                       FontFamily="Consolas,monospace" Foreground="#8BD6A0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <TextBlock Classes="arrow" Margin="0,2,0,0"/>
+                    <TextBlock Text="下 · 字段 / 值 / 含义（明细表）" FontSize="11" Foreground="#7FA8CC" Margin="0,0,0,1"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ==================== 输入区 + 字段明细表 ==================== -->
+            <Grid Grid.Row="3" ColumnDefinitions="380,*" Margin="12,6,12,10">
 
                 <Border Background="#0A1626" BorderBrush="#16283D" BorderThickness="1" CornerRadius="10"
                         Padding="12" Margin="0,0,10,0">
@@ -54,7 +182,7 @@
 
                         <TextBox Grid.Row="1" Text="{Binding Input}" AcceptsReturn="True"
                                  TextWrapping="Wrap" FontFamily="Consolas,monospace" FontSize="12"
-                                 MinHeight="180" Margin="0,8,0,8"
+                                 MinHeight="140" Margin="0,8,0,8"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  PlaceholderText="粘贴 HEX（如 68 04 07 00 00 00）或普通文本…"/>
 
@@ -82,10 +210,6 @@
                                 <TextBlock Text="字段拆解" Classes="h3"/>
                                 <TextBlock Text="FIELD BREAKDOWN" Classes="eyebrow" VerticalAlignment="Center" Margin="2,1,0,0"/>
                             </StackPanel>
-                            <Border Grid.Column="1" Classes="pill" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    IsVisible="{Binding HasResult}">
-                                <TextBlock Text="{Binding ResultSummary}" Classes="pill-text" FontSize="10"/>
-                            </Border>
                         </Grid>
                         <Border Grid.Row="0" Height="1" Background="#132234" VerticalAlignment="Bottom"/>
 
@@ -94,8 +218,8 @@
                                       GridLinesVisibility="Horizontal" HeadersVisibility="Column"
                                       CanUserResizeColumns="True" Background="Transparent">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="字段" Binding="{ReflectionBinding DisplayName}" Width="230"/>
-                                    <DataGridTextColumn Header="值" Binding="{ReflectionBinding Value}" Width="230"/>
+                                    <DataGridTextColumn Header="字段" Binding="{ReflectionBinding DisplayName}" Width="200"/>
+                                    <DataGridTextColumn Header="值" Binding="{ReflectionBinding Value}" Width="210"/>
                                     <DataGridTextColumn Header="含义" Binding="{ReflectionBinding Meaning}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
@@ -112,7 +236,7 @@
             </Grid>
 
             <!-- ==================== 状态栏 ==================== -->
-            <Border Grid.Row="3" Background="#08111E" BorderBrush="#132234" BorderThickness="0,1,0,0"
+            <Border Grid.Row="4" Background="#08111E" BorderBrush="#132234" BorderThickness="0,1,0,0"
                     Padding="14,7">
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding ErrorMessage}" FontSize="11" Foreground="#FF8A80"

@@ -23,6 +23,7 @@ public partial class ParserViewModel : WorkspaceTabViewModel
     private string _errorMessage = string.Empty;
     private bool _hasResult;
     private bool _hasError;
+    private ParserDiagram? _diagram;
 
     public ParserViewModel(string protocolKey) : base("报文解析器", "FRAME PARSER")
     {
@@ -121,6 +122,15 @@ public partial class ParserViewModel : WorkspaceTabViewModel
 
     public bool HasFields => Fields.Count > 0;
 
+    /// <summary>上（帧头）/ 中（ASDU）/ 下（明细表）三层结构图的数据。</summary>
+    public ParserDiagram? Diagram
+    {
+        get => _diagram;
+        private set => SetProperty(ref _diagram, value);
+    }
+
+    public bool HasDiagram => Diagram is not null && !Diagram.IsEmpty;
+
     [RelayCommand]
     private void Parse()
     {
@@ -135,6 +145,9 @@ public partial class ParserViewModel : WorkspaceTabViewModel
         Fields.Clear();
         foreach (var field in result.Fields) Fields.Add(field);
         OnPropertyChanged(nameof(HasFields));
+
+        Diagram = result.Diagram;
+        OnPropertyChanged(nameof(HasDiagram));
 
         ResultSummary = result.Summary;
         ErrorMessage = result.Error;
@@ -165,6 +178,8 @@ public partial class ParserViewModel : WorkspaceTabViewModel
     {
         Fields.Clear();
         OnPropertyChanged(nameof(HasFields));
+        Diagram = null;
+        OnPropertyChanged(nameof(HasDiagram));
         ResultSummary = string.Empty;
         ErrorMessage = string.Empty;
         HasResult = false;

@@ -19,15 +19,20 @@ public sealed record ParserField(string Name, string Value, string Meaning, int 
 }
 
 /// <summary>一次解析的完整结果：Summary 是一句话结论，Fields 是逐层拆解。</summary>
-public sealed class ParserResult
+public sealed record ParserResult
 {
     public bool Ok { get; init; }
     public string Summary { get; init; } = string.Empty;
     public string Error { get; init; } = string.Empty;
     public IReadOnlyList<ParserField> Fields { get; init; } = [];
 
-    public static ParserResult Success(string summary, IReadOnlyList<ParserField> fields) =>
-        new() { Ok = true, Summary = summary, Fields = fields };
+    /// <summary>协议键，用于把字段列表还原成「上帧头 / 中 ASDU / 下明细」的分层图。</summary>
+    public string ProtocolKey { get; init; } = string.Empty;
+
+    public ParserDiagram Diagram => ParserDiagram.Build(ProtocolKey, Fields);
+
+    public static ParserResult Success(string summary, IReadOnlyList<ParserField> fields, string protocolKey = "") =>
+        new() { Ok = true, Summary = summary, Fields = fields, ProtocolKey = protocolKey };
 
     public static ParserResult Fail(string error) =>
         new() { Ok = false, Summary = "解析失败", Error = error, Fields = [] };
@@ -88,7 +93,7 @@ public static class ProtocolFrameParser
 
         if (frame.Length == 0) return ParserResult.Fail("报文字节为空。");
 
-        return option.Key switch
+        var parsed = option.Key switch
         {
             "iec104" => ParseIec104(frame),
             "iec101" or "iec102" or "iec103" or "dlt667" or "dlt719" =>
@@ -99,6 +104,7 @@ public static class ProtocolFrameParser
             "rawserial" => ParseRawSerial(frame),
             _ => ParserResult.Fail($"尚未注册的解析器：{option.Key}")
         };
+        return parsed with { ProtocolKey = option.Key };
     }
 
     private static bool TryDecodeInput(string input, bool hex, out byte[] bytes, out string error)
