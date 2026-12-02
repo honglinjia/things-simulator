@@ -15,6 +15,10 @@
         <DataTemplate DataType="vm:HomeViewModel">
             <views:HomeView/>
         </DataTemplate>
+        <!-- 左侧菜单的「报文解析器」工具页 -->
+        <DataTemplate DataType="vm:ParserViewModel">
+            <views:ParserView/>
+        </DataTemplate>
         <DataTemplate DataType="vm:Iec104MasterViewModel">
             <views:Iec104MasterView/>
         </DataTemplate>
