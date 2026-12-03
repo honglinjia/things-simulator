@@ -153,9 +153,9 @@
                         <!-- 菜单分组 -->
                         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Padding="10,0,8,10">
                           <StackPanel>
-                            <!-- 报文解析器：独立工具菜单，一个入口，页面内切换协议 -->
-                            <StackPanel Spacing="5" Margin="0,2,0,10">
-                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="6,2,6,3">
+                            <!-- 报文解析器 / 时序图：工具菜单，卡片间距与下方协议菜单一致 -->
+                            <StackPanel Spacing="0" Margin="0,2,0,10">
+                                <Grid ColumnDefinitions="Auto,*,Auto" Margin="6,2,6,7">
                                     <Border Width="3" Height="11" CornerRadius="2"
                                             Background="#F59E0B"
                                             VerticalAlignment="Center" Opacity="0.75"/>
