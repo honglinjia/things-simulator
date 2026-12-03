@@ -68,7 +68,7 @@
         </Style>
         <Style Selector="Border.seq-node.idle">
             <Setter Property="Background" Value="#23405B"/>
-            <Setter Property="BoxShadow" Value="None"/>
+            <Setter Property="BoxShadow" Value="0 0 0 0 #00000000"/>
         </Style>
 
         <Style Selector="Border.seq-time">
