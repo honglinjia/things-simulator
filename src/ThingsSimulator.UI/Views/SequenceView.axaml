@@ -1,0 +1,323 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
+             xmlns:svc="clr-namespace:ThingsSimulator.UI.Services;assembly=ThingsSimulator.UI"
+             x:Class="ThingsSimulator.UI.Views.SequenceView"
+             x:DataType="vm:SequenceViewModel">
+
+    <UserControl.Styles>
+        <!-- 角色头：主站青 / 从站琥珀，与全局强调色一致 -->
+        <Style Selector="Border.seq-role">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="7,5"/>
+            <Setter Property="MinWidth" Value="124"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #16FFFFFF"/>
+        </Style>
+        <Style Selector="Border.seq-role.master">
+            <Setter Property="Background" Value="#0A2735"/>
+            <Setter Property="BorderBrush" Value="#22647B"/>
+        </Style>
+        <Style Selector="Border.seq-role.slave">
+            <Setter Property="Background" Value="#2A1E08"/>
+            <Setter Property="BorderBrush" Value="#7A5620"/>
+        </Style>
+
+        <!-- 阶段条：暗金底 + 亮金文字，沿用解析器 ASDU 的暖色语义 -->
+        <Style Selector="Border.seq-phase">
+            <Setter Property="Background" Value="#251B0A"/>
+            <Setter Property="BorderBrush" Value="#6D4B12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #14FFFFFF"/>
+        </Style>
+
+        <!-- 报文框：默认深色，当前帧高亮 -->
+        <Style Selector="Border.seq-frame">
+            <Setter Property="Background" Value="#0A1828"/>
+            <Setter Property="BorderBrush" Value="#1C3A53"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="7,4"/>
+            <Setter Property="BoxShadow" Value="inset 0 1 0 0 #10FFFFFF"/>
+        </Style>
+        <Style Selector="Border.seq-frame.current">
+            <Setter Property="Background" Value="#103246"/>
+            <Setter Property="BorderBrush" Value="#2F8FA6"/>
+            <Setter Property="BoxShadow" Value="0 0 10 0 #3322D3EE, inset 0 1 0 0 #18FFFFFF"/>
+        </Style>
+
+        <!-- 生命线端点 -->
+        <Style Selector="Border.seq-node">
+            <Setter Property="Width" Value="9"/>
+            <Setter Property="Height" Value="9"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.seq-node.master">
+            <Setter Property="Background" Value="#22D3EE"/>
+            <Setter Property="BoxShadow" Value="0 0 7 0 #5522D3EE"/>
+        </Style>
+        <Style Selector="Border.seq-node.slave">
+            <Setter Property="Background" Value="#FBBF24"/>
+            <Setter Property="BoxShadow" Value="0 0 7 0 #55FBBF24"/>
+        </Style>
+        <Style Selector="Border.seq-node.idle">
+            <Setter Property="Background" Value="#23405B"/>
+            <Setter Property="BoxShadow" Value="None"/>
+        </Style>
+
+        <Style Selector="Border.seq-time">
+            <Setter Property="Background" Value="#102338"/>
+            <Setter Property="BorderBrush" Value="#24405B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="5,1"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="panel">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+            <!-- 工具条：与报文解析器一致 -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,10,14,10">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Classes="sect-mark" Background="#22D3EE"/>
+                    <TextBlock Text="{Binding HeaderText}" Classes="h2" VerticalAlignment="Center"/>
+                    <TextBlock Text="SEQUENCE DIAGRAM" Classes="eyebrow" VerticalAlignment="Center"
+                               Margin="3,1,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                            ClipToBounds="False">
+                    <TextBlock Text="协议" Classes="field-label" VerticalAlignment="Center"/>
+                    <ComboBox Width="180" ItemsSource="{Binding Protocols}"
+                              SelectedItem="{Binding SelectedProtocol}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="svc:ParserOption">
+                                <TextBlock Text="{Binding Label}" FontSize="12"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1" Height="1" Background="#132234"/>
+
+            <!-- 时序图主体 -->
+            <Grid Grid.Row="2" Margin="12,8,12,8">
+                <Border Background="#091828" BorderBrush="#163352" BorderThickness="1" CornerRadius="10"
+                        ClipToBounds="True" IsVisible="{Binding HasDiagram}">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*" Margin="12,8,12,6">
+                            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Diagram.Title}" Classes="h3"/>
+                                <TextBlock Text="MASTER / SLAVE" Classes="eyebrow" VerticalAlignment="Center"
+                                           Margin="2,1,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Classes="pill" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" MaxWidth="520">
+                                <TextBlock Text="{Binding Diagram.Subtitle}" Classes="pill-text" FontSize="10"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                        </Grid>
+                        <Border Grid.Row="0" Height="1" Background="#132234" VerticalAlignment="Bottom"/>
+
+                        <ScrollViewer Grid.Row="1" Padding="16,10,16,14"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <!-- 连续生命线贯穿整个阶段区 -->
+                            <Grid ColumnDefinitions="132,*,132">
+                                <Border Grid.Column="0" Width="1" Background="#24536A" Opacity="0.75"
+                                        HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+                                <Border Grid.Column="2" Width="1" Background="#6A4B18" Opacity="0.75"
+                                        HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+
+                                <StackPanel Grid.ColumnSpan="3">
+
+                                    <!-- 顶部角色 -->
+                                    <Grid ColumnDefinitions="132,*,132" Height="46" Margin="0,0,0,6">
+                                        <Border Classes="seq-role master">
+                                            <StackPanel Spacing="1" HorizontalAlignment="Center">
+                                                <TextBlock Text="MASTER" FontSize="8.5" LetterSpacing="1.1"
+                                                           Foreground="#7DE9F9" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Diagram.MasterLabel}" FontSize="11"
+                                                           Foreground="#E9F2FE" FontWeight="SemiBold"
+                                                           TextWrapping="Wrap" TextAlignment="Center"
+                                                           HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Grid.Column="2" Classes="seq-role slave">
+                                            <StackPanel Spacing="1" HorizontalAlignment="Center">
+                                                <TextBlock Text="SLAVE" FontSize="8.5" LetterSpacing="1.1"
+                                                           Foreground="#FCD34D" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Diagram.SlaveLabel}" FontSize="11"
+                                                           Foreground="#E9F2FE" FontWeight="SemiBold"
+                                                           TextWrapping="Wrap" TextAlignment="Center"
+                                                           HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- 阶段条 + 阶段内消息 -->
+                                    <ItemsControl ItemsSource="{Binding Diagram.Phases}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="svc:SequencePhase">
+                                                <StackPanel Spacing="3" Margin="0,8,0,11">
+                                                    <Border Classes="seq-phase">
+                                                        <Grid ColumnDefinitions="Auto,*">
+                                                            <Border Width="6" Height="6" CornerRadius="3"
+                                                                    Background="#FBBF24" Margin="0,0,8,0"
+                                                                    VerticalAlignment="Center"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Title}"
+                                                                       FontSize="11.5" FontWeight="SemiBold"
+                                                                       Foreground="#FDE68A"
+                                                                       TextWrapping="Wrap"/>
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <ItemsControl ItemsSource="{Binding Steps}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="svc:SequenceStep">
+                                                                <Grid ColumnDefinitions="132,*,132" MinHeight="66"
+                                                                      Margin="0,3">
+                                                                    <!-- 端点：发端亮、收端暗 -->
+                                                                    <Border Classes="seq-node master"
+                                                                            IsVisible="{Binding !FromSlave}"/>
+                                                                    <Border Classes="seq-node idle"
+                                                                            IsVisible="{Binding FromSlave}"/>
+                                                                    <Border Grid.Column="2" Classes="seq-node slave"
+                                                                            IsVisible="{Binding FromSlave}"/>
+                                                                    <Border Grid.Column="2" Classes="seq-node idle"
+                                                                            IsVisible="{Binding !FromSlave}"/>
+
+                                                                    <!-- 本帧所在步骤的淡色高亮 -->
+                                                                    <Border Grid.Column="1" Background="#0E3346"
+                                                                            BorderBrush="#2F8FA6" BorderThickness="1"
+                                                                            CornerRadius="7" Margin="4,2"
+                                                                            IsVisible="{Binding IsCurrent}"/>
+
+                                                                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto"
+                                                                          Margin="10,5" VerticalAlignment="Center">
+                                                                        <!-- 动作标题 -->
+                                                                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto"
+                                                                              Margin="0,0,0,4">
+                                                                            <Border Classes="seq-time">
+                                                                                <TextBlock Text="{Binding Time}"
+                                                                                           FontSize="9"
+                                                                                           FontFamily="Cascadia Mono, Consolas, monospace"
+                                                                                           Foreground="#F8C77A"/>
+                                                                            </Border>
+                                                                            <TextBlock Grid.Column="1"
+                                                                                       Text="{Binding Label}"
+                                                                                       FontSize="11.5"
+                                                                                       FontWeight="SemiBold"
+                                                                                       Foreground="#EAF3FF"
+                                                                                       TextWrapping="Wrap"
+                                                                                       TextAlignment="Center"
+                                                                                       HorizontalAlignment="Center"
+                                                                                       Margin="7,0"/>
+                                                                            <Border Grid.Column="2" Classes="pill"
+                                                                                    Padding="6,1"
+                                                                                    VerticalAlignment="Center">
+                                                                                <TextBlock Text="{Binding DirectionText}"
+                                                                                           FontSize="8.5"
+                                                                                           Foreground="#7FA8CC"/>
+                                                                            </Border>
+                                                                        </Grid>
+
+                                                                        <!-- 报文 + 方向 -->
+                                                                        <Grid Grid.Row="1" ColumnDefinitions="218,*,218">
+                                                                            <Border Classes="seq-frame"
+                                                                                    HorizontalAlignment="Left"
+                                                                                    MaxWidth="218"
+                                                                                    IsVisible="{Binding !FromSlave}">
+                                                                                <TextBlock Text="{Binding FrameText}"
+                                                                                           FontSize="9.5"
+                                                                                           FontFamily="Microsoft YaHei UI, Microsoft YaHei, Cascadia Mono, Consolas, monospace"
+                                                                                           Foreground="#8BD6A0"
+                                                                                           TextWrapping="Wrap"/>
+                                                                            </Border>
+                                                                            <Border Grid.Column="2" Classes="seq-frame"
+                                                                                    HorizontalAlignment="Right"
+                                                                                    MaxWidth="218"
+                                                                                    IsVisible="{Binding FromSlave}">
+                                                                                <TextBlock Text="{Binding FrameText}"
+                                                                                           FontSize="9.5"
+                                                                                           FontFamily="Microsoft YaHei UI, Microsoft YaHei, Cascadia Mono, Consolas, monospace"
+                                                                                           Foreground="#8BD6A0"
+                                                                                           TextWrapping="Wrap"/>
+                                                                            </Border>
+                                                                            <TextBlock Grid.Column="1"
+                                                                                       Text="━━━━━━━━━━━━▶"
+                                                                                       FontSize="12"
+                                                                                       FontFamily="Microsoft YaHei UI, Microsoft YaHei, Cascadia Mono, Consolas, monospace"
+                                                                                       Foreground="#22D3EE"
+                                                                                       HorizontalAlignment="Center"
+                                                                                       VerticalAlignment="Center"
+                                                                                       IsVisible="{Binding !FromSlave}"/>
+                                                                            <TextBlock Grid.Column="1"
+                                                                                       Text="◀┄┄┄┄┄┄┄┄┄┄"
+                                                                                       FontSize="12"
+                                                                                       FontFamily="Microsoft YaHei UI, Microsoft YaHei, Cascadia Mono, Consolas, monospace"
+                                                                                       Foreground="#FBBF24"
+                                                                                       HorizontalAlignment="Center"
+                                                                                       VerticalAlignment="Center"
+                                                                                       IsVisible="{Binding FromSlave}"/>
+                                                                        </Grid>
+
+                                                                        <!-- 阶段说明 -->
+                                                                        <TextBlock Grid.Row="2"
+                                                                                   Text="{Binding Detail}"
+                                                                                   FontSize="9.5"
+                                                                                   Foreground="#7FA8CC"
+                                                                                   TextWrapping="Wrap"
+                                                                                   TextAlignment="Center"
+                                                                                   HorizontalAlignment="Center"
+                                                                                   Margin="0,4,0,0"/>
+                                                                    </Grid>
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- 底部角色 -->
+                                    <Grid ColumnDefinitions="132,*,132" Height="34" Margin="0,2,0,0">
+                                        <Border Classes="seq-role master" Padding="4,3">
+                                            <TextBlock Text="{Binding Diagram.MasterLabel}" FontSize="10.5"
+                                                       Foreground="#7DE9F9" TextWrapping="Wrap"
+                                                       TextAlignment="Center" HorizontalAlignment="Center"/>
+                                        </Border>
+                                        <Border Grid.Column="2" Classes="seq-role slave" Padding="4,3">
+                                            <TextBlock Text="{Binding Diagram.SlaveLabel}" FontSize="10.5"
+                                                       Foreground="#FCD34D" TextWrapping="Wrap"
+                                                       TextAlignment="Center" HorizontalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- 状态栏 -->
+            <Border Grid.Row="3" Background="#08111E" BorderBrush="#132234" BorderThickness="0,1,0,0"
+                    Padding="14,7">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Diagram.CurrentHint}" FontSize="11" Foreground="#7FA8CC"/>
+                    <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="10.5" Foreground="#63809F"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

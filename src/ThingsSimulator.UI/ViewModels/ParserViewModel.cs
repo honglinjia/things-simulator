@@ -28,6 +28,7 @@ public partial class ParserViewModel : WorkspaceTabViewModel
     private bool _hasResult;
     private bool _hasError;
     private ParserDiagram? _diagram;
+    private ParserSequenceDiagram? _sequenceDiagram;
 
     public ParserViewModel(string protocolKey) : base("报文解析器", "FRAME PARSER")
     {
@@ -76,6 +77,7 @@ public partial class ParserViewModel : WorkspaceTabViewModel
         {
             if (!SetProperty(ref _selectedProtocol, value)) return;
             OnPropertyChanged(nameof(HeaderText));
+            OnPropertyChanged(nameof(ProtocolKey));
             OnPropertyChanged(nameof(ShowLinkAddress));
             if (value is null) return;
 
@@ -161,6 +163,15 @@ public partial class ParserViewModel : WorkspaceTabViewModel
 
     public bool HasDiagram => Diagram is not null && !Diagram.IsEmpty;
 
+    /// <summary>当前协议的主从时序图；切换协议即刷新，解析后高亮当前帧。</summary>
+    public ParserSequenceDiagram? SequenceDiagram
+    {
+        get => _sequenceDiagram;
+        private set => SetProperty(ref _sequenceDiagram, value);
+    }
+
+    public bool HasSequenceDiagram => SequenceDiagram is not null && !SequenceDiagram.IsEmpty;
+
     [RelayCommand]
     private void Parse()
     {
@@ -178,6 +189,9 @@ public partial class ParserViewModel : WorkspaceTabViewModel
 
         Diagram = result.Diagram;
         OnPropertyChanged(nameof(HasDiagram));
+
+        SequenceDiagram = result.SequenceDiagram;
+        OnPropertyChanged(nameof(HasSequenceDiagram));
 
         ResultSummary = result.Summary;
         ErrorMessage = result.Error;
@@ -210,6 +224,8 @@ public partial class ParserViewModel : WorkspaceTabViewModel
         OnPropertyChanged(nameof(HasFields));
         Diagram = null;
         OnPropertyChanged(nameof(HasDiagram));
+        SequenceDiagram = ParserSequenceDiagram.Build(ProtocolKey, []);
+        OnPropertyChanged(nameof(HasSequenceDiagram));
         ResultSummary = string.Empty;
         ErrorMessage = string.Empty;
         HasResult = false;

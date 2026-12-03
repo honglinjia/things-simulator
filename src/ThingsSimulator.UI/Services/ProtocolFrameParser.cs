@@ -29,7 +29,14 @@ public sealed record ParserResult
     /// <summary>协议键，用于把字段列表还原成「上帧头 / 中 ASDU / 下明细」的分层图。</summary>
     public string ProtocolKey { get; init; } = string.Empty;
 
+    /// <summary>本次输入的原始字节（HEX），用于时序图中替换当前步骤的报文。</summary>
+    public string RawHex { get; init; } = string.Empty;
+
     public ParserDiagram Diagram => ParserDiagram.Build(ProtocolKey, Fields);
+
+    /// <summary>当前协议的主从时序；解析后当前步骤显示本帧报文并高亮。</summary>
+    public ParserSequenceDiagram SequenceDiagram =>
+        ParserSequenceDiagram.Build(ProtocolKey, Fields, RawHex);
 
     public static ParserResult Success(string summary, IReadOnlyList<ParserField> fields, string protocolKey = "") =>
         new() { Ok = true, Summary = summary, Fields = fields, ProtocolKey = protocolKey };
@@ -106,7 +113,7 @@ public static class ProtocolFrameParser
             "rawserial" => ParseRawSerial(frame),
             _ => ParserResult.Fail($"尚未注册的解析器：{option.Key}")
         };
-        return parsed with { ProtocolKey = option.Key };
+        return parsed with { ProtocolKey = option.Key, RawHex = Hx(frame) };
     }
 
     private static bool TryDecodeInput(string input, bool hex, out byte[] bytes, out string error)

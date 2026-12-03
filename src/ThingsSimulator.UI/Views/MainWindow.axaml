@@ -205,6 +205,47 @@
                                                 Margin="6,0,4,0" IsVisible="{Binding ParserEntry.IsOpen}" Opacity="0.9"/>
                                     </Grid>
                                 </Button>
+
+                                <Button Classes="menu-card" Classes.sel="{Binding SequenceEntry.IsSelected}"
+                                        Command="{Binding OpenSequenceCommand}"
+                                        ToolTip.Tip="{Binding SequenceEntry.Subtitle}"
+                                        Padding="0" CornerRadius="10">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                        <Border Width="3" CornerRadius="0,2,2,0"
+                                                Background="{DynamicResource AccentBrush}"
+                                                IsVisible="{Binding SequenceEntry.IsSelected}"
+                                                VerticalAlignment="Stretch"
+                                                BoxShadow="0 0 10 0 #8022D3EE"/>
+                                        <Border Grid.Column="1" Width="34" Height="34" CornerRadius="9"
+                                                BorderBrush="{Binding SequenceEntry.BadgeColor}"
+                                                BorderThickness="1" VerticalAlignment="Center"
+                                                Margin="10,0,0,0" ClipToBounds="True">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
+                                                    <GradientStop Color="#0C2E3A" Offset="0"/>
+                                                    <GradientStop Color="#081820" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <TextBlock Text="序" FontSize="17" FontWeight="SemiBold"
+                                                       Foreground="{Binding SequenceEntry.BadgeColor}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="2" Spacing="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SequenceEntry.Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                       Foreground="#E2EEFB"/>
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <TextBlock Text="{Binding SequenceEntry.Protocol}" FontSize="9" Foreground="#5C7796"
+                                                           LetterSpacing="0.5"/>
+                                                <TextBlock Text="·" FontSize="9" Foreground="#3A4F6B"/>
+                                                <TextBlock Text="{Binding SequenceEntry.RoleLabel}" FontSize="9" Foreground="{Binding SequenceEntry.RoleColor}"
+                                                           Opacity="0.85"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Border Grid.Column="3" Width="5" Height="5" CornerRadius="3"
+                                                Background="{Binding SequenceEntry.BadgeColor}" VerticalAlignment="Center"
+                                                Margin="6,0,4,0" IsVisible="{Binding SequenceEntry.IsOpen}" Opacity="0.9"/>
+                                    </Grid>
+                                </Button>
                             </StackPanel>
 
                             <ItemsControl ItemsSource="{Binding MenuGroups}">

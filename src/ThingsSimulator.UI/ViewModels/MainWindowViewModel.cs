@@ -107,6 +107,8 @@ public partial class MainWindowViewModel : ObservableObject
         // 报文解析器作为独立工具菜单：一个入口，页面内可切换协议
         ParserEntry = new ParserMenuItem("iec101", null, "#F59E0B", "TOOL", "报文解析", "#F59E0B",
             "报文解析器", "粘贴报文，逐层查看字段");
+        SequenceEntry = new ParserMenuItem("iec104", null, "#22D3EE", "TOOL", "协议时序图", "#22D3EE",
+            "时序图", "主站/从站分阶段问答");
 
         _allMenuItems = MenuGroups.SelectMany(g => g.Items).ToList();
 
@@ -177,6 +179,9 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>独立的报文解析器工具入口，页面内可切换协议。</summary>
     public ParserMenuItem ParserEntry { get; }
 
+    /// <summary>独立的协议时序图工具入口，页面内可切换协议。</summary>
+    public ParserMenuItem SequenceEntry { get; }
+
     public ObservableCollection<WorkspaceTabViewModel> Tabs { get; } = new();
 
     public WorkspaceTabViewModel? SelectedTab
@@ -218,6 +223,10 @@ public partial class MainWindowViewModel : ObservableObject
         var parserTab = Tabs.FirstOrDefault(t => t is ParserViewModel);
         ParserEntry.IsOpen = parserTab is not null;
         ParserEntry.IsSelected = parserTab is not null && parserTab == SelectedTab;
+
+        var sequenceTab = Tabs.FirstOrDefault(t => t is SequenceViewModel);
+        SequenceEntry.IsOpen = sequenceTab is not null;
+        SequenceEntry.IsSelected = sequenceTab is not null && sequenceTab == SelectedTab;
     }
 
     /// <summary>主页快速入口使用：与左侧菜单共用同一套单开逻辑。</summary>
@@ -261,6 +270,24 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         var tab = new ParserViewModel("iec101");
+        Tabs.Add(tab);
+        SelectedTab = tab;
+        SyncMenuStates();
+    }
+
+    /// <summary>左侧独立的时序图入口：全局只开一个标签，重复点击直接激活；默认展示 104 完整流程。</summary>
+    [RelayCommand]
+    private void OpenSequence()
+    {
+        var existing = Tabs.FirstOrDefault(t => t is SequenceViewModel);
+        if (existing is not null)
+        {
+            SelectedTab = existing;
+            SyncMenuStates();
+            return;
+        }
+
+        var tab = new SequenceViewModel("iec104");
         Tabs.Add(tab);
         SelectedTab = tab;
         SyncMenuStates();

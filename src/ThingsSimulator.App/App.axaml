@@ -19,6 +19,10 @@
         <DataTemplate DataType="vm:ParserViewModel">
             <views:ParserView/>
         </DataTemplate>
+        <!-- 左侧菜单的「时序图」工具页 -->
+        <DataTemplate DataType="vm:SequenceViewModel">
+            <views:SequenceView/>
+        </DataTemplate>
         <DataTemplate DataType="vm:Iec104MasterViewModel">
             <views:Iec104MasterView/>
         </DataTemplate>
