@@ -18,7 +18,7 @@ public partial class Iec103MasterViewModel : SessionTabViewModel
     private bool _commandOn = true;
 
     public Iec103MasterViewModel(IProtocolSession session)
-        : base(session, "103 主站", "IEC 60870-5-103 · 继电保护总查询与控制")
+        : base(session, "IEC 60870-5-103 主站", "IEC 60870-5-103 · 继电保护总查询与控制")
     {
         var cfg = (Iec103Config)session.Config;
         _host = cfg.Host; _port = cfg.Port; _linkAddress = cfg.LinkPeerAddress;

@@ -20,7 +20,7 @@ public sealed class RawSerialSlaveViewModel : SessionTabViewModel
     private bool _autoReply = true;
     private string _replyText = "PONG";
 
-    public RawSerialSlaveViewModel(IProtocolSession session) : base(session, "串口 从站", "文本帧 · 回显与自动应答")
+    public RawSerialSlaveViewModel(IProtocolSession session) : base(session, "裸串口 从站", "文本帧 · 回显与自动应答")
     {
         var c = Cfg;
         _transport = c.Transport == TransportMode.Tcp ? "TCP" : "串口";

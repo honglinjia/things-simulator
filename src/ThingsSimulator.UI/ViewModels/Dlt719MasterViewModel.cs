@@ -18,7 +18,7 @@ public partial class Dlt719MasterViewModel : SessionTabViewModel
     private int _ioa = 1;
 
     public Dlt719MasterViewModel(IProtocolSession session)
-        : base(session, "719 主站", "DL/T 719-2000 · 电能累计量召唤与抄读")
+        : base(session, "DL/T 719-2000 主站", "DL/T 719-2000 · 电能累计量召唤与抄读")
     {
         var cfg = (Dlt719Config)session.Config;
         _host = cfg.Host; _port = cfg.Port; _linkAddress = cfg.LinkPeerAddress;

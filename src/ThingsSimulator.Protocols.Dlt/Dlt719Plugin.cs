@@ -10,8 +10,8 @@ public sealed class Dlt719Plugin : IProtocolPlugin
 
     public IReadOnlyList<ProtocolVariant> Variants { get; } = new[]
     {
-        new ProtocolVariant(ProtocolKind.Dlt719, StationRole.Master, "719 主站", "电能累计量 · 召唤与抄读"),
-        new ProtocolVariant(ProtocolKind.Dlt719, StationRole.Slave,  "719 从站", "电能表 · 累计量模拟")
+        new ProtocolVariant(ProtocolKind.Dlt719, StationRole.Master, "DL/T 719-2000 主站", "电能累计量 · 召唤与抄读"),
+        new ProtocolVariant(ProtocolKind.Dlt719, StationRole.Slave,  "DL/T 719-2000 从站", "电能表 · 累计量模拟")
     };
 
     public SessionConfig CreateDefaultConfig(ProtocolVariant variant)
@@ -47,8 +47,8 @@ public sealed class Dlt667Plugin : IProtocolPlugin
 
     public IReadOnlyList<ProtocolVariant> Variants { get; } = new[]
     {
-        new ProtocolVariant(ProtocolKind.Dlt667, StationRole.Master, "667 主站", "继电保护 · 总查询与控制"),
-        new ProtocolVariant(ProtocolKind.Dlt667, StationRole.Slave,  "667 从站", "保护装置 · 遥信遥测模拟")
+        new ProtocolVariant(ProtocolKind.Dlt667, StationRole.Master, "DL/T 667-1999 主站", "继电保护 · 总查询与控制"),
+        new ProtocolVariant(ProtocolKind.Dlt667, StationRole.Slave,  "DL/T 667-1999 从站", "保护装置 · 遥信遥测模拟")
     };
 
     public SessionConfig CreateDefaultConfig(ProtocolVariant variant)

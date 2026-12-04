@@ -18,7 +18,7 @@ public partial class Dlt667MasterViewModel : SessionTabViewModel
     private bool _commandOn = true;
 
     public Dlt667MasterViewModel(IProtocolSession session)
-        : base(session, "667 主站", "DL/T 667-1999 · 继电保护总查询与控制")
+        : base(session, "DL/T 667-1999 主站", "DL/T 667-1999 · 继电保护总查询与控制")
     {
         var cfg = (Dlt667Config)session.Config;
         _host = cfg.Host; _port = cfg.Port; _linkAddress = cfg.LinkPeerAddress;

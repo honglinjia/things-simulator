@@ -22,7 +22,7 @@ public partial class RawSerialMasterViewModel : SessionTabViewModel
     private int _sendPeriodMs = 2000;
     private string _sendText = "PING";
 
-    public RawSerialMasterViewModel(IProtocolSession session) : base(session, "串口 主站", "文本帧 · 周期发送与接收")
+    public RawSerialMasterViewModel(IProtocolSession session) : base(session, "裸串口 主站", "文本帧 · 周期发送与接收")
     {
         var c = Cfg;
         _transport = c.Transport == TransportMode.Tcp ? "TCP" : "串口";

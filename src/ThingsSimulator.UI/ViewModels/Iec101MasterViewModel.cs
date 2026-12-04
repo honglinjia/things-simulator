@@ -24,7 +24,7 @@ public sealed class Iec101MasterViewModel : MasterViewModelBase
     private int _interrogationPeriodSec;
     private string _linkMode;
 
-    public Iec101MasterViewModel(IProtocolSession session) : base(session, "101 主站", "IEC 60870-5-101 · 串口 / TCP 虚拟串口")
+    public Iec101MasterViewModel(IProtocolSession session) : base(session, "IEC 60870-5-101 主站", "IEC 60870-5-101 · 串口 / TCP 虚拟串口")
     {
         _linkMode = IecCfg.Transport == TransportMode.Tcp ? "TCP 虚拟串口" : "物理串口";
         _serialPort = IecCfg.SerialPort;

@@ -95,7 +95,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `IMasterSession` | 主站能力：总召、读、单点/双点遥控、归一化/标度化/短浮点设点、电度召唤、时钟同步 |
 | `ISlaveSession` | 从站能力：点位改值/翻转、增删点、清空，并对外抛 `CommandReceived` |
 | `IProtocolPlugin` | 插件描述：名称、`Variants`（协议 × 角色）、`CreateDefaultConfig`、`CreateSession` |
-| `ProtocolVariant` | 一条可打开的菜单项（如「104 主站」），含 `Kind` / `Role` / 标题 / 副标题；图标由视图层按 `Kind + Role` 推导 |
+| `ProtocolVariant` | 一条可打开的菜单项（如「IEC 60870-5-104 主站」），含 `Kind` / `Role` / 标题 / 副标题；图标由视图层按 `Kind + Role` 推导；标题统一显示完整协议名 |
 | `ProtocolCatalog` | 静态插件目录，`App` 启动时 `Register(...)`，`UI` 读它生成左侧菜单与主页卡片 |
 
 ### 4.3 ThingsSimulator.Protocols.IEC60870

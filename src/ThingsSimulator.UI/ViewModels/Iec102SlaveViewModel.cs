@@ -12,7 +12,7 @@ public sealed class Iec102SlaveViewModel : SlaveViewModelBase
     private int _tickMs = 1000;
 
     public Iec102SlaveViewModel(IProtocolSession session)
-        : base(session, "102 从站", "IEC 60870-5-102 · 电能表累计量模拟")
+        : base(session, "IEC 60870-5-102 从站", "IEC 60870-5-102 · 电能表累计量模拟")
     {
         var cfg = (Iec102Config)session.Config;
         _port = cfg.Port;

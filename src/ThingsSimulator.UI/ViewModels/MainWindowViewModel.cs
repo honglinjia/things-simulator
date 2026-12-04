@@ -98,7 +98,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             Group("IEC 60870-5", "101 / 102 / 103 / 104",
                 "IEC 60870-5", "IEC 60870-5-102", "IEC 60870-5-103"),
-            Group("DL/T", "719 / 667 / 645",
+            Group("DL/T", "645 / 667 / 719",
                 "DL/T 719-2000", "DL/T 667-1999", "DL/T645-2007"),
             Group("Modbus", "TCP / RTU", "Modbus"),
             Group("裸串口", "RAW SERIAL", "裸串口")

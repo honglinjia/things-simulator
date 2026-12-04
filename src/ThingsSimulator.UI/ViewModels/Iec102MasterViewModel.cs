@@ -18,7 +18,7 @@ public partial class Iec102MasterViewModel : SessionTabViewModel
     private int _ioa = 1;
 
     public Iec102MasterViewModel(IProtocolSession session)
-        : base(session, "102 主站", "IEC 60870-5-102 · 电能累计量召唤与抄读")
+        : base(session, "IEC 60870-5-102 主站", "IEC 60870-5-102 · 电能累计量召唤与抄读")
     {
         var cfg = (Iec102Config)session.Config;
         _host = cfg.Host; _port = cfg.Port; _linkAddress = cfg.LinkPeerAddress;

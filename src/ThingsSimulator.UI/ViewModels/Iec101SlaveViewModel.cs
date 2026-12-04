@@ -30,7 +30,7 @@ public sealed class Iec101SlaveViewModel : SlaveViewModelBase
     private string _localAddress;
     private int _tcpPort;
 
-    public Iec101SlaveViewModel(IProtocolSession session) : base(session, "101 从站", "IEC 60870-5-101 · 串口 / TCP 虚拟串口")
+    public Iec101SlaveViewModel(IProtocolSession session) : base(session, "IEC 60870-5-101 从站", "IEC 60870-5-101 · 串口 / TCP 虚拟串口")
     {
         _linkMode = IecCfg.Transport == TransportMode.Tcp ? "TCP 虚拟串口" : "物理串口";
         _localAddress = IecCfg.LocalAddress;

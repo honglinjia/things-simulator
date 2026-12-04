@@ -12,7 +12,7 @@ public sealed class Dlt719SlaveViewModel : SlaveViewModelBase
     private int _tickMs = 1000;
 
     public Dlt719SlaveViewModel(IProtocolSession session)
-        : base(session, "719 从站", "DL/T 719-2000 · 电能表累计量模拟")
+        : base(session, "DL/T 719-2000 从站", "DL/T 719-2000 · 电能表累计量模拟")
     {
         var cfg = (Dlt719Config)session.Config;
         _port = cfg.Port;

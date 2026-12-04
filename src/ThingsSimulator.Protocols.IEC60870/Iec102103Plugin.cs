@@ -10,8 +10,8 @@ public sealed class Iec102Plugin : IProtocolPlugin
 
     public IReadOnlyList<ProtocolVariant> Variants { get; } = new[]
     {
-        new ProtocolVariant(ProtocolKind.Iec60870_102, StationRole.Master, "102 主站", "电能累计量 · 召唤与抄读"),
-        new ProtocolVariant(ProtocolKind.Iec60870_102, StationRole.Slave,  "102 从站", "电能表 · 累计量模拟")
+        new ProtocolVariant(ProtocolKind.Iec60870_102, StationRole.Master, "IEC 60870-5-102 主站", "电能累计量 · 召唤与抄读"),
+        new ProtocolVariant(ProtocolKind.Iec60870_102, StationRole.Slave,  "IEC 60870-5-102 从站", "电能表 · 累计量模拟")
     };
 
     public SessionConfig CreateDefaultConfig(ProtocolVariant variant)
@@ -47,8 +47,8 @@ public sealed class Iec103Plugin : IProtocolPlugin
 
     public IReadOnlyList<ProtocolVariant> Variants { get; } = new[]
     {
-        new ProtocolVariant(ProtocolKind.Iec60870_103, StationRole.Master, "103 主站", "继电保护 · 总查询与控制"),
-        new ProtocolVariant(ProtocolKind.Iec60870_103, StationRole.Slave,  "103 从站", "保护装置 · 遥信遥测模拟")
+        new ProtocolVariant(ProtocolKind.Iec60870_103, StationRole.Master, "IEC 60870-5-103 主站", "继电保护 · 总查询与控制"),
+        new ProtocolVariant(ProtocolKind.Iec60870_103, StationRole.Slave,  "IEC 60870-5-103 从站", "保护装置 · 遥信遥测模拟")
     };
 
     public SessionConfig CreateDefaultConfig(ProtocolVariant variant)

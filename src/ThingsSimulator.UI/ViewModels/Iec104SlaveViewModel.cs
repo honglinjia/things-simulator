@@ -25,7 +25,7 @@ public sealed class Iec104SlaveViewModel : SlaveViewModelBase
     private bool _sendSpontaneous;
     private bool _timeTagged;
 
-    public Iec104SlaveViewModel(IProtocolSession session) : base(session, "104 从站", "IEC 60870-5-104 · TCP 服务端")
+    public Iec104SlaveViewModel(IProtocolSession session) : base(session, "IEC 60870-5-104 从站", "IEC 60870-5-104 · TCP 服务端")
     {
         _localAddress = IecCfg.LocalAddress;
         _port = IecCfg.Port;

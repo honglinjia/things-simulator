@@ -13,7 +13,7 @@ public sealed class Dlt667SlaveViewModel : SlaveViewModelBase
     private double _simStep = 1.5;
 
     public Dlt667SlaveViewModel(IProtocolSession session)
-        : base(session, "667 从站", "DL/T 667-1999 · 保护装置遥信遥测模拟")
+        : base(session, "DL/T 667-1999 从站", "DL/T 667-1999 · 保护装置遥信遥测模拟")
     {
         var cfg = (Dlt667Config)session.Config;
         _port = cfg.Port;

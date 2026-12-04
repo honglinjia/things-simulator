@@ -21,7 +21,7 @@ public sealed class Iec104MasterViewModel : MasterViewModelBase
     private bool _autoReconnect;
     private int _reconnectDelayMs;
 
-    public Iec104MasterViewModel(IProtocolSession session) : base(session, "104 主站", "IEC 60870-5-104 · TCP 客户端")
+    public Iec104MasterViewModel(IProtocolSession session) : base(session, "IEC 60870-5-104 主站", "IEC 60870-5-104 · TCP 客户端")
     {
         _t0 = IecCfg.T0;
         _t1 = IecCfg.T1;

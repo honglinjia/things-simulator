@@ -13,7 +13,7 @@ public sealed class Iec103SlaveViewModel : SlaveViewModelBase
     private double _simStep = 1.5;
 
     public Iec103SlaveViewModel(IProtocolSession session)
-        : base(session, "103 从站", "IEC 60870-5-103 · 保护装置遥信遥测模拟")
+        : base(session, "IEC 60870-5-103 从站", "IEC 60870-5-103 · 保护装置遥信遥测模拟")
     {
         var cfg = (Iec103Config)session.Config;
         _port = cfg.Port;
