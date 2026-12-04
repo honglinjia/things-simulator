@@ -98,8 +98,8 @@ public partial class MainWindowViewModel : ObservableObject
         {
             Group("IEC 60870-5", "101 / 102 / 103 / 104",
                 "IEC 60870-5-101", "IEC 60870-5-102", "IEC 60870-5-103", "IEC 60870-5-104"),
-            Group("DL/T", "645 / 667 / 719",
-                "DL/T 719-2000", "DL/T 667-1999", "DL/T645-2007"),
+            Group("DL/T", "645 / 667 / 698 / 719",
+                "DL/T 719-2000", "DL/T 667-1999", "DL/T 698.45", "DL/T645-2007"),
             Group("Modbus", "TCP / RTU", "Modbus"),
             Group("裸串口", "RAW SERIAL", "裸串口")
         };
@@ -140,6 +140,7 @@ public partial class MainWindowViewModel : ObservableObject
         ProtocolKind.Iec60870_104 => 104,
         ProtocolKind.Dlt645_2007 => 645,
         ProtocolKind.Dlt667 => 667,
+        ProtocolKind.Dlt698_45 => 698,
         ProtocolKind.Dlt719 => 719,
         _ => 1000
     };
@@ -152,6 +153,7 @@ public partial class MainWindowViewModel : ObservableObject
         ProtocolKind.Iec60870_103 => "103",
         ProtocolKind.Dlt719 => "719",
         ProtocolKind.Dlt667 => "667",
+        ProtocolKind.Dlt698_45 => "698",
         ProtocolKind.ModbusTcp => "MB-TCP",
         ProtocolKind.ModbusRtu => "MB-RTU",
         ProtocolKind.RawSerial => "UART",

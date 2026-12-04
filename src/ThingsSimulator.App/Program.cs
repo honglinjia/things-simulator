@@ -36,6 +36,7 @@ internal class Program
             new Iec103Plugin(),
             new Dlt719Plugin(),
             new Dlt667Plugin(),
+            new Dlt698Plugin(),
             new ModbusPlugin(),
             new RawSerialPlugin(),
             new Dlt645Plugin()
@@ -59,6 +60,8 @@ internal class Program
         ViewModelFactory.Register(ProtocolKind.Dlt719, StationRole.Slave, s => new Dlt719SlaveViewModel(s));
         ViewModelFactory.Register(ProtocolKind.Dlt667, StationRole.Master, s => new Dlt667MasterViewModel(s));
         ViewModelFactory.Register(ProtocolKind.Dlt667, StationRole.Slave, s => new Dlt667SlaveViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Dlt698_45, StationRole.Master, s => new Dlt698MasterViewModel(s));
+        ViewModelFactory.Register(ProtocolKind.Dlt698_45, StationRole.Slave, s => new Dlt698SlaveViewModel(s));
         // Modbus TCP/RTU 共用主/从界面（命令与点位模型一致，仅链路不同）
         ViewModelFactory.Register(ProtocolKind.ModbusTcp, StationRole.Master, s => new ModbusMasterViewModel(s));
         ViewModelFactory.Register(ProtocolKind.ModbusRtu, StationRole.Master, s => new ModbusMasterViewModel(s));

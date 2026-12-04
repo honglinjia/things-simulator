@@ -13,7 +13,8 @@ public enum ProtocolKind
     ModbusTcp,
     ModbusRtu,
     RawSerial,
-    Dlt645_2007
+    Dlt645_2007,
+    Dlt698_45
 }
 
 public enum StationRole
@@ -411,6 +412,42 @@ public sealed class Dlt645Config : SessionConfig
     public string MeterAddress { get; set; } = "000000000001";
     public string BroadcastAddress { get; set; } = "999999999999";
     public int PreambleCount { get; set; } = 4;
+
+    // ---- 主站轮询 ----
+    public int PollIntervalMs { get; set; } = 2000;
+    public bool AutoPoll { get; set; } = true;
+    public int ResponseTimeoutMs { get; set; } = 1500;
+    public bool AutoReconnect { get; set; } = true;
+
+    // ---- 从站模拟 ----
+    public bool SimEnabled { get; set; } = true;
+    public int TickMs { get; set; } = 1000;
+    public int ResponseDelayMs { get; set; } = 0;
+}
+
+/// <summary>
+/// DL/T 698.45-2017 面向对象数据交换会话配置。
+/// 点表约定：PointItem.IoA 为对象标识 OI（2 字节），Kind 决定界面显示类型。
+/// </summary>
+public sealed class Dlt698Config : SessionConfig
+{
+    public TransportMode Transport { get; set; } = TransportMode.Tcp;
+
+    // ---- TCP 虚拟串口 ----
+    public string Host { get; set; } = "127.0.0.1";
+    public string LocalAddress { get; set; } = "0.0.0.0";
+    public int Port { get; set; } = 6980;
+
+    // ---- 物理串口：698 常用 9600bps / 8N1 ----
+    public string SerialPort { get; set; } = "COM1";
+    public int BaudRate { get; set; } = 9600;
+    public int DataBits { get; set; } = 8;
+    public int StopBits { get; set; } = 1;
+    public string Parity { get; set; } = "None";
+
+    // ---- 地址：主站客户端地址 / 从站逻辑地址（最多 4 字节十六进制）----
+    public string ClientAddress { get; set; } = "01";
+    public string LogicAddress { get; set; } = "02";
 
     // ---- 主站轮询 ----
     public int PollIntervalMs { get; set; } = 2000;

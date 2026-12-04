@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ThingsSimulator.UI.Views.Dlt698MasterView"
+             x:DataType="vm:Dlt698MasterViewModel"
+             xmlns:vm="clr-namespace:ThingsSimulator.UI.ViewModels;assembly=ThingsSimulator.UI"
+             xmlns:views="clr-namespace:ThingsSimulator.UI.Views;assembly=ThingsSimulator.UI"
+             xmlns:controls="clr-namespace:ThingsSimulator.UI.Controls;assembly=ThingsSimulator.UI">
+
+    <Grid RowDefinitions="Auto,Auto,*,212" Margin="14">
+        <Border Classes="page-head" Grid.Row="0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Grid Width="42" Height="42">
+                        <Border CornerRadius="11" Background="#3A1C2E" BorderBrush="#F472B6" BorderThickness="1"/>
+                        <controls:ProtocolGlyph Variant="{Binding Variant}" Accent="#FBCFE8" Width="25" Height="25"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    </Grid>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="DL/T 698.45 主站" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Border Classes="pill" Background="#3A1C2E" BorderBrush="#8E4270" VerticalAlignment="Center">
+                                <TextBlock Text="MASTER" Classes="badge" Foreground="#FBCFE8"/>
+                            </Border>
+                            <Border Classes="pill" Background="#081C17" BorderBrush="#1B5140" VerticalAlignment="Center" Padding="8,2">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="5" Height="5" Fill="#34D399" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding StatusText}" FontSize="10.5" Foreground="#7FE3C0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="DL/T 698.45 · 面向对象数据交换" Classes="eyebrow"/>
+                    </StackPanel>
+                </StackPanel>
+                <Border Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
+                        Background="#08131F" BorderBrush="#1B2E45" BorderThickness="1" CornerRadius="10" Padding="3">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Content="运行监视" Classes="tab" Classes.active="{Binding IsLiveView}" Command="{Binding ShowLiveCommand}"/>
+                        <Button Content="实时曲线" Classes="tab" Classes.active="{Binding IsTrendView}" Command="{Binding ShowTrendCommand}"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="启动连接" Classes="accent" IsEnabled="{Binding CanStart}" Command="{Binding StartCommand}"/>
+                    <Button Content="停止" Classes="danger" IsEnabled="{Binding CanStop}" Command="{Binding StopCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Classes="card" Grid.Row="1" Margin="0,10,0,0" Padding="16,13" IsVisible="{Binding IsLiveView}">
+            <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Classes="sect-mark" Background="#F472B6"/>
+                    <TextBlock Text="链路与对象参数" Classes="h2" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="链路方式" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Transports}" SelectedItem="{Binding Transport}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="目标 IP" Classes="field-label"/><TextBox Text="{Binding Host}"/></StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="4"><TextBlock Text="端口" Classes="field-label"/><TextBox Text="{Binding Port}"/></StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="4"><TextBlock Text="客户端地址" Classes="field-label"/><TextBox Text="{Binding ClientAddress}"/></StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="4"><TextBlock Text="逻辑地址" Classes="field-label"/><TextBox Text="{Binding LogicAddress}"/></StackPanel>
+                    <StackPanel Grid.Column="5" Spacing="4"><TextBlock Text="轮询 ms" Classes="field-label"/><TextBox Text="{Binding PollIntervalMs}"/></StackPanel>
+                    <StackPanel Grid.Column="6" Spacing="4"><TextBlock Text="应答超时 ms" Classes="field-label"/><TextBox Text="{Binding ResponseTimeoutMs}"/></StackPanel>
+                    <StackPanel Grid.Column="7" Spacing="4">
+                        <TextBlock Text="校验" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Parities}" SelectedItem="{Binding Parity}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </Grid>
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="12">
+                    <StackPanel Spacing="4"><TextBlock Text="本地地址" Classes="field-label"/><TextBox Text="{Binding LocalAddress}"/></StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="串口" Classes="field-label"/><TextBox Text="{Binding SerialPort}"/></StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="4"><TextBlock Text="波特率" Classes="field-label"/><TextBox Text="{Binding BaudRate}"/></StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="4"><TextBlock Text="数据位" Classes="field-label"/><TextBox Text="{Binding DataBits}"/></StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="4"><TextBlock Text="停止位" Classes="field-label"/><TextBox Text="{Binding StopBits}"/></StackPanel>
+                    <StackPanel Grid.Column="5" Spacing="4">
+                        <CheckBox Content="自动抄读对象" IsChecked="{Binding AutoPoll}" Foreground="{DynamicResource TextPrimary}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="6" Spacing="4">
+                        <CheckBox Content="断线重连" IsChecked="{Binding AutoReconnect}" Foreground="{DynamicResource TextPrimary}"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,300" Margin="0,10,0,0" IsVisible="{Binding IsLiveView}">
+            <Border Classes="panel">
+                <Grid RowDefinitions="42,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Border Classes="sect-mark" Background="#F472B6"/>
+                            <TextBlock Text="对象点表" Classes="h2" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="OI 为 2 字节对象标识 · 值来自 OAD 对象属性" Classes="dim" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                        </StackPanel>
+                    </Grid>
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Points}" SelectedItem="{Binding SelectedPoint}"
+                              DoubleTapped="PointsGrid_DoubleTapped" x:Name="PointsGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="OI" Binding="{ReflectionBinding IoA, StringFormat=X4}" Width="80"/>
+                            <DataGridTextColumn Header="名称" Binding="{ReflectionBinding Name}" Width="2*"/>
+                            <DataGridTextColumn Header="类型" Binding="{ReflectionBinding KindText}" Width="110"/>
+                            <DataGridTextColumn Header="当前值" Binding="{ReflectionBinding Value}" Width="120"/>
+                            <DataGridTextColumn Header="品质" Binding="{ReflectionBinding Good}" Width="60"/>
+                            <DataGridTextColumn Header="时标" Binding="{ReflectionBinding Time}" Width="150"/>
+                            <DataGridTextColumn Header="来源" Binding="{ReflectionBinding Source}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+            <Border Classes="panel" Grid.Column="1" Margin="10,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14" Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border Classes="sect-mark" Background="#F472B6"/>
+                            <TextBlock Text="对象命令" Classes="h2" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Border Classes="subcard"><StackPanel Spacing="8">
+                            <TextBlock Text="对象标识 OI（十六进制）" Classes="field-label"/>
+                            <TextBox Text="{Binding Oi}" FontFamily="Consolas"/>
+                            <TextBlock Text="写入值" Classes="field-label"/>
+                            <TextBox Text="{Binding WriteValue}"/>
+                            <TextBlock Text="双击左侧点位可自动填入 OI 与当前值" Classes="dim" TextWrapping="Wrap"/>
+                        </StackPanel></Border>
+                        <Button Content="读取全部对象" Classes="accent" Command="{Binding ReadAllCommand}" HorizontalAlignment="Stretch"/>
+                        <Button Content="读对象" Command="{Binding ReadObjectCommand}" HorizontalAlignment="Stretch"/>
+                        <Button Content="写对象" Command="{Binding WriteObjectCommand}" HorizontalAlignment="Stretch"/>
+                        <Button Content="系统对时" Command="{Binding SyncTimeCommand}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Classes="panel" Grid.Row="3" Margin="0,10,0,0" IsVisible="{Binding IsLiveView}">
+            <Grid RowDefinitions="36,*">
+                <TextBlock Grid.Row="0" Text="报文监视 · 698 帧与 OAD 对象解析" Classes="h3" Margin="14,0" VerticalAlignment="Center"/>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Frames}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="时间" Binding="{ReflectionBinding Time}" Width="130"/>
+                        <DataGridTextColumn Header="方向" Binding="{ReflectionBinding Direction}" Width="80"/>
+                        <DataGridTextColumn Header="说明" Binding="{ReflectionBinding Text}" Width="*"/>
+                        <DataGridTextColumn Header="HEX" Binding="{ReflectionBinding Bytes}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 实时曲线（页内视图切换） ==================== -->
+        <Border Grid.Row="1" Grid.RowSpan="3" Margin="0,10,0,0" IsVisible="{Binding IsTrendView}">
+            <views:TrendView DataContext="{Binding Trend}"/>
+        </Border>
+    </Grid>
+</UserControl>

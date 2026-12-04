@@ -59,6 +59,12 @@
         <DataTemplate DataType="vm:Dlt667SlaveViewModel">
             <views:Dlt667SlaveView/>
         </DataTemplate>
+        <DataTemplate DataType="vm:Dlt698MasterViewModel">
+            <views:Dlt698MasterView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:Dlt698SlaveViewModel">
+            <views:Dlt698SlaveView/>
+        </DataTemplate>
         <DataTemplate DataType="vm:ModbusMasterViewModel">
             <views:ModbusMasterView/>
         </DataTemplate>

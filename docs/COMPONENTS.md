@@ -18,11 +18,12 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | IEC 60870-5-103 | 串口 / TCP（端口 10300）· FUN/INF 继电保护接口 | 主站 / 从站 | 2 |
 | DL/T 719-2000 | 串口 / TCP（端口 7190）· 独立 FT1.2 累计量栈 | 主站 / 从站 | 2 |
 | DL/T 667-1999 | 串口 / TCP（端口 6670）· 独立 FUN/INF 保护栈 | 主站 / 从站 | 2 |
+| DL/T 698.45 | TCP（端口 6980）· OAD 面向对象数据交换 | 主站 / 从站 | 2 |
 | Modbus | TCP（MBAP）、RTU（CRC16） | 主站 / 从站 | 4 |
 | 裸串口 | UART 文本帧 | 主站 / 从站 | 2 |
 | DL/T645-2007 | 串口（2400bps 8E1）/ TCP 虚拟串口 | 主站 / 从站 | 2 |
 
-合计 **9 个协议族、20 个独立页面**。点表按协议常用业务区分：104/101 用 31 点变电站表，102/719 用 8 点电能累计量表，103/667 用 20 点 FUN/INF 保护测控表，645/Modbus/裸串口使用各自专属点位。
+合计 **10 个协议族、22 个独立页面**。点表按协议常用业务区分：104/101 用 31 点变电站表，102/719 用 8 点电能累计量表，103/667 用 20 点 FUN/INF 保护测控表，698 用 OI 对象表（电能/电压/电流/功率/对时），645/Modbus/裸串口使用各自专属点位。
 
 ## 2. 技术栈
 
@@ -105,6 +106,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 文件 | 说明 |
 | --- | --- |
 | `Iec60870Plugin.cs` | `Iec104Plugin` / `Iec101Plugin` 各声明主/从两个变体并创建对应会话；共用默认配置与会话分发逻辑 |
+| `Dlt698Plugin.cs` | 声明主/从两个变体；`Dlt698Framing` 提供 OAD 编解码、定点/BCD 值解码与 CS 校验，`Dlt698SessionBase` 管理点表与帧日志 |
 | `Iec102103Plugin.cs` | 声明 IEC 102 与 IEC 103 各主/从共 4 个变体；DL/T 719/667 在 `Protocols.Dlt` 中独立声明 |
 | `IecSessionBase.cs` | 101/104 公共部分：点表快照、事件转发、报文日志、状态机、通知文案 |
 | `Ft12SessionBase.cs` | 102/103 公共部分：FT1.2 链路建立、点表快照、日志转发；按配置类型分发专用默认点表（102 累计量 / 103 FUN/INF 保护测控） |
@@ -172,14 +174,14 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 应用图标 | `Assets/app.ico` + `Assets/app-icon.png` | 参照车辆网模拟器构图：深色圆角外框 + 品牌青 `#22D3EE` 圆角内块 + 白色「物」字；多尺寸 ICO（16–256），`ApplicationIcon` 设 exe 图标，`avares://` 设窗口图标，顶栏徽章复用同一字形 || 主题 | `Styles/Theme.axaml` | 视觉系统 v2。①令牌：`PanelSheen`（面板顶端 1px 冷光）、`PageHeadGradient`（页头左沿钢蓝光带）、`ElevGradient`、`TabActiveGradient`、`CardGradient`、`DotGridBrush`、`HatchBrush`、`HeroGradient`、`SignalBarGradient`；②自绘 `Button` 模板（8px 圆角 + inset 高光，accent 带外辉光、danger 走描边红）；③`card / panel / page-head / subcard / stat-card` 统一圆角 9–13 + 1px 描边 + 上沿高光；④表格 33px 行高、可见横纵分割线、隔行底色、hover/选中分层；⑤`sect-mark` 分区标记；⑥所有悬停/按下走 120–200ms `BrushTransition`，卡片另加 `TransformOperationsTransition` 微浮起 |
 | 主页 | `Views/HomeView.axaml` + `ViewModels/HomeViewModel.cs` | Hero 区 + 4 张统计卡 + 链路拓扑 + 协议矩阵（8 张卡）+ 快速开始（20 入口）+ 使用提示；所有数据取自 `ProtocolCatalog`，与左侧菜单同源 |
 | 标签体系 | `ViewModels/WorkspaceTabViewModel.cs`、`SessionTabViewModel.cs` | 标签基类（标题、`Variant`、强调色、`IsActive`）、会话标签（持有 `IProtocolSession` 并桥接事件）；标签图标复用 `ProtocolGlyph` |
-| 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组（IEC 按 101 → 102 → 103 → 104 合并为「IEC 60870-5」；DL/T 719/667/645 合并为「DL/T」，页面仍各自独立）、顶部「工具」分组下两个独立入口（`ParserEntry` 报文解析器、`SequenceEntry` 协议时序图，均全局单开一个标签）、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案 |
-| 报文解析器 | `Services/ProtocolFrameParser.cs` + `Services/ParserDiagram.cs` + `ViewModels/ParserViewModel.cs` + `Views/ParserView.axaml(.cs)` | 与通信会话解耦的独立工具页。输入 HEX/文本帧，按协议输出分层字段：104 的 I/S/U 与序号、FT1.2 的 C/A/FC 与校验、102/719 的 BCR+CP40、103/667 的 FUN/INF、645 的 DI/BCD、Modbus 的 MBAP/CRC/功能码/寄存器、裸串口的文本与分隔符。`ParserDiagram` 把字段列表还原为「上·帧头块 → 中·ASDU/PDU 块 → 下·字段/值/含义明细表」三层，界面用箭头串起；字段明细表含「字段 / 原始 / 值 / 含义」四列，原始列显示该字段在帧中的真实字节 HEX；内置示例一键载入，页面顶部协议下拉框可切换 10 种协议 |
-| 协议时序图 | `Services/ParserSequenceDiagram.cs` + `ViewModels/SequenceViewModel.cs` + `Views/SequenceView.axaml(.cs)` | 「工具」分组下独立入口，不再嵌在报文解析器中。按协议生成主站/从站生命线、阶段条与逐阶段报文：101/102/103/645/667/719 按用户提供的参考图逐阶段复刻（101 为 5 段 17 步，含链路初始化、总召唤、时钟同步、正常轮询、ACD 突发；102 为 3 段 12 步，含链路初始化、读电能累计量、链路维持；103 为 4 段 15 步，含链路初始化、总召唤、时钟同步/轮询、ACD 突发；645 为 4 段 7 步，含唤醒前导符、读数据、连续抄读、异常与重试；667 为 4 段 17 步，含链路初始化、总召唤、正常轮询+ACD、链路维持；719 为 3 段 12 步，含链路初始化、读取电能量累计量、链路维持），104 为 4 段 18 步（TCP/STARTDT 握手、总召唤、突发上送与链路测试、停止与断开），Modbus TCP/RTU 与裸串口仍给出典型请求/应答/确认流程。阶段报文保留参考图里的示意写法（xx / CS / 时标占位），并按协议设置角色名（如 103 为「控制系统 / 继电保护设备」）。页面内可切换全部 10 种协议；解析器的 `ParserResult.SequenceDiagram` 仍可单独复用，用于把某帧定位到时序步骤。界面优化：报文框中英文混排不再显示方块，阶段条与步骤间距加大，方向箭头按主/从站着色，BoxShadow 使用合法零阴影写法避免设计器 FormatException |
-| 作品集截图 | 作品集 `assets/things/`（01–34） | 34 张窗口级截图，统一 1516×979，仅含应用本体：主页、20 个主从会话页、101/104 解析器、10 协议时序图、实时曲线；文件名按展示顺序编号，页面 gallery 逐张引用 |
+| 主窗口 VM | `ViewModels/MainWindowViewModel.cs` | 菜单分组（IEC 按 101 → 102 → 103 → 104 合并为「IEC 60870-5」；DL/T 645/667/698/719 合并为「DL/T」，页面仍各自独立）、顶部「工具」分组下两个独立入口（`ParserEntry` 报文解析器、`SequenceEntry` 协议时序图，均全局单开一个标签）、按 `Variant` 去重的单开逻辑、标签选中/关闭、状态栏文案 |
+| 报文解析器 | `Services/ProtocolFrameParser.cs` + `Services/ParserDiagram.cs` + `ViewModels/ParserViewModel.cs` + `Views/ParserView.axaml(.cs)` | 与通信会话解耦的独立工具页。输入 HEX/文本帧，按协议输出分层字段：104 的 I/S/U 与序号、FT1.2 的 C/A/FC 与校验、102/719 的 BCR+CP40、103/667 的 FUN/INF、645 的 DI/BCD、698 的 OAD/OI/PI/索引与对象值、Modbus 的 MBAP/CRC/功能码/寄存器、裸串口的文本与分隔符。`ParserDiagram` 把字段列表还原为「上·帧头块 → 中·ASDU/PDU 块 → 下·字段/值/含义明细表」三层，界面用箭头串起；字段明细表含「字段 / 原始 / 值 / 含义」四列，原始列显示该字段在帧中的真实字节 HEX；内置示例一键载入，页面顶部协议下拉框可切换 11 种协议 |
+| 协议时序图 | `Services/ParserSequenceDiagram.cs` + `ViewModels/SequenceViewModel.cs` + `Views/SequenceView.axaml(.cs)` | 「工具」分组下独立入口，不再嵌在报文解析器中。按协议生成主站/从站生命线、阶段条与逐阶段报文：101/102/103/645/667/719 按用户提供的参考图逐阶段复刻（101 为 5 段 17 步，含链路初始化、总召唤、时钟同步、正常轮询、ACD 突发；102 为 3 段 12 步，含链路初始化、读电能累计量、链路维持；103 为 4 段 15 步，含链路初始化、总召唤、时钟同步/轮询、ACD 突发；645 为 4 段 7 步，含唤醒前导符、读数据、连续抄读、异常与重试；667 为 4 段 17 步，含链路初始化、总召唤、正常轮询+ACD、链路维持；719 为 3 段 12 步，含链路初始化、读取电能量累计量、链路维持），104 为 4 段 18 步（TCP/STARTDT 握手、总召唤、突发上送与链路测试、停止与断开），698 为 4 段 9 步（TCP 连接与心跳、读对象、写对象、对时与事件上报），Modbus TCP/RTU 与裸串口仍给出典型请求/应答/确认流程。阶段报文保留参考图里的示意写法（xx / CS / 时标占位），并按协议设置角色名（如 103 为「控制系统 / 继电保护设备」）。页面内可切换全部 11 种协议；解析器的 `ParserResult.SequenceDiagram` 仍可单独复用，用于把某帧定位到时序步骤。界面优化：报文框中英文混排不再显示方块，阶段条与步骤间距加大，方向箭头按主/从站着色，BoxShadow 使用合法零阴影写法避免设计器 FormatException |
+| 作品集截图 | 作品集 `assets/things/`（01–38） | 38 张窗口级截图，统一 1516×979，仅含应用本体：主页、22 个主从会话页、101/104/698 解析器、11 协议时序图、实时曲线；文件名按展示顺序编号，页面 gallery 逐张引用 |
 | 会话标签 | `ViewModels/SessionTabViewModel.cs` | 会话生命周期、点表与报文事件桥接、页内「运行监视 / 实时曲线」切换、启动前把界面参数写回会话配置 |
 | 主从基类 | `ViewModels/MasterViewModelBase.cs`、`SlaveViewModelBase.cs` | 点位集合与报文集合的线程安全同步、命令可用性、连接参数双向绑定；`SessionTabViewModel` 暴露 `HasFrames` / `HasEvents`，供报文与事件区在无数据时显示占位提示（避免大片空黑区） |
-| 具体页面 | `Iec104Master/Slave`、`Iec101Master/Slave`、`Iec102Master/Slave`、`Iec103Master/Slave`、`Dlt719Master/Slave`、`Dlt667Master/Slave`、`Dlt645Master/Slave`、`ModbusMaster/Slave`、`RawSerialMaster/Slave`（各一套 `.axaml` + VM） | 统一「页头卡 + 参数卡 + 主表 + 报文区」骨架，20 个页面各自独立；DL/T 719/667 不与 IEC 102/103 共用界面 |
-| 协议图标 | `Controls/ProtocolGlyph.cs` | 按 `ProtocolVariant` 在 24×24 网格上用 `DrawingContext` 画圆/线/圆角矩形，20 个协议变体各有独立图形（拓扑、机架、插头、水晶头、芯片、总线、终端、方波、累计量仓、保护机箱…）；不依赖图标字体或几何字符串，AOT 裁剪无反射风险 |
+| 具体页面 | `Iec104Master/Slave`、`Iec101Master/Slave`、`Iec102Master/Slave`、`Iec103Master/Slave`、`Dlt719Master/Slave`、`Dlt667Master/Slave`、`Dlt645Master/Slave`、`Dlt698Master/Slave`、`ModbusMaster/Slave`、`RawSerialMaster/Slave`（各一套 `.axaml` + VM） | 统一「页头卡 + 参数卡 + 主表 + 报文区」骨架，22 个页面各自独立；DL/T 719/667 不与 IEC 102/103 共用界面 |
+| 协议图标 | `Controls/ProtocolGlyph.cs` | 按 `ProtocolVariant` 在 24×24 网格上用 `DrawingContext` 画圆/线/圆角矩形，22 个协议变体各有独立图形（拓扑、机架、插头、水晶头、芯片、总线、终端、方波、累计量仓、保护机箱…）；不依赖图标字体或几何字符串，AOT 裁剪无反射风险 |
 | 实时曲线 | `Views/TrendView.axaml(.cs)` + `ViewModels/TrendViewModel.cs` | 主站页内「运行监视 / 实时曲线」切换。`TrendViewModel` 每 500 ms 采样点表写入各点的环形缓冲（2400 样本/点）；`TrendView` 用 ScottPlot 5（`AvaPlot`）绘制，负责深色样式、曲线形态（模拟量走 `CubicSpline` 平滑；开关量按阶梯补点——每个采样点补一个同 X 的拐点，ScottPlot 5.1 无现成阶梯图元）、归一化/绝对值两套纵轴、横轴按真实时刻标注（从 1 s 到 1 h 的候选步长里取够用的最小整步长，刻度对齐整秒/整分，标签 `HH:mm:ss`），图例侧栏负责可见性与实时值 |
 | 工厂 | `ViewModels/ViewModelFactory.cs` | `(ProtocolKind, StationRole) → ViewModel` 注册表，`App` 启动时填充 |
 
@@ -192,7 +194,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 | 文件 | 说明 |
 | --- | --- |
-| `Program.cs` | `ConfigureServices()`：注册 9 个协议插件（IEC104、IEC101、IEC102、IEC103、DL/T719、DL/T667、Modbus、RawSerial、DL/T645）→ `ProtocolCatalog.Register` → 逐条登记 `ViewModelFactory` → 注册 `MainWindowViewModel`；AOT 下保留 DI 描述符，避免裁剪 |
+| `Program.cs` | `ConfigureServices()`：注册 10 个协议插件（IEC104、IEC101、IEC102、IEC103、DL/T719、DL/T667、DL/T698.45、Modbus、RawSerial、DL/T645）→ `ProtocolCatalog.Register` → 逐条登记 `ViewModelFactory` → 注册 `MainWindowViewModel`；AOT 下保留 DI 描述符，避免裁剪 |
 | `App.axaml` | 装载主题资源，并为 19 个视图模型类型登记 `DataTemplate`（主页 + 18 类页面，Modbus TCP/RTU 复用） |
 | `app.manifest` | Windows 清单（DPI 感知、Win10/11 兼容声明） |
 | `ThingsSimulator.App.csproj` | Release 下 `PublishAot=true`、`TrimMode=full`、`IlcOptimizationPreference=Speed`、7 个 `TrimmerRootAssembly`、`RuntimeIdentifier=win-x64` |

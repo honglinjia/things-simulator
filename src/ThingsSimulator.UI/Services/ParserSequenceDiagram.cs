@@ -69,6 +69,8 @@ public sealed class ParserSequenceDiagram
                 Iec104Steps(stageFrames)),
             "dlt645" => ("645 主从时序 · 电表 · 参考流程", "唤醒前导符 → 读数据请求 → 连续抄读 → 异常与重试",
                 Dlt645Steps(stageFrames)),
+            "dlt698" => ("698 主从时序 · 面向对象数据交换", "TCP 连接 → 读对象 → 写对象 → 对时与事件上报",
+                Dlt698Steps(stageFrames)),
             "modbustcp" => ("Modbus TCP 主从时序", "事务号 TID 配对请求与应答；每阶段报文为 MBAP + PDU",
                 ModbusSteps(stageFrames)),
             "modbusrtu" => ("Modbus RTU 主从时序", "站号 + PDU + CRC16；一问一答，功能码高位表示异常",
@@ -96,6 +98,7 @@ public sealed class ParserSequenceDiagram
             {
                 "iec103" => "主站 (控制系统)",
                 "dlt645" => "主站 (采集终端/集中器)",
+                "dlt698" => "主站 (采集系统)",
                 "dlt667" => "主站 (控制系统)",
                 _ => "主站 (控制站)"
             },
@@ -105,6 +108,7 @@ public sealed class ParserSequenceDiagram
                 "iec102" => "从站 (电能累计站)",
                 "iec103" => "从站 (继电保护设备)",
                 "dlt645" => "从站 (多功能电能表)",
+                "dlt698" => "从站 (采集终端/电能表)",
                 "dlt667" => "从站 (继电保护设备)",
                 _ => "从站 (Server)"
             },
@@ -168,6 +172,24 @@ public sealed class ParserSequenceDiagram
             case "dlt645":
                 for (int i = 0; i < Dlt645Frames.Length; i++) frames[i] = Dlt645Frames[i];
                 break;
+
+            case "dlt698":
+            {
+                frames[0] = "TCP SYN（端口 6980）";
+                frames[1] = Hex(Dlt698Framing.Build("0001", 0x06, Dlt698Framing.BuildOad(0x0001)));
+                frames[2] = Hex(Dlt698Framing.Build("0001", 0x01, Dlt698Framing.BuildOad(0x0001)));
+                frames[3] = Hex(Dlt698Framing.Build("0001", 0x82, Dlt698Framing.BuildOad(0x0001),
+                    Dlt698Framing.EncodeValue(0x0001, "12345.67")));
+                frames[4] = Hex(Dlt698Framing.Build("0001", 0x03, Dlt698Framing.BuildOad(0x0010),
+                    Dlt698Framing.EncodeValue(0x0010, "220.0")));
+                frames[5] = Hex(Dlt698Framing.Build("0001", 0x84, Dlt698Framing.BuildOad(0x0010)));
+                frames[6] = Hex(Dlt698Framing.Build("0001", 0x03, Dlt698Framing.BuildOad(0x00FF),
+                    Dlt698Framing.EncodeValue(0x00FF, "2026-01-01 08:00:00")));
+                frames[7] = Hex(Dlt698Framing.Build("0001", 0x84, Dlt698Framing.BuildOad(0x00FF)));
+                frames[8] = Hex(Dlt698Framing.Build("0001", 0x85, Dlt698Framing.BuildOad(0x0002),
+                    Dlt698Framing.EncodeValue(0x0002, "200.00")));
+                break;
+            }
 
             case "modbustcp":
             {
@@ -373,6 +395,19 @@ public sealed class ParserSequenceDiagram
         new("t6", "重发请求帧",                  "主站未收到应答或校验错时重发", false, FrameOf(frames, 6))
     ];
 
+    private static SequenceStep[] Dlt698Steps(IReadOnlyDictionary<int, string> frames) =>
+    [
+        new("t0", "建立 TCP 连接（端口 6980）", "采集系统连接终端，面向对象数据交换承载于 TCP", false, FrameOf(frames, 0)),
+        new("t1", "链路心跳（功能码 0x06）",   "确认链路在线；698 无需 101/104 那种链路初始化握手", true, FrameOf(frames, 1)),
+        new("t2", "读对象请求（功能码 0x01）", "OAD = OI + 属性 PI + 索引，属性 0 表示读取对象值", false, FrameOf(frames, 2)),
+        new("t3", "读对象应答（功能码 0x02）", "D7=1 表示从站发出；DATA 为按对象定义编码的数据值", true, FrameOf(frames, 3)),
+        new("t4", "写对象请求（功能码 0x03）", "主站下发 OAD + DATA，设定对象值（如电压/电能）", false, FrameOf(frames, 4)),
+        new("t5", "写对象应答（功能码 0x04）", "从站确认写入完成", true, FrameOf(frames, 5)),
+        new("t6", "系统对时（写 OI=00FF）",     "写入日期时间对象，6 字节 BCD 时标", false, FrameOf(frames, 6)),
+        new("t7", "对时应答",                   "从站确认对时写入成功", true, FrameOf(frames, 7)),
+        new("t8", "事件上报（功能码 0x05）",    "终端主动上送变化对象，对应 698 的事件上报服务", true, FrameOf(frames, 8))
+    ];
+
     private static readonly string[] Dlt667Frames =
     [
         "10 40 01 41 16",
@@ -523,6 +558,13 @@ public sealed class ParserSequenceDiagram
                 ("阶段2：读数据请求（对应 104 的总召/读取）", 1, 2),
                 ("阶段3：连续抄读（对应 104 的轮询/监视）· 从站没有 ACD 标志，不会“通知”主站有变化", 3, 2),
                 ("阶段4：异常与重试（645 的可靠性机制）", 5, 2)
+            ],
+            "dlt698" =>
+            [
+                ("阶段1：TCP 连接与链路心跳", 0, 2),
+                ("阶段2：读对象（OAD 抄读）", 2, 2),
+                ("阶段3：写对象（设值）", 4, 2),
+                ("阶段4：对时与事件上报", 6, 3)
             ],
             "modbustcp" or "modbusrtu" =>
             [
@@ -704,6 +746,32 @@ public sealed class ParserSequenceDiagram
                 byte func = (byte)(c & 0x7F);
                 if (!fromSlave) return func is 0x11 or 0x01 ? 1 : 3;
                 return func is 0x91 or 0x81 ? 2 : 4;
+            }
+
+            case "dlt698":
+            {
+                if (!TryHexByte(Field(fields, "控制码 C")?.Value, out byte c)) return -1;
+                bool fromSlave = (c & 0x80) != 0;
+                int func = c & 0x3F;
+                bool timeOi = (Field(fields, "对象 OI")?.Value ?? string.Empty)
+                    .Contains("00FF", StringComparison.OrdinalIgnoreCase);
+                if (!fromSlave)
+                    return func switch
+                    {
+                        0x01 => 2,   // 读对象
+                        0x03 => timeOi ? 6 : 4, // 写对象 / 系统对时
+                        0x05 => 8,   // 事件上报（终端发出）
+                        0x06 => 1,   // 心跳
+                        _ => -1
+                    };
+                return func switch
+                {
+                    0x02 => 3,       // 读对象应答
+                    0x04 => timeOi ? 7 : 5, // 写对象应答 / 对时应答
+                    0x05 => 8,
+                    0x06 => 1,
+                    _ => -1
+                };
             }
 
             case "modbustcp":

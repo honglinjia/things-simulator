@@ -138,7 +138,7 @@
                                 <TextBlock Text="协议模拟，开箱即用" Classes="hero-sub"/>
                             </StackPanel>
 
-                            <TextBlock Text="内置 IEC 60870-5-101/102/103/104、DL/T 719-2000、DL/T 667-1999、DL/T645-2007、Modbus TCP/RTU 与裸串口；IEC 与 DL/T 协议各自独立成栈、独立成页，主站与从站可多标签并行对照。"
+                            <TextBlock Text="内置 IEC 60870-5-101/102/103/104、DL/T 719-2000、DL/T 667-1999、DL/T 698.45、DL/T645-2007、Modbus TCP/RTU 与裸串口；IEC 与 DL/T 协议各自独立成栈、独立成页，主站与从站可多标签并行对照。"
                                        FontSize="12.5" Foreground="#A8C4DC" TextWrapping="Wrap" MaxWidth="620"
                                        HorizontalAlignment="Left"/>
 
@@ -359,7 +359,8 @@
                 <ItemsControl ItemsSource="{Binding ProtocolCards}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="3"/>
+                            <!-- 10 张协议卡：每行 2 张恰好 5 行，无落单空位；卡片够宽，主从入口保持同一行 -->
+                            <UniformGrid Columns="2"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>

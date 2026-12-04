@@ -81,6 +81,8 @@ public static class ProtocolFrameParser
             "保护设备通信规约：FT1.2 承载，ASDU 含 FUN/INF，结构与 103 对齐。"),
         new("dlt719", "719 解析器", "DL/T 719-2000", SampleDlt719(), true,
             "电能累计量传输规约：FT1.2 承载，ASDU 含 2 字节 CA/IOA 与 BCR + CP40。"),
+        new("dlt698", "698 解析器", "DL/T 698.45", SampleDlt698(), true,
+            "面向对象用电采集规约：68 L1 L2 C A OAD(4) DATA CS 16，按 OI/属性/索引访问对象。"),
         new("modbustcp", "Modbus TCP 解析器", "Modbus TCP", "00 01 00 00 00 06 01 03 00 00 00 02", true,
             "MBAP 头 + PDU：解析事务号、单元号，以及功能码/寄存器地址/数量/值。"),
         new("modbusrtu", "Modbus RTU 解析器", "Modbus RTU", SampleModbusRtu(), true,
@@ -108,6 +110,7 @@ public static class ProtocolFrameParser
             "iec101" or "iec102" or "iec103" or "dlt667" or "dlt719" =>
                 ParseFt12(frame, option, Math.Clamp(addressLength, 0, 2)),
             "dlt645" => ParseDlt645(frame),
+            "dlt698" => ParseDlt698(frame),
             "modbustcp" => ParseModbusTcp(frame),
             "modbusrtu" => ParseModbusRtu(frame),
             "rawserial" => ParseRawSerial(frame),
@@ -506,6 +509,56 @@ public static class ProtocolFrameParser
         return ParserResult.Success($"645 {f.FunctionName} · 地址 {f.Address}", b.Fields);
     }
 
+    // ---------------------------------------------------------------- DL/T 698.45
+
+    private static ParserResult ParseDlt698(byte[] frame)
+    {
+        var f = Dlt698Framing.TryExtract(frame, out _);
+        if (f is null)
+            return ParserResult.Fail("698 帧校验失败：请检查 68 起始符、L1/L2 长度、CS 校验和与 16 结束符。");
+
+        int length = frame[1] | (frame[2] << 8);
+        var b = new Builder();
+        b.Add("起始符", "68", "帧起始", raw: Hx(frame.AsSpan(0, 1)));
+        b.Add("长度域 L", length.ToString(CultureInfo.InvariantCulture),
+            "C + 地址 + OAD + DATA 的字节数（小端）", raw: Hx(frame.AsSpan(1, 2)));
+        b.Add("控制码 C", $"0x{f.Control:X2}",
+            $"D7 方向={(f.FromSlave ? "从站→主站" : "主站→从站")}，D6 异常={(f.Abnormal ? 1 : 0)}，功能={f.FunctionName}",
+            raw: Hx(frame.AsSpan(3, 1)));
+        b.Add("逻辑地址 A", f.AddressText, "本模拟器固定 2 字节逻辑地址", raw: Hx(frame.AsSpan(4, 2)));
+        b.Add("OAD 对象标识", f.OadText, "对象标识 = OI / 属性 PI / 索引",
+            raw: Hx(frame.AsSpan(6, 4)));
+
+        int oi = f.OiOfFrame;
+        var obj = Dlt698Framing.FindObject(oi);
+        b.Add("对象 OI", $"0x{oi:X4}", obj?.Name ?? "未登记对象（教学示例 OI）", 1,
+            Hx(frame.AsSpan(6, 2)));
+        b.Add("属性 PI", $"0x{f.Oad[2]:X2}", "对象属性标识，本帧为重点演示属性 0（值）", 1,
+            Hx(frame.AsSpan(8, 1)));
+        b.Add("属性索引", $"0x{f.Oad[3]:X2}", "同属性多实例时的索引", 1,
+            Hx(frame.AsSpan(9, 1)));
+        b.Add("数据 DATA", Convert.ToHexString(f.Data),
+            f.Data.Length == 0 ? "读请求无数据" : $"{f.Data.Length} 字节对象数据", 1,
+            Hx(frame.AsSpan(10, f.Data.Length)));
+
+        if (f.Data.Length > 0)
+        {
+            var value = Dlt698Framing.DecodeValue(oi, f.Data);
+            string unit = string.IsNullOrWhiteSpace(obj?.Unit) ? string.Empty : $" {obj.Unit}";
+            b.Add("数据值", value + unit, "按对象定义解码（定点数 / BCD 时间）", 2);
+        }
+        if (f.Abnormal)
+            b.Add("异常标志", "1", "控制码 D6=1，本帧为异常应答", 2);
+
+        int csAt = 3 + length;
+        b.Add("校验和 CS", $"0x{frame[csAt]:X2}", "从 68 起累加至 DATA 末尾（模 256），校验通过",
+            raw: Hx(frame.AsSpan(csAt, 1)));
+        b.Add("结束符", "16", "帧结束", raw: Hx(frame.AsSpan(csAt + 1, 1)));
+
+        return ParserResult.Success(
+            $"698 {f.FunctionName} · OAD {f.OadText} · {Dlt698Framing.NameOf(oi)}", b.Fields);
+    }
+
     // ---------------------------------------------------------------- Modbus
 
     private static ParserResult ParseModbusTcp(byte[] frame)
@@ -808,6 +861,9 @@ public static class ProtocolFrameParser
             new DateTime(2026, 1, 1, 8, 0, 0))));
         return Hex(BuildFt12(0x63, 1, 1, a.Encode()));
     }
+
+    private static string SampleDlt698() =>
+        Hex(Dlt698Framing.Build("0001", 0x01, Dlt698Framing.BuildOad(0x0001)));
 
     private static string SampleModbusRtu()
     {
