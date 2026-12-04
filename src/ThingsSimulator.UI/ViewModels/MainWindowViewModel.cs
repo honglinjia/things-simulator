@@ -97,7 +97,7 @@ public partial class MainWindowViewModel : ObservableObject
         MenuGroups = new ObservableCollection<MenuGroup>
         {
             Group("IEC 60870-5", "101 / 102 / 103 / 104",
-                "IEC 60870-5", "IEC 60870-5-102", "IEC 60870-5-103"),
+                "IEC 60870-5-101", "IEC 60870-5-102", "IEC 60870-5-103", "IEC 60870-5-104"),
             Group("DL/T", "645 / 667 / 719",
                 "DL/T 719-2000", "DL/T 667-1999", "DL/T645-2007"),
             Group("Modbus", "TCP / RTU", "Modbus"),

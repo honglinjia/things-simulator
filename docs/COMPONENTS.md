@@ -22,7 +22,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 裸串口 | UART 文本帧 | 主站 / 从站 | 2 |
 | DL/T645-2007 | 串口（2400bps 8E1）/ TCP 虚拟串口 | 主站 / 从站 | 2 |
 
-合计 **8 个协议族、20 个独立页面**。点表按协议常用业务区分：104/101 用 31 点变电站表，102/719 用 8 点电能累计量表，103/667 用 20 点 FUN/INF 保护测控表，645/Modbus/裸串口使用各自专属点位。
+合计 **9 个协议族、20 个独立页面**。点表按协议常用业务区分：104/101 用 31 点变电站表，102/719 用 8 点电能累计量表，103/667 用 20 点 FUN/INF 保护测控表，645/Modbus/裸串口使用各自专属点位。
 
 ## 2. 技术栈
 
@@ -104,7 +104,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 | 文件 | 说明 |
 | --- | --- |
-| `Iec60870Plugin.cs` | 声明 4 个变体（104/101 × 主/从）并创建对应会话 |
+| `Iec60870Plugin.cs` | `Iec104Plugin` / `Iec101Plugin` 各声明主/从两个变体并创建对应会话；共用默认配置与会话分发逻辑 |
 | `Iec102103Plugin.cs` | 声明 IEC 102 与 IEC 103 各主/从共 4 个变体；DL/T 719/667 在 `Protocols.Dlt` 中独立声明 |
 | `IecSessionBase.cs` | 101/104 公共部分：点表快照、事件转发、报文日志、状态机、通知文案 |
 | `Ft12SessionBase.cs` | 102/103 公共部分：FT1.2 链路建立、点表快照、日志转发；按配置类型分发专用默认点表（102 累计量 / 103 FUN/INF 保护测控） |
@@ -192,7 +192,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 | 文件 | 说明 |
 | --- | --- |
-| `Program.cs` | `ConfigureServices()`：注册 8 个协议插件（IEC60870、IEC102、IEC103、DL/T719、DL/T667、Modbus、RawSerial、DL/T645）→ `ProtocolCatalog.Register` → 逐条登记 `ViewModelFactory` → 注册 `MainWindowViewModel`；AOT 下保留 DI 描述符，避免裁剪 |
+| `Program.cs` | `ConfigureServices()`：注册 9 个协议插件（IEC104、IEC101、IEC102、IEC103、DL/T719、DL/T667、Modbus、RawSerial、DL/T645）→ `ProtocolCatalog.Register` → 逐条登记 `ViewModelFactory` → 注册 `MainWindowViewModel`；AOT 下保留 DI 描述符，避免裁剪 |
 | `App.axaml` | 装载主题资源，并为 19 个视图模型类型登记 `DataTemplate`（主页 + 18 类页面，Modbus TCP/RTU 复用） |
 | `app.manifest` | Windows 清单（DPI 感知、Win10/11 兼容声明） |
 | `ThingsSimulator.App.csproj` | Release 下 `PublishAot=true`、`TrimMode=full`、`IlcOptimizationPreference=Speed`、7 个 `TrimmerRootAssembly`、`RuntimeIdentifier=win-x64` |

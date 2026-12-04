@@ -121,8 +121,10 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         "DL/T645-2007" => "DL/T645",
         "DL/T 719-2000" => "DL/T 719",
         "DL/T 667-1999" => "DL/T 667",
+        "IEC 60870-5-101" => "IEC 101",
         "IEC 60870-5-102" => "IEC 102",
         "IEC 60870-5-103" => "IEC 103",
+        "IEC 60870-5-104" => "IEC 104",
         _ => "IEC 60870-5"
     };
 
@@ -133,8 +135,10 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         "DL/T645-2007" => "#F59E0B",
         "DL/T 719-2000" => "#A3E635",
         "DL/T 667-1999" => "#E879F9",
+        "IEC 60870-5-101" => "#60A5FA",
         "IEC 60870-5-102" => "#38BDF8",
         "IEC 60870-5-103" => "#FB7185",
+        "IEC 60870-5-104" => "#22D3EE",
         _ => "#22D3EE"
     };
 
@@ -145,9 +149,11 @@ public partial class HomeViewModel : WorkspaceTabViewModel
         "DL/T645-2007" => "多功能电表通信规约，数据标识读写、广播校时与异常状态字模拟",
         "DL/T 719-2000" => "电力电能累计量传输规约，独立 FT1.2 会话与页面，会计累计量召唤和抄读",
         "DL/T 667-1999" => "继电保护设备信息接口，独立 FUN/INF 编址与页面，总查询、时标报文和通用命令",
+        "IEC 60870-5-101" => "电力远动串口规约，FT1.2 链路，含总召唤、设点与电度等完整命令集",
         "IEC 60870-5-102" => "IEC 电能累计量传输规约，FT1.2 链路，会计/运行累计量召唤与抄读",
         "IEC 60870-5-103" => "IEC 继电保护设备信息接口，FUN/INF 编址，总查询、带时标报文与通用命令",
-        _ => "电力远动规约，104 网络 / 101 串口，含总召、设点与电度等完整命令集"
+        "IEC 60870-5-104" => "电力远动网络规约，TCP / APCI / ASDU，含总召唤、设点与电度等完整命令集",
+        _ => "工业通信规约模拟器"
     };
 
     private static HomeProtocolCard BuildCard(IProtocolPlugin plugin)

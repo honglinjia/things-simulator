@@ -30,7 +30,8 @@ internal class Program
         // 先填目录再做后续构造，保证菜单与主页在任何时机读取都有数据。
         IProtocolPlugin[] plugins =
         {
-            new Iec60870Plugin(),
+            new Iec104Plugin(),
+            new Iec101Plugin(),
             new Iec102Plugin(),
             new Iec103Plugin(),
             new Dlt719Plugin(),
