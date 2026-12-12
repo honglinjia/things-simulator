@@ -17,13 +17,13 @@
 - **实时曲线**：主站页头的「实时曲线」Tab 把点表全部点位画成随时间变化的曲线（模拟量平滑曲线、开关量阶梯），支持时间窗口、归一化、暂停、双击只看单条
 - **完整命令集**：104/101 支持总召、单点/双点遥控、三类设点、电度召唤、时钟同步；102/719 各自支持电度总召与单表抄读；103/667 各自支持总查询、对时、带时标报文与通用命令；698 支持读取全部对象、读对象、写对象、系统对时（解析器与时序图另演示链路心跳、事件上报与异常应答）；Modbus 支持 FC01/02/03/04/05/06/15/16；645 支持 01 读数据 / 02 读后续 / 03 读地址 / 04 写数据 / 05 写地址 / 06 广播校时 / 0F 冻结
 - **多标签并行**：22 个会话界面 + 报文解析器 + 协议时序图两个工具页随意组合，做对拷、跨协议对照、故障复现都方便
-- **作品集截图**：线上作品集收录 38 张真实界面截图，统一 1516×979 窗口边界，覆盖 22 个主从会话页、101/104/698 报文解析、11 种协议时序图与实时曲线；左侧「工具」分组内两张卡片间距与协议菜单一致（[在线浏览](https://protocol-simulators.app.workbuddy.host/?sharecode=SNV3ZP2N42)）
+- **作品集截图**：线上作品集收录 56 张真实界面截图，统一 1516×979 窗口边界，覆盖 22 个主从会话页、101/104/698 报文解析、11 种协议时序图与实时曲线；左侧「工具」分组内两张卡片间距与协议菜单一致（[在线浏览](https://protocol-simulators.app.workbuddy.host/?sharecode=SNV3ZP2N42)）
 - **统一视觉系统**：自绘按钮模板（渐变 + 内高光 + 主操作外辉光）、`sect-mark` 分区标记、表格隔行底色与可见分割线、120–200ms 悬停过渡、深色系统标题栏；报文/事件为空时给占位提示而不是大片空黑
 - **免运行时部署**：协议图标由 `Controls/ProtocolGlyph` 自绘，应用图标为内置 `Assets/app.ico`（深色外框 + 品牌青圆角块 + 白色「物」字，与顶栏徽章同源），AOT 单目录发布，目标机无需安装 .NET 运行时
 
 ## 项目价值
 
-ThingsSimulator 的价值在于把“工业协议学习、联调、演示、交付”压缩进一个零硬件依赖的桌面应用：无需真实设备和 .NET 运行时，双击即可跑通 IEC 60870-5-101/102/103/104、DL/T 645/667/698/719、Modbus TCP/RTU 与裸串口共 10 个协议族、11 种协议的主从链路；点表、参数、原始报文、逐字段解析和分阶段时序图同屏对照，初学者能直观看到“谁发起、谁应答、每一帧是什么”，工程师也能把现场难复现的帧级问题变成可粘贴、可定位的样例。配套入门手册、组件说明、38 张真实窗口截图与在线作品集，可直接用于课程实验、内部培训或项目汇报；协议栈全自研、MIT 许可、不含 GPL，NativeAOT 单目录发布目标机免运行时，插件架构让新增协议只需按约定接入几处代码，因此它既是一个开箱即用的学习/调试工具，也是一套可嵌入自有产品、可继续扩展的工程底座。
+ThingsSimulator 的价值在于把“工业协议学习、联调、演示、交付”压缩进一个零硬件依赖的桌面应用：无需真实设备和 .NET 运行时，双击即可跑通 IEC 60870-5-101/102/103/104、DL/T 645/667/698/719、Modbus TCP/RTU 与裸串口共 10 个协议族、11 种协议的主从链路；点表、参数、原始报文、逐字段解析和分阶段时序图同屏对照，初学者能直观看到“谁发起、谁应答、每一帧是什么”，工程师也能把现场难复现的帧级问题变成可粘贴、可定位的样例。配套入门手册、组件说明、56 张真实窗口截图与在线作品集，可直接用于课程实验、内部培训或项目汇报；协议栈全自研、MIT 许可、不含 GPL，NativeAOT 单目录发布目标机免运行时，插件架构让新增协议只需按约定接入几处代码，因此它既是一个开箱即用的学习/调试工具，也是一套可嵌入自有产品、可继续扩展的工程底座。
 
 ## 协议支持
 
@@ -44,21 +44,129 @@ ThingsSimulator 的价值在于把“工业协议学习、联调、演示、交�
 
 ### 界面预览
 
-| IEC 60870-5-104 主站 | Modbus TCP 主站 |
-| --- | --- |
-| ![](docs/images/iec104-master.png) | ![](docs/images/modbus-master.png) |
+以下 **56 张真实截图** 全部取自本项目实际运行界面（统一 1516×979 窗口边界），按三款产品分组，覆盖主从会话、报文解析、时序图与实时曲线。
 
-| IEC 60870-5-101 从站 |
-| --- |
-| ![](docs/images/iec101-slave.png) |
+#### 一、ThingsSimulator · 工业协议（38 张）
 
-| DL/T645-2007 主站 | DL/T645-2007 从站 |
+| **主页** | **IEC 60870-5-101 主站** |
 | --- | --- |
-| ![](docs/images/dlt645-master.png) | ![](docs/images/dlt645-slave.png) |
+| ![](docs/images/things/01-home.png) | ![](docs/images/things/02-101-master.png) |
 
-| DL/T 698.45 主站 | DL/T 698.45 从站 |
+| **IEC 60870-5-101 从站** | **IEC 60870-5-102 主站** |
 | --- | --- |
-| ![](docs/images/dlt698-master.png) | ![](docs/images/dlt698-slave.png) |
+| ![](docs/images/things/03-101-slave.png) | ![](docs/images/things/04-102-master.png) |
+
+| **IEC 60870-5-102 从站** | **IEC 60870-5-103 主站** |
+| --- | --- |
+| ![](docs/images/things/05-102-slave.png) | ![](docs/images/things/06-103-master.png) |
+
+| **IEC 60870-5-103 从站** | **IEC 60870-5-104 主站** |
+| --- | --- |
+| ![](docs/images/things/07-103-slave.png) | ![](docs/images/things/08-104-master.png) |
+
+| **IEC 60870-5-104 从站** | **DL/T645-2007 主站** |
+| --- | --- |
+| ![](docs/images/things/09-104-slave.png) | ![](docs/images/things/10-645-master.png) |
+
+| **DL/T645-2007 从站** | **DL/T 667-1999 主站** |
+| --- | --- |
+| ![](docs/images/things/11-645-slave.png) | ![](docs/images/things/12-667-master.png) |
+
+| **DL/T 667-1999 从站** | **DL/T 719-2000 主站** |
+| --- | --- |
+| ![](docs/images/things/13-667-slave.png) | ![](docs/images/things/14-719-master.png) |
+
+| **DL/T 719-2000 从站** | **DL/T 698.45 主站** |
+| --- | --- |
+| ![](docs/images/things/15-719-slave.png) | ![](docs/images/things/16-698-master.png) |
+
+| **DL/T 698.45 从站** | **Modbus TCP 主站** |
+| --- | --- |
+| ![](docs/images/things/17-698-slave.png) | ![](docs/images/things/18-modbustcp-master.png) |
+
+| **Modbus TCP 从站** | **Modbus RTU 主站** |
+| --- | --- |
+| ![](docs/images/things/19-modbustcp-slave.png) | ![](docs/images/things/20-modbusrtu-master.png) |
+
+| **Modbus RTU 从站** | **裸串口 主站** |
+| --- | --- |
+| ![](docs/images/things/21-modbusrtu-slave.png) | ![](docs/images/things/22-raw-master.png) |
+
+| **裸串口 从站** | **报文解析器 · IEC 101** |
+| --- | --- |
+| ![](docs/images/things/23-raw-slave.png) | ![](docs/images/things/24-parser-101.png) |
+
+| **报文解析器 · IEC 104** | **报文解析器 · DL/T 698.45** |
+| --- | --- |
+| ![](docs/images/things/25-parser-104.png) | ![](docs/images/things/26-parser-698.png) |
+
+| **时序图 · IEC 101** | **时序图 · IEC 102** |
+| --- | --- |
+| ![](docs/images/things/27-sequence-101.png) | ![](docs/images/things/28-sequence-102.png) |
+
+| **时序图 · IEC 103** | **时序图 · IEC 104** |
+| --- | --- |
+| ![](docs/images/things/29-sequence-103.png) | ![](docs/images/things/30-sequence-104.png) |
+
+| **时序图 · DL/T645** | **时序图 · DL/T 667** |
+| --- | --- |
+| ![](docs/images/things/31-sequence-645.png) | ![](docs/images/things/32-sequence-667.png) |
+
+| **时序图 · DL/T 719** | **时序图 · DL/T 698.45** |
+| --- | --- |
+| ![](docs/images/things/33-sequence-719.png) | ![](docs/images/things/34-sequence-698.png) |
+
+| **时序图 · Modbus TCP** | **时序图 · Modbus RTU** |
+| --- | --- |
+| ![](docs/images/things/35-sequence-modbustcp.png) | ![](docs/images/things/36-sequence-modbusrtu.png) |
+
+| **时序图 · 裸串口** | **主站实时曲线** |
+| --- | --- |
+| ![](docs/images/things/37-sequence-rawserial.png) | ![](docs/images/things/38-trend.png) |
+
+#### 二、车联网协议模拟器（9 张）
+
+| **主页** | **JT/T 808-2019 通信平台** |
+| --- | --- |
+| ![](docs/images/vehicles/01-home.png) | ![](docs/images/vehicles/02-jt808-2019-platform.png) |
+
+| **GB/T 32960-2025 监控平台** | **JT/T 809-2019 数据转发平台** |
+| --- | --- |
+| ![](docs/images/vehicles/03-gb32960-2025-platform.png) | ![](docs/images/vehicles/04-jt809-2019-platform.png) |
+
+| **JT/T 1078-2016 视频平台** | **JT/T 808 实时曲线** |
+| --- | --- |
+| ![](docs/images/vehicles/05-jt1078-2016-platform.png) | ![](docs/images/vehicles/06-jt808-trend.png) |
+
+| **JT/T 808 轨迹地图** | **JT/T 1078 多媒体** |
+| --- | --- |
+| ![](docs/images/vehicles/07-jt808-map.png) | ![](docs/images/vehicles/08-jt1078-media.png) |
+
+| **车联网报文解析器** |  |
+| --- | --- |
+| ![](docs/images/vehicles/09-frame-parser.png) |  |
+
+#### 三、视联网仿真（9 张）
+
+| **主页** | **GB/T 28181 网关** |
+| --- | --- |
+| ![](docs/images/vision/home.png) | ![](docs/images/vision/gateway-28181.png) |
+
+| **域间电路** | **翡翠绿主题** |
+| --- | --- |
+| ![](docs/images/vision/domain-circuit.png) | ![](docs/images/vision/theme-emerald.png) |
+
+| **曜石黑主题** | **钢灰主题** |
+| --- | --- |
+| ![](docs/images/vision/theme-obsidian.png) | ![](docs/images/vision/theme-steel.png) |
+
+| **视频容灾** | **端到端仿真** |
+| --- | --- |
+| ![](docs/images/vision/video-dr.png) | ![](docs/images/vision/video-e2e.png) |
+
+| **弱网仿真** |  |
+| --- | --- |
+| ![](docs/images/vision/video-weak.png) |  |
 
 ### 主站实时曲线
 
@@ -66,8 +174,6 @@ ThingsSimulator 的价值在于把“工业协议学习、联调、演示、交�
 模拟量用三次样条平滑过渡（`CubicSpline`，Tension 0.35），读数变化看起来是连续曲线；
 开关量/双点遥信仍按阶梯绘制（离散量插值会凭空造出中间值）。
 右侧图例是点位清单（色块、实时值、勾选可见性，双击只看单条）。
-
-![](docs/images/trend.png)
 
 - **时间窗口**：1 / 2 / 5 / 10 分钟，采样 500 ms；历史不足时横轴按实际采集时长自适应铺满
 - **横轴标注真实时刻**：刻度落在整秒/整分上（1 分钟内 1–10 s、2 分钟 20 s、5 分钟 30–60 s 自动取整），标签为 `时:分:秒`，右端即「现在」
@@ -188,7 +294,7 @@ docs/                                     组件说明 · 截图
 - `HomeViewModel.cs`：协议卡的 `CardCode` / `CardColor` / `CardDescription` 映射；
 - `Controls/ProtocolGlyph.cs`：新 `ProtocolKind` 的图标分支；
 - `Services/ProtocolFrameParser.cs`、`ParserDiagram.cs`、`ParserSequenceDiagram.cs`：解析器选项、示例帧、分层图与时序阶段；
-- 验证工装：11 种协议、22 个页面、38 张截图等计数断言。
+- 验证工装：11 种协议、22 个页面、56 张截图等计数断言。
 
 `ProtocolCatalog` 随后会把新协议自动带进主页统计卡、协议矩阵与快速开始入口。
 
