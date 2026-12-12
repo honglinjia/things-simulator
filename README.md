@@ -44,7 +44,7 @@ ThingsSimulator 的价值在于把“工业协议学习、联调、演示、交�
 
 ### 界面预览
 
-以下 **56 张真实截图** 全部取自本项目实际运行界面（统一 1516×979 窗口边界），按三款产品分组，覆盖主从会话、报文解析、时序图与实时曲线。
+以下 **38 张真实截图** 全部取自本项目实际运行界面（统一 1516×979 窗口边界），覆盖各协议主从会话、报文解析、分阶段时序图与实时曲线。
 
 #### 一、ThingsSimulator · 工业协议（38 张）
 
@@ -123,50 +123,6 @@ ThingsSimulator 的价值在于把“工业协议学习、联调、演示、交�
 | **时序图 · 裸串口** | **主站实时曲线** |
 | --- | --- |
 | ![](docs/images/things/37-sequence-rawserial.png) | ![](docs/images/things/38-trend.png) |
-
-#### 二、车联网协议模拟器（9 张）
-
-| **主页** | **JT/T 808-2019 通信平台** |
-| --- | --- |
-| ![](docs/images/vehicles/01-home.png) | ![](docs/images/vehicles/02-jt808-2019-platform.png) |
-
-| **GB/T 32960-2025 监控平台** | **JT/T 809-2019 数据转发平台** |
-| --- | --- |
-| ![](docs/images/vehicles/03-gb32960-2025-platform.png) | ![](docs/images/vehicles/04-jt809-2019-platform.png) |
-
-| **JT/T 1078-2016 视频平台** | **JT/T 808 实时曲线** |
-| --- | --- |
-| ![](docs/images/vehicles/05-jt1078-2016-platform.png) | ![](docs/images/vehicles/06-jt808-trend.png) |
-
-| **JT/T 808 轨迹地图** | **JT/T 1078 多媒体** |
-| --- | --- |
-| ![](docs/images/vehicles/07-jt808-map.png) | ![](docs/images/vehicles/08-jt1078-media.png) |
-
-| **车联网报文解析器** |  |
-| --- | --- |
-| ![](docs/images/vehicles/09-frame-parser.png) |  |
-
-#### 三、视联网仿真（9 张）
-
-| **主页** | **GB/T 28181 网关** |
-| --- | --- |
-| ![](docs/images/vision/home.png) | ![](docs/images/vision/gateway-28181.png) |
-
-| **域间电路** | **翡翠绿主题** |
-| --- | --- |
-| ![](docs/images/vision/domain-circuit.png) | ![](docs/images/vision/theme-emerald.png) |
-
-| **曜石黑主题** | **钢灰主题** |
-| --- | --- |
-| ![](docs/images/vision/theme-obsidian.png) | ![](docs/images/vision/theme-steel.png) |
-
-| **视频容灾** | **端到端仿真** |
-| --- | --- |
-| ![](docs/images/vision/video-dr.png) | ![](docs/images/vision/video-e2e.png) |
-
-| **弱网仿真** |  |
-| --- | --- |
-| ![](docs/images/vision/video-weak.png) |  |
 
 ### 主站实时曲线
 
