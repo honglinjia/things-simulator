@@ -73,29 +73,32 @@ public abstract class Dlt698SessionBase : IProtocolSession
         foreach (var obj in Dlt698Framing.KnownObjects)
         {
             bool isEnergy = obj.Unit is "kWh" or "kvarh";
+            bool auto = obj.Oi is not (Dlt698Framing.ClockOi or Dlt698Framing.MeterAddressOi);
+            var (min, max, amp) = obj.Oi switch
+            {
+                0x2000 => (210.0, 240.0, 1.5),       // 电压 210~240V
+                0x2001 => (0.0, 10.0, 0.05),         // 电流 0~10A
+                0x2004 => (2000.0, 5000.0, 50.0),    // 有功功率（W）
+                0x200A => (0.90, 0.99, 0.005),       // 功率因数
+                _ => (0.0, 100000.0, isEnergy ? 0.01 : 0.1)
+            };
             AddLocalPoint(obj.Oi, $"{obj.Name} (OI {obj.OiText})", SeedValue(obj.Oi),
                 isEnergy ? PointKind.IntegratedTotal : PointKind.Scaled,
-                autoChange: obj.Oi != 0x00FF,
-                min: obj.Oi is >= 0x0010 and <= 0x0012 ? 210 : obj.Oi is >= 0x0020 and <= 0x0022 ? 0 : 0,
-                max: obj.Oi is >= 0x0010 and <= 0x0012 ? 240 : obj.Oi is >= 0x0020 and <= 0x0022 ? 10 : 1000,
-                amplitude: isEnergy ? 0.01 : obj.Decimals switch { 3 => 0.05, 1 => 1.5, _ => 0.2 });
+                autoChange: auto, min: min, max: max, amplitude: amp);
         }
     }
 
     private static string SeedValue(int oi) => oi switch
     {
-        0x0001 => "12345.67",
-        0x0002 => "23456.78",
-        0x0003 => "12.34",
-        0x0010 => "220.5",
-        0x0011 => "219.8",
-        0x0012 => "221.2",
-        0x0020 => "5.234",
-        0x0021 => "4.987",
-        0x0022 => "5.102",
-        0x0030 => "3456.7",
-        0x0040 => "0.985",
-        0x00FF => "2026-12-04 10:00:00",
+        0x0000 => "12345.67",
+        0x0010 => "23456.78",
+        0x0020 => "12.34",
+        0x2000 => "220.5",
+        0x2001 => "5.234",
+        0x2004 => "3456.7",
+        0x200A => "0.985",
+        Dlt698Framing.ClockOi => "2026-12-26 10:00:00",
+        Dlt698Framing.MeterAddressOi => "123456789012",
         _ => "0"
     };
 

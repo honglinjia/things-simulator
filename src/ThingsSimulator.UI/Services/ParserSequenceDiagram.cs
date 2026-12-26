@@ -175,19 +175,23 @@ public sealed class ParserSequenceDiagram
 
             case "dlt698":
             {
+                const byte ca = 0x01;
+                var oadEnergy = Dlt698Framing.BuildOad(0x0000); // 组合有功电能 0000/02/00，属性 2 = 值
+                var oadVolt = Dlt698Framing.BuildOad(0x2000);   // 电压 2000/02/00
+                var oadTime = Dlt698Framing.BuildOad(Dlt698Framing.ClockOi); // 日期时间 4000/02/00
                 frames[0] = "TCP SYN（端口 6980）";
-                frames[1] = Hex(Dlt698Framing.Build("0001", 0x06, Dlt698Framing.BuildOad(0x0001)));
-                frames[2] = Hex(Dlt698Framing.Build("0001", 0x01, Dlt698Framing.BuildOad(0x0001)));
-                frames[3] = Hex(Dlt698Framing.Build("0001", 0x82, Dlt698Framing.BuildOad(0x0001),
-                    Dlt698Framing.EncodeValue(0x0001, "12345.67")));
-                frames[4] = Hex(Dlt698Framing.Build("0001", 0x03, Dlt698Framing.BuildOad(0x0010),
-                    Dlt698Framing.EncodeValue(0x0010, "220.0")));
-                frames[5] = Hex(Dlt698Framing.Build("0001", 0x84, Dlt698Framing.BuildOad(0x0010)));
-                frames[6] = Hex(Dlt698Framing.Build("0001", 0x03, Dlt698Framing.BuildOad(0x00FF),
-                    Dlt698Framing.EncodeValue(0x00FF, "2026-01-01 08:00:00")));
-                frames[7] = Hex(Dlt698Framing.Build("0001", 0x84, Dlt698Framing.BuildOad(0x00FF)));
-                frames[8] = Hex(Dlt698Framing.Build("0001", 0x85, Dlt698Framing.BuildOad(0x0002),
-                    Dlt698Framing.EncodeValue(0x0002, "200.00")));
+                frames[1] = Hex(Dlt698Framing.BuildLinkRequest("02", ca, 0, 1, 180));
+                frames[2] = Hex(Dlt698Framing.BuildRequest("02", ca, Dlt698Service.GetRequest, 1, oadEnergy));
+                frames[3] = Hex(Dlt698Framing.BuildResponse("02", ca, Dlt698Service.GetRequest, 1, oadEnergy,
+                    0, Dlt698Framing.EncodeValue(0x0000, "12345.67")));
+                frames[4] = Hex(Dlt698Framing.BuildRequest("02", ca, Dlt698Service.SetRequest, 2, oadVolt,
+                    Dlt698Framing.EncodeValue(0x2000, "220.0")));
+                frames[5] = Hex(Dlt698Framing.BuildResponse("02", ca, Dlt698Service.SetRequest, 2, oadVolt));
+                frames[6] = Hex(Dlt698Framing.BuildRequest("02", ca, Dlt698Service.SetRequest, 3, oadTime,
+                    Dlt698Framing.EncodeValue(Dlt698Framing.ClockOi, "2026-01-01 08:00:00")));
+                frames[7] = Hex(Dlt698Framing.BuildResponse("02", ca, Dlt698Service.SetRequest, 3, oadTime));
+                frames[8] = Hex(Dlt698Framing.BuildResponse("02", ca, Dlt698Service.Report, 0,
+                    Dlt698Framing.BuildOad(0x2000), 0, Dlt698Framing.EncodeValue(0x2000, "220.0")));
                 break;
             }
 
@@ -397,15 +401,15 @@ public sealed class ParserSequenceDiagram
 
     private static SequenceStep[] Dlt698Steps(IReadOnlyDictionary<int, string> frames) =>
     [
-        new("t0", "建立 TCP 连接（端口 6980）", "采集系统连接终端，面向对象数据交换承载于 TCP", false, FrameOf(frames, 0)),
-        new("t1", "链路心跳（功能码 0x06）",   "确认链路在线；698 无需 101/104 那种链路初始化握手", true, FrameOf(frames, 1)),
-        new("t2", "读对象请求（功能码 0x01）", "OAD = OI + 属性 PI + 索引，属性 0 表示读取对象值", false, FrameOf(frames, 2)),
-        new("t3", "读对象应答（功能码 0x02）", "D7=1 表示从站发出；DATA 为按对象定义编码的数据值", true, FrameOf(frames, 3)),
-        new("t4", "写对象请求（功能码 0x03）", "主站下发 OAD + DATA，设定对象值（如电压/电能）", false, FrameOf(frames, 4)),
-        new("t5", "写对象应答（功能码 0x04）", "从站确认写入完成", true, FrameOf(frames, 5)),
-        new("t6", "系统对时（写 OI=00FF）",     "写入日期时间对象，6 字节 BCD 时标", false, FrameOf(frames, 6)),
-        new("t7", "对时应答",                   "从站确认对时写入成功", true, FrameOf(frames, 7)),
-        new("t8", "事件上报（功能码 0x05）",    "终端主动上送变化对象，对应 698 的事件上报服务", true, FrameOf(frames, 8))
+        new("t0", "建立 TCP 连接（端口 6980）", "客户机（主站）连接服务器（采集终端/电表）的 TCP 服务端口", false, FrameOf(frames, 0)),
+        new("t1", "链路管理心跳（功能码 1，LINK-Request 01H）", "PIID-ACD + 请求类型 01（心跳）+ 心跳周期 00 B4（180s）+ 10 字节 date_time，链路管理请求 C=81H", false, FrameOf(frames, 1)),
+        new("t2", "GET-Request 读对象（APDU 05 01）", "05=GET 服务标签，01=Normal 单对象子类型，PIID 服务序号，OAD=0000/02/00，末尾 00 表示无时间标签", false, FrameOf(frames, 2)),
+        new("t3", "GET-Response 读对象应答（APDU 85 01）", "控制域 C=C3H（DIR=1 PRM=1），PIID-ACD 回显，01 表示 Get-Result 携带 Data，组合有功电能按大端编码，末尾 00 00", true, FrameOf(frames, 3)),
+        new("t4", "SET-Request 设置对象（APDU 06 01）", "向电压对象 2000/02/00 写入 long-unsigned 值（220.0V 按换算 -1 编码为 12 08 98），末尾 00 无时间标签", false, FrameOf(frames, 4)),
+        new("t5", "SET-Response 设置对象应答（APDU 86 01）", "回显 PIID-ACD 与 OAD，DAR=00 表示成功，随后 00 00 表示无跟随上报与时间标签", true, FrameOf(frames, 5)),
+        new("t6", "系统对时（SET 日期时间对象 OI=4000）", "OAD=4000/02/00，Data 为 1C + 年(2 字节大端) + 月日时分秒（date_time_s 共 7 字节值）", false, FrameOf(frames, 6)),
+        new("t7", "对时应答（SET-Response 86）", "回显 PIID 与 OAD 4000/02/00，DAR=00 对时成功", true, FrameOf(frames, 7)),
+        new("t8", "事件上报 REPORT-Notification（服务标签 88H）", "服务器主动发起（DIR=1 PRM=0，C=83H），列表个数 01，携带 OAD 与 A-XDR 数据", true, FrameOf(frames, 8))
     ];
 
     private static readonly string[] Dlt667Frames =
@@ -562,8 +566,8 @@ public sealed class ParserSequenceDiagram
             "dlt698" =>
             [
                 ("阶段1：TCP 连接与链路心跳", 0, 2),
-                ("阶段2：读对象（OAD 抄读）", 2, 2),
-                ("阶段3：写对象（设值）", 4, 2),
+                ("阶段2：GET 读对象（OAD 抄读）", 2, 2),
+                ("阶段3：SET 设置对象", 4, 2),
                 ("阶段4：对时与事件上报", 6, 3)
             ],
             "modbustcp" or "modbusrtu" =>
@@ -750,26 +754,17 @@ public sealed class ParserSequenceDiagram
 
             case "dlt698":
             {
-                if (!TryHexByte(Field(fields, "控制码 C")?.Value, out byte c)) return -1;
-                bool fromSlave = (c & 0x80) != 0;
-                int func = c & 0x3F;
+                if (!TryHexByte(Field(fields, "服务类型")?.Raw, out byte svc)) return -1;
                 bool timeOi = (Field(fields, "对象 OI")?.Value ?? string.Empty)
-                    .Contains("00FF", StringComparison.OrdinalIgnoreCase);
-                if (!fromSlave)
-                    return func switch
-                    {
-                        0x01 => 2,   // 读对象
-                        0x03 => timeOi ? 6 : 4, // 写对象 / 系统对时
-                        0x05 => 8,   // 事件上报（终端发出）
-                        0x06 => 1,   // 心跳
-                        _ => -1
-                    };
-                return func switch
+                    .Contains("4000", StringComparison.OrdinalIgnoreCase);
+                return svc switch
                 {
-                    0x02 => 3,       // 读对象应答
-                    0x04 => timeOi ? 7 : 5, // 写对象应答 / 对时应答
-                    0x05 => 8,
-                    0x06 => 1,
+                    0x01 or 0x81 => 1,              // 链路管理心跳/登录
+                    0x05 => 2,                      // GET-Request
+                    0x85 => 3,                      // GET-Response
+                    0x06 => timeOi ? 6 : 4,         // SET-Request / 对时
+                    0x86 => timeOi ? 7 : 5,         // SET-Response / 对时应答
+                    0x88 => 8,                      // REPORT 上报
                     _ => -1
                 };
             }

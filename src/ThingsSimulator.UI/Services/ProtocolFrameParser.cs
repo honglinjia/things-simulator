@@ -82,7 +82,7 @@ public static class ProtocolFrameParser
         new("dlt719", "719 解析器", "DL/T 719-2000", SampleDlt719(), true,
             "电能累计量传输规约：FT1.2 承载，ASDU 含 2 字节 CA/IOA 与 BCR + CP40。"),
         new("dlt698", "698 解析器", "DL/T 698.45", SampleDlt698(), true,
-            "面向对象用电采集规约：68 L1 L2 C A OAD(4) DATA CS 16，按 OI/属性/索引访问对象。"),
+            "DL/T 698.45 标准帧：68 L C SA CA HCS APDU FCS 16，CRC-16/X-25 两级校验，按 OAD（OI/属性/索引）访问对象。"),
         new("modbustcp", "Modbus TCP 解析器", "Modbus TCP", "00 01 00 00 00 06 01 03 00 00 00 02", true,
             "MBAP 头 + PDU：解析事务号、单元号，以及功能码/寄存器地址/数量/值。"),
         new("modbusrtu", "Modbus RTU 解析器", "Modbus RTU", SampleModbusRtu(), true,
@@ -511,52 +511,126 @@ public static class ProtocolFrameParser
 
     // ---------------------------------------------------------------- DL/T 698.45
 
-    private static ParserResult ParseDlt698(byte[] frame)
+    private static ParserResult ParseDlt698(byte[] input)
     {
+        int baseIdx = Array.IndexOf(input, (byte)0x68);
+        var frame = baseIdx > 0 ? input[baseIdx..] : input;
         var f = Dlt698Framing.TryExtract(frame, out _);
         if (f is null)
-            return ParserResult.Fail("698 帧校验失败：请检查 68 起始符、L1/L2 长度、CS 校验和与 16 结束符。");
+            return ParserResult.Fail("698 帧校验失败：请检查 68 起始符、长度域 L（bit0..13）、地址域描述符、HCS/FCS（CRC-16/X-25）与 16 结束符，或 APDU 是否属于支持子集（Normal 单对象服务）。");
 
         int length = frame[1] | (frame[2] << 8);
+        int saLen = Dlt698Framing.AddressLengthOf(f.AddressDescriptor);
+        int addrStart = 4;
+        int saStart = addrStart + 1;
+        int caStart = saStart + saLen;
+        int hcsPos = caStart + 1;
+        int fcsPos = frame.Length - 3;
+        int apduStart = hcsPos + 2;
+
         var b = new Builder();
-        b.Add("起始符", "68", "帧起始", raw: Hx(frame.AsSpan(0, 1)));
+        b.Add("起始符", "68", "帧起始字符（串口传输可在其前加 4 个 FEH 前导码）", raw: Hx(frame.AsSpan(0, 1)));
         b.Add("长度域 L", length.ToString(CultureInfo.InvariantCulture),
-            "C + 地址 + OAD + DATA 的字节数（小端）", raw: Hx(frame.AsSpan(1, 2)));
-        b.Add("控制码 C", $"0x{f.Control:X2}",
-            $"D7 方向={(f.FromSlave ? "从站→主站" : "主站→从站")}，D6 异常={(f.Abnormal ? 1 : 0)}，功能={f.FunctionName}",
+            "bit0..13 为帧数据长度，等于除 68、16 之外的帧字节数（含 L 自身、C、地址域、HCS、APDU、FCS，低字节在前）",
+            raw: Hx(frame.AsSpan(1, 2)));
+        string dirPrm = (f.FromSlave, f.Prm) switch
+        {
+            (false, true) => "客户机发起的请求",
+            (true, true) => "服务器对客户机请求的响应",
+            (true, false) => "服务器发起的上报",
+            _ => "客户机对上报的响应"
+        };
+        b.Add("控制域 C", $"0x{f.Control:X2}",
+            $"DIR={(f.FromSlave ? 1 : 0)}（{dirPrm}），PRM={(f.Prm ? 1 : 0)}，分帧={(f.Segmented ? 1 : 0)}，SC扰码={(f.Scrambled ? 1 : 0)}，功能码={f.ControlFunction}（1 链路管理 / 3 用户数据）",
             raw: Hx(frame.AsSpan(3, 1)));
-        b.Add("逻辑地址 A", f.AddressText, "本模拟器固定 2 字节逻辑地址", raw: Hx(frame.AsSpan(4, 2)));
-        b.Add("OAD 对象标识", f.OadText, "对象标识 = OI / 属性 PI / 索引",
-            raw: Hx(frame.AsSpan(6, 4)));
+        b.Add("地址描述符", $"0x{f.AddressDescriptor:X2}",
+            $"地址类型={(f.AddressType switch { 0 => "单地址（压缩 BCD）", 1 => "通配地址", 2 => "组地址", _ => "广播地址" })}，逻辑地址={f.LogicalAddressField}，SA 长度 {saLen} 字节",
+            raw: Hx(frame.AsSpan(addrStart, 1)));
+        b.Add("服务器地址 SA", f.AddressText, "服务器（从站/电表）地址，压缩 BCD 高字节在前", raw: Hx(frame.AsSpan(saStart, saLen)));
+        b.Add("客户机地址 CA", f.ClientAddress.ToString("X2", CultureInfo.InvariantCulture), "1 字节客户机（主站）地址，0 表示不关注", raw: Hx(frame.AsSpan(caStart, 1)));
+        b.Add("帧头校验 HCS", $"0x{(frame[hcsPos] | (frame[hcsPos + 1] << 8)):X4}",
+            "CRC-16/X-25，覆盖长度域 L + 控制域 C + 地址域 A（不含 68H 与 HCS 自身），低字节在前，校验通过",
+            raw: Hx(frame.AsSpan(hcsPos, 2)));
+
+        if (f.IsLinkManagement)
+        {
+            b.Add("服务类型", $"0x{f.Service:X2} {f.FunctionName}", "LINK-APDU 服务标签（01H 请求 / 81H 响应）", raw: Hx(frame.AsSpan(apduStart, 1)));
+            b.Add("PIID", $"0x{f.Piid:X2}", "服务序号-优先级-ACD", raw: Hx(frame.AsSpan(apduStart + 1, 1)));
+            if (f.Service == 0x01 && f.Data.Length >= 13)
+            {
+                b.Add("请求类型", f.Data[0].ToString(), f.Data[0] switch { 0 => "登录（预连接建立）", 1 => "心跳", 2 => "退出登录", _ => "未知类型" },
+                    raw: Hx(frame.AsSpan(apduStart + 2, 1)));
+                int hb = (f.Data[1] << 8) | f.Data[2];
+                b.Add("心跳周期", $"{hb} s", "long-unsigned，高字节在前，单位秒", raw: Hx(frame.AsSpan(apduStart + 3, 2)));
+            }
+            b.Add("链路数据", Convert.ToHexString(f.Data), "LINK-APDU 后续字段（心跳周期 / date_time 等，不带 Data 类型标签）",
+                raw: f.Data.Length > 0 ? Hx(frame.AsSpan(apduStart + 2, f.Data.Length)) : string.Empty);
+            b.Add("帧校验 FCS", $"0x{(frame[fcsPos] | (frame[fcsPos + 1] << 8)):X4}",
+                "CRC-16/X-25，覆盖除 68H、16H 与 FCS 自身之外的整帧全部字节（含 HCS），校验通过", raw: Hx(frame.AsSpan(fcsPos, 2)));
+            b.Add("结束符", "16", "帧结束字符 16H", raw: Hx(frame.AsSpan(frame.Length - 1, 1)));
+            return ParserResult.Success($"698 {f.FunctionName} · PIID {f.Piid:X2}", b.Fields);
+        }
+
+        b.Add("服务类型", $"{f.Service:X2} {f.FunctionName}",
+            "Client-APDU / Server-APDU 外层服务 CHOICE 标签（05 读、06 写、85 读响应、86 写响应、88 上报通知）",
+            raw: Hx(frame.AsSpan(apduStart, 1)));
+        b.Add("服务子类型", $"{f.SubType:X2} Normal 单对象", "内层 CHOICE 子类型 [1] = 单个对象属性的请求/响应", raw: Hx(frame.AsSpan(apduStart + 1, 1)));
+        b.Add("PIID", $"0x{f.Piid:X2}",
+            $"优先级={((f.Piid & 0x80) != 0 ? "高" : "一般")}，服务序号={f.Piid & 0x3F}（0..63 循环；服务器响应为 PIID-ACD）",
+            raw: Hx(frame.AsSpan(apduStart + 2, 1)));
+
+        int oadRawPos = f.Service == 0x88 ? apduStart + 4 : apduStart + 3;
+        if (f.Service == 0x88)
+            b.Add("上报个数", "1", "REPORT-Notification 对象结果列表元素个数", raw: Hx(frame.AsSpan(apduStart + 3, 1)));
+        b.Add("OAD 对象标识", f.OadText, "OAD = OI(2 字节高字节在前) / 属性标识及特征 PI(1 字节) / 属性内元素索引(1 字节)",
+            raw: Hx(frame.AsSpan(oadRawPos, 4)));
 
         int oi = f.OiOfFrame;
         var obj = Dlt698Framing.FindObject(oi);
-        b.Add("对象 OI", $"0x{oi:X4}", obj?.Name ?? "未登记对象（教学示例 OI）", 1,
-            Hx(frame.AsSpan(6, 2)));
-        b.Add("属性 PI", $"0x{f.Oad[2]:X2}", "对象属性标识，本帧为重点演示属性 0（值）", 1,
-            Hx(frame.AsSpan(8, 1)));
-        b.Add("属性索引", $"0x{f.Oad[3]:X2}", "同属性多实例时的索引", 1,
-            Hx(frame.AsSpan(9, 1)));
-        b.Add("数据 DATA", Convert.ToHexString(f.Data),
-            f.Data.Length == 0 ? "读请求无数据" : $"{f.Data.Length} 字节对象数据", 1,
-            Hx(frame.AsSpan(10, f.Data.Length)));
+        b.Add("对象 OI", $"0x{oi:X4}", obj is not null ? $"{obj.Name}（附录 E 标准对象，单位 {obj.Unit}）" : "未在示例目录登记的对象 OI", 1, Hx(frame.AsSpan(oadRawPos, 2)));
+        b.Add("属性 PI", $"0x{f.Oad[2]:X2}",
+            f.Oad[2] == Dlt698Framing.ValueProperty ? "属性 2 = 对象的值/数值属性" : "本模拟器会话仅处理属性 2（值属性）", 1, Hx(frame.AsSpan(oadRawPos + 2, 1)));
+        b.Add("属性索引", $"0x{f.Oad[3]:X2}", "00H 表示整个属性的全部内容", 1, Hx(frame.AsSpan(oadRawPos + 3, 1)));
 
-        if (f.Data.Length > 0)
+        if (f.Service == 0x85)
         {
-            var value = Dlt698Framing.DecodeValue(oi, f.Data);
-            string unit = string.IsNullOrWhiteSpace(obj?.Unit) ? string.Empty : $" {obj.Unit}";
-            b.Add("数据值", value + unit, "按对象定义解码（定点数 / BCD 时间）", 2);
+            int choicePos = oadRawPos + 4;
+            byte choice = frame[choicePos];
+            if (choice == 0x01)
+            {
+                b.Add("Get-Result", "01 数据", "Get-Result CHOICE：01H 表示后面跟 A-XDR Data", raw: Hx(frame.AsSpan(choicePos, 1)));
+            }
+            else
+            {
+                b.Add("Get-Result", "00 错误信息", "Get-Result CHOICE：00H 表示后面跟 1 字节 DAR", raw: Hx(frame.AsSpan(choicePos, 1)));
+                b.Add("DAR", $"{f.Dar} {f.DarText}", "数据访问结果枚举（表 34），0 表示成功", raw: Hx(frame.AsSpan(choicePos + 1, 1)));
+            }
         }
-        if (f.Abnormal)
-            b.Add("异常标志", "1", "控制码 D6=1，本帧为异常应答", 2);
+        else if (f.Service == 0x86)
+        {
+            int darPos = oadRawPos + 4;
+            b.Add("DAR", $"{f.Dar} {f.DarText}", "SET 执行结果 DAR（表 34），0 表示成功", raw: Hx(frame.AsSpan(darPos, 1)));
+        }
 
-        int csAt = 3 + length;
-        b.Add("校验和 CS", $"0x{frame[csAt]:X2}", "从 68 起累加至 DATA 末尾（模 256），校验通过",
-            raw: Hx(frame.AsSpan(csAt, 1)));
-        b.Add("结束符", "16", "帧结束", raw: Hx(frame.AsSpan(csAt + 1, 1)));
+        b.Add("数据 DATA", f.Data.Length == 0 ? "（无）" : Convert.ToHexString(f.Data),
+            f.Data.Length == 0 ? "本帧无返回数据（请求读取或写入确认）" : $"A-XDR 类型数据（含类型标签），{f.Data.Length} 字节；整数多字节高字节在前",
+            raw: Convert.ToHexString(f.Data));
+        if (f.Data.Length > 0 && Dlt698Framing.TryDecodeValue(oi, f.Data, out var value))
+        {
+            string unit = string.IsNullOrWhiteSpace(obj?.Unit) ? string.Empty : $" {obj.Unit}";
+            b.Add("数据值", value + unit, "按 A-XDR 类型标签与对象换算（10^-Decimals）解码", 2);
+        }
+        b.Add("可选信息域", f.TimeTagPresent ? "含非零时间标签" : "00H 占位（无）",
+            "TimeTag / FollowReport 可选字段以 00H 表示不存在（模拟器不生成非零时间标签）");
+        b.Add("帧校验 FCS", $"0x{(frame[fcsPos] | (frame[fcsPos + 1] << 8)):X4}",
+            "CRC-16/X-25，覆盖除 68H、16H 与 FCS 自身之外的整帧全部字节（含 HCS），低字节在前，校验通过",
+            raw: Hx(frame.AsSpan(fcsPos, 2)));
+        b.Add("结束符", "16", "帧结束字符 16H", raw: Hx(frame.AsSpan(frame.Length - 1, 1)));
 
-        return ParserResult.Success(
-            $"698 {f.FunctionName} · OAD {f.OadText} · {Dlt698Framing.NameOf(oi)}", b.Fields);
+        string summary = f.Oad.Length == 4
+            ? $"698 {f.FunctionName} · PIID {f.Piid:X2} · OAD {f.OadText} · {Dlt698Framing.NameOf(oi)}"
+            : $"698 {f.FunctionName} · PIID {f.Piid:X2}";
+        return ParserResult.Success(summary, b.Fields);
     }
 
     // ---------------------------------------------------------------- Modbus
@@ -863,7 +937,7 @@ public static class ProtocolFrameParser
     }
 
     private static string SampleDlt698() =>
-        Hex(Dlt698Framing.Build("0001", 0x01, Dlt698Framing.BuildOad(0x0001)));
+        Hex(Dlt698Framing.BuildRequest("02", 0x01, Dlt698Service.GetRequest, 1, Dlt698Framing.BuildOad(0x2000)));
 
     private static string SampleModbusRtu()
     {

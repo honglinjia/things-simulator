@@ -23,7 +23,7 @@ public partial class Dlt698MasterViewModel : SessionTabViewModel
     private bool _autoPoll = true;
     private int _responseTimeoutMs = 1500;
     private bool _autoReconnect = true;
-    private int _oi = 0x0001;
+    private string _oiHex = "2000";
     private string _writeValue = "12345.67";
 
     public Dlt698MasterViewModel(IProtocolSession session)
@@ -37,7 +37,7 @@ public partial class Dlt698MasterViewModel : SessionTabViewModel
         _clientAddress = cfg.ClientAddress; _logicAddress = cfg.LogicAddress;
         _pollIntervalMs = cfg.PollIntervalMs; _autoPoll = cfg.AutoPoll;
         _responseTimeoutMs = cfg.ResponseTimeoutMs; _autoReconnect = cfg.AutoReconnect;
-        if (Points.Count > 0) { _oi = Points[0].IoA; _writeValue = Points[0].Value; }
+        if (Points.Count > 0) { _oiHex = Points[0].IoA.ToString("X4", System.Globalization.CultureInfo.InvariantCulture); _writeValue = Points[0].Value; }
     }
 
     private IDlt698MasterSession Master => (IDlt698MasterSession)Session;
@@ -60,9 +60,18 @@ public partial class Dlt698MasterViewModel : SessionTabViewModel
     public int ResponseTimeoutMs { get => _responseTimeoutMs; set => SetProperty(ref _responseTimeoutMs, value); }
     public bool AutoReconnect { get => _autoReconnect; set => SetProperty(ref _autoReconnect, value); }
 
-    /// <summary>对象标识 OI：点表 IoA 与 OI 一致，以十六进制输入/显示。</summary>
-    public int Oi { get => _oi; set => SetProperty(ref _oi, value); }
+    /// <summary>对象标识 OI：点表 IoA 与 OI 一致，界面统一以四位十六进制输入/显示（如 2000 或 0x2000）。</summary>
+    public string OiHex { get => _oiHex; set => SetProperty(ref _oiHex, value); }
     public string WriteValue { get => _writeValue; set => SetProperty(ref _writeValue, value); }
+
+    private bool TryParseOiHex(out int oi)
+    {
+        string text = (_oiHex ?? string.Empty).Trim();
+        if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) text = text[2..];
+        bool ok = int.TryParse(text, System.Globalization.NumberStyles.HexNumber,
+            System.Globalization.CultureInfo.InvariantCulture, out oi) && oi is >= 0 and <= 0xFFFF;
+        return ok;
+    }
 
     [RelayCommand]
     private async Task ReadAll()
@@ -74,14 +83,16 @@ public partial class Dlt698MasterViewModel : SessionTabViewModel
     [RelayCommand]
     private async Task ReadObject()
     {
-        try { await Master.ReadObjectAsync(Oi); }
+        if (!TryParseOiHex(out int oi)) { Report("OI 请输入 0000~FFFF 的十六进制数（如 2000 或 0x2000）"); return; }
+        try { await Master.ReadObjectAsync(oi); }
         catch (Exception ex) { Report(ex.Message); }
     }
 
     [RelayCommand]
     private async Task WriteObject()
     {
-        try { await Master.WriteObjectAsync(Oi, WriteValue); }
+        if (!TryParseOiHex(out int oi)) { Report("OI 请输入 0000~FFFF 的十六进制数（如 2000 或 0x2000）"); return; }
+        try { await Master.WriteObjectAsync(oi, WriteValue); }
         catch (Exception ex) { Report(ex.Message); }
     }
 
@@ -96,7 +107,7 @@ public partial class Dlt698MasterViewModel : SessionTabViewModel
     private void Pick(PointItem? point)
     {
         if (point is null) return;
-        Oi = point.IoA;
+        OiHex = point.IoA.ToString("X4", System.Globalization.CultureInfo.InvariantCulture);
         WriteValue = point.Value;
     }
 

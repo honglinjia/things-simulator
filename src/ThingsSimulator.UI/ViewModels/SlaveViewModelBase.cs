@@ -51,14 +51,23 @@ public abstract partial class SlaveViewModelBase : SessionTabViewModel
         catch (Exception ex) { Report(ex.Message); }
     }
 
+    protected virtual int ResolveNewIoA() => NewIoA;
+
+    protected virtual void SyncNewIoAAfterAdd(int addedIoA)
+    {
+        NewIoA = addedIoA;
+        while (Points.Any(p => p.IoA == NewIoA)) NewIoA++;
+    }
+
     [RelayCommand]
     private void AddPoint()
     {
         try
         {
-            Slave.AddPoint(NewIoA, NewName, NewValue, NewKind);
-            Report($"已添加点位 IOA={NewIoA}");
-            while (Points.Any(p => p.IoA == NewIoA)) NewIoA++;
+            int ioa = ResolveNewIoA();
+            Slave.AddPoint(ioa, NewName, NewValue, NewKind);
+            Report($"已添加点位 IOA={ioa}");
+            SyncNewIoAAfterAdd(ioa);
         }
         catch (Exception ex) { Report(ex.Message); }
     }

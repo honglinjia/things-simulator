@@ -118,7 +118,7 @@
                         </StackPanel>
                         <Border Classes="subcard"><StackPanel Spacing="8">
                             <TextBlock Text="对象标识 OI（十六进制）" Classes="field-label"/>
-                            <TextBox Text="{Binding Oi}" FontFamily="Consolas"/>
+                            <TextBox Text="{Binding OiHex}" FontFamily="Consolas"/>
                             <TextBlock Text="写入值" Classes="field-label"/>
                             <TextBox Text="{Binding WriteValue}"/>
                             <TextBlock Text="双击左侧点位可自动填入 OI 与当前值" Classes="dim" TextWrapping="Wrap"/>

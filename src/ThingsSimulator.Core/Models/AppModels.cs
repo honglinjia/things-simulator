@@ -455,6 +455,9 @@ public sealed class Dlt698Config : SessionConfig
     public int ResponseTimeoutMs { get; set; } = 1500;
     public bool AutoReconnect { get; set; } = true;
 
+    /// <summary>重连首次退避间隔（毫秒），之后指数翻倍，上限 30 秒。</summary>
+    public int ReconnectDelayMs { get; set; } = 1000;
+
     // ---- 从站模拟 ----
     public bool SimEnabled { get; set; } = true;
     public int TickMs { get; set; } = 1000;

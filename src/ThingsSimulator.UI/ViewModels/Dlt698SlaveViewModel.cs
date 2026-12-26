@@ -20,6 +20,7 @@ public sealed class Dlt698SlaveViewModel : SlaveViewModelBase
     private bool _simEnabled = true;
     private int _tickMs = 1000;
     private int _responseDelayMs = 0;
+    private string _newOiHex = "2002";
 
     public Dlt698SlaveViewModel(IProtocolSession session)
         : base(session, "DL/T 698.45 从站", "DL/T 698.45 · 采集终端对象模拟")
@@ -48,6 +49,26 @@ public sealed class Dlt698SlaveViewModel : SlaveViewModelBase
     public bool SimEnabled { get => _simEnabled; set => SetProperty(ref _simEnabled, value); }
     public int TickMs { get => _tickMs; set => SetProperty(ref _tickMs, value); }
     public int ResponseDelayMs { get => _responseDelayMs; set => SetProperty(ref _responseDelayMs, value); }
+
+    /// <summary>新增点位的对象标识 OI，按十六进制字符串输入/显示（如 2002 或 0x2002）。</summary>
+    public string NewOiHex { get => _newOiHex; set => SetProperty(ref _newOiHex, value); }
+
+    protected override int ResolveNewIoA()
+    {
+        string text = (NewOiHex ?? string.Empty).Trim();
+        if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) text = text[2..];
+        if (int.TryParse(text, System.Globalization.NumberStyles.HexNumber,
+                System.Globalization.CultureInfo.InvariantCulture, out int oi) && oi is >= 0 and <= 0xFFFF)
+            return oi;
+        throw new FormatException("OI 请输入 0000~FFFF 的十六进制数（如 2002 或 0x2002）");
+    }
+
+    protected override void SyncNewIoAAfterAdd(int addedIoA)
+    {
+        int next = addedIoA + 1;
+        while (next <= 0xFFFF && Points.Any(p => p.IoA == next)) next++;
+        NewOiHex = (next & 0xFFFF).ToString("X4", System.Globalization.CultureInfo.InvariantCulture);
+    }
 
     protected override void ApplyConfig()
     {

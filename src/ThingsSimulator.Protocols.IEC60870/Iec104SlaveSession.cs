@@ -4,9 +4,17 @@ using ThingsSimulator.Protocols.Abstractions;
 
 namespace ThingsSimulator.Protocols.IEC60870;
 
-/// <summary>IEC 60870-5-104 从站（TCP 服务端 + 点位模拟器，自研栈）。</summary>
+/// <summary>
+/// IEC 60870-5-104 从站（TCP 服务端 + 点位模拟器，自研栈）。
+/// 对短时间窗内主站重发的同一条遥控/设点命令做去重：只执行一次，仍回 ACT_CON，
+/// 避免链路抖动或重连后的重复下发造成二次动作。
+/// </summary>
 public sealed class Iec104SlaveSession : IecSessionBase, ISlaveSession
 {
+    /// <summary>命令去重时间窗（毫秒）：相同类型/公共地址/对象/数据的命令在此窗口内只执行一次。</summary>
+    public const int CommandDedupWindowMs = 3_000;
+
+    private readonly Dictionary<string, long> _recentCommands = new();
     private Iec104Server? _server;
     private bool _running;
     private Task? _simTask;
@@ -62,6 +70,7 @@ public sealed class Iec104SlaveSession : IecSessionBase, ISlaveSession
     public override Task StopAsync()
     {
         _running = false;
+        lock (_recentCommands) _recentCommands.Clear();
         try { _server?.Dispose(); } catch { }
         _server = null;
         _simTask = null;
@@ -174,6 +183,13 @@ public sealed class Iec104SlaveSession : IecSessionBase, ISlaveSession
     private void HandleCommand(Iec104Link link, IecAsdu asdu, byte[] raw)
     {
         Log(FrameDirection.Rx, $"命令 ASDU {asdu.TypeId} · COT={(byte)asdu.Cot}", raw);
+        string signature = CommandSignature(asdu);
+        if (IsDuplicateCommand(signature))
+        {
+            Notify($"重复命令已去重（{asdu.TypeId} · CA={asdu.Ca}），不重复执行，仅回 ACT_CON");
+            SendActivationConfirm(link, asdu);
+            return;
+        }
         bool handled = false;
         foreach (var obj in asdu.Objects)
         {
@@ -191,12 +207,41 @@ public sealed class Iec104SlaveSession : IecSessionBase, ISlaveSession
             CommandReceived?.Invoke(this, new CommandReceived(obj.IoA, kind, val, DateTime.Now));
             handled = true;
         }
-        if (handled)
+        if (handled) SendActivationConfirm(link, asdu);
+    }
+
+    private void SendActivationConfirm(Iec104Link link, IecAsdu asdu)
+    {
+        var ack = new IecAsdu(asdu.TypeId, IecCot.ACTIVATION_CON,
+            AppParams, Cfg.CommonAddress, (byte)Cfg.SourceAddress);
+        foreach (var obj in asdu.Objects) ack.Add(obj.IoA, obj.Data);
+        link.SendAsdu(ack);
+    }
+
+    private static string CommandSignature(IecAsdu asdu)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append((byte)asdu.TypeId).Append(':').Append(asdu.Ca);
+        foreach (var obj in asdu.Objects)
         {
-            var ack = new IecAsdu(asdu.TypeId, IecCot.ACTIVATION_CON,
-                AppParams, Cfg.CommonAddress, (byte)Cfg.SourceAddress);
-            foreach (var obj in asdu.Objects) ack.Add(obj.IoA, obj.Data);
-            link.SendAsdu(ack);
+            sb.Append('|').Append(obj.IoA).Append(':').Append(Convert.ToHexString(obj.Data));
+        }
+        return sb.ToString();
+    }
+
+    private bool IsDuplicateCommand(string signature)
+    {
+        long now = DateTime.UtcNow.Ticks;
+        lock (_recentCommands)
+        {
+            foreach (var key in _recentCommands
+                         .Where(kv => TimeSpan.FromTicks(now - kv.Value).TotalMilliseconds > CommandDedupWindowMs)
+                         .Select(kv => kv.Key).ToList())
+                _recentCommands.Remove(key);
+            if (_recentCommands.ContainsKey(signature)) return true;
+            if (_recentCommands.Count >= 256) _recentCommands.Clear();
+            _recentCommands[signature] = now;
+            return false;
         }
     }
 

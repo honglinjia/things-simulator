@@ -112,7 +112,7 @@
                             <TextBlock Text="新增点位" Classes="h2" VerticalAlignment="Center"/>
                         </StackPanel>
                         <Border Classes="subcard"><StackPanel Spacing="8">
-                            <TextBlock Text="OI（十六进制）" Classes="field-label"/><TextBox Text="{Binding NewIoA}"/>
+                            <TextBlock Text="OI（十六进制）" Classes="field-label"/><TextBox Text="{Binding NewOiHex}"/>
                             <TextBlock Text="名称" Classes="field-label"/><TextBox Text="{Binding NewName}"/>
                             <TextBlock Text="初值" Classes="field-label"/><TextBox Text="{Binding NewValue}"/>
                             <TextBlock Text="类型" Classes="field-label"/>

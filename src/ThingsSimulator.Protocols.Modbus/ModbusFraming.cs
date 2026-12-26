@@ -109,7 +109,7 @@ internal static class ModbusFraming
         {
             if (buffer.Length < 6) return false;
             length = MbapLength(buffer);
-            return length is >= 8 and <= 260;
+            return length is >= 8 and <= 260 && buffer.Length >= length;
         }
 
         if (buffer.Length < 2) return false;

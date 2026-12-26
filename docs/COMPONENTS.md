@@ -106,7 +106,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | 文件 | 说明 |
 | --- | --- |
 | `Iec60870Plugin.cs` | `Iec104Plugin` / `Iec101Plugin` 各声明主/从两个变体并创建对应会话；共用默认配置与会话分发逻辑 |
-| `Dlt698Plugin.cs` | 声明主/从两个变体；`Dlt698Framing` 提供 OAD 编解码、定点/BCD 值解码与 CS 校验，`Dlt698SessionBase` 管理点表与帧日志 |
+| `Dlt698Plugin.cs` | 声明主/从两个变体；`Dlt698Framing` 按 DL/T 698.45-2017 标准帧 `68 L C A(SA描述符+压缩BCD SA+CA) HCS APDU FCS 16` 编解码（HCS=L+C+A、FCS=L+C+A+HCS+APDU 的 CRC-16/X-25，控制域 SC 扰码 +33H，APDU 双层 CHOICE `服务 01 PIID OAD ...` 与末尾可选域 `00`，标准表 34 DAR、附录 E 9 个标准 OI、大端 A-XDR 与 `1C` date_time_s，链路管理 LINK-Request/Response），`Dlt698SessionBase` 管理点表与帧日志；主站支持 PIID/服务/OAD 匹配与指数退避重连，从站按 (CA, PIID, 服务, OAD, DATA) 做 5 s 去重缓存 |
 | `Iec102103Plugin.cs` | 声明 IEC 102 与 IEC 103 各主/从共 4 个变体；DL/T 719/667 在 `Protocols.Dlt` 中独立声明 |
 | `IecSessionBase.cs` | 101/104 公共部分：点表快照、事件转发、报文日志、状态机、通知文案 |
 | `Ft12SessionBase.cs` | 102/103 公共部分：FT1.2 链路建立、点表快照、日志转发；按配置类型分发专用默认点表（102 累计量 / 103 FUN/INF 保护测控） |

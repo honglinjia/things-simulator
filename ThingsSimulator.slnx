@@ -9,4 +9,7 @@
     <Project Path="src/ThingsSimulator.Protocols.Dlt/ThingsSimulator.Protocols.Dlt.csproj" />
     <Project Path="src/ThingsSimulator.UI/ThingsSimulator.UI.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ThingsSimulator.Tests/ThingsSimulator.Tests.csproj" />
+  </Folder>
 </Solution>

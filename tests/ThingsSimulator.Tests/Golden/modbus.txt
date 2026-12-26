@@ -1,0 +1,9 @@
+# Modbus 标准报文（Modbus Application Protocol Specification V1.1b3 示例）
+# TCP: 读保持寄存器 0x006B 起 3 个寄存器
+modbus-tcp-read-req=00 01 00 00 00 06 01 03 00 6B 00 03
+modbus-tcp-read-resp=00 01 00 00 00 09 01 03 06 02 2B 00 00 00 64
+modbus-tcp-exception=00 01 00 00 00 03 01 83 02
+# RTU: 同请求/应答/异常（CRC16 多项式 0xA001）
+modbus-rtu-read-req=01 03 00 6B 00 03 74 17
+modbus-rtu-read-resp=01 03 06 02 2B 00 00 00 64 05 7A
+modbus-rtu-exception=01 83 02 C0 F1

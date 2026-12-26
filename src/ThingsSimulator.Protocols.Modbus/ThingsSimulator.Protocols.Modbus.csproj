@@ -17,4 +17,8 @@
     <ProjectReference Include="..\ThingsSimulator.Protocols.Abstractions\ThingsSimulator.Protocols.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="ThingsSimulator.Tests" />
+  </ItemGroup>
+
 </Project>
