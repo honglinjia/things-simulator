@@ -13,10 +13,16 @@
     Prerequisites:
         Visual Studio "Desktop development with C++" workload (MSVC linker)
         + Windows 10/11 SDK (um / ucrt import libraries).
-        When the Windows SDK is missing, this script restores
-        Microsoft.Windows.SDK.CPP.x64 from NuGet and links against the MSVC
-        "onecore" import libraries instead - valid output, but installing the
-        real Windows SDK is the cleaner setup.
+    Windows PowerShell 5.1 (built into Windows, command `powershell`) and
+    PowerShell 7 (`pwsh`) both work. If the full MSVC toolset (link.exe/lib.exe)
+    is missing, the script downloads only the official ~26 MB MSVC 14.44
+    toolset package from Microsoft into %LOCALAPPDATA%\ThingsSimulator\msvc-toolchain
+    and links against MSVC "onecore" + NuGet Windows SDK import libraries.
+
+    When the Windows SDK is missing, this script restores
+    Microsoft.Windows.SDK.CPP.x64 from NuGet and links against the MSVC
+    "onecore" import libraries instead - valid output, but installing the
+    real Windows SDK is the cleaner setup.
 #>
 [CmdletBinding()]
 param(
@@ -102,6 +108,61 @@ function Ensure-SdkLibPackage([string]$arch) {
     return $existing.FullName
 }
 
+function Find-OneCoreLibs([string]$arch) {
+    $vs = Find-VsInstall
+    $roots = @()
+    if ($vs) { $roots += (Join-Path $vs 'VC\Tools\MSVC') }
+    foreach ($r in $roots) {
+        if (-not (Test-Path $r)) { continue }
+        $vers = Get-ChildItem $r -Directory | Sort-Object Name -Descending
+        foreach ($v in $vers) {
+            $dir = Join-Path $v.FullName "lib\onecore\$arch"
+            if (Test-Path (Join-Path $dir 'msvcrt.lib')) { return $dir }
+        }
+    }
+    return $null
+}
+
+function Ensure-PortableMsvcToolset {
+    # Official MSVC 14.44.35207 x64 host toolset payload from VS 17.14 release manifest.
+    # Only ~26 MB; no admin rights or Visual Studio modification required.
+    $url = 'https://download.visualstudio.microsoft.com/download/pr/68398668-2749-47a9-a7be-0f777acfa4bf/fb0eb9097fcac86ae264917fa543aecb6ab88c6656f29d912de56bfde802c541/Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix'
+    $expectedSha = 'fb0eb9097fcac86ae264917fa543aecb6ab88c6656f29d912de56bfde802c541'
+    $cacheRoot = Join-Path $env:LOCALAPPDATA 'ThingsSimulator\msvc-toolchain'
+    $existing = Get-ChildItem $cacheRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName 'bin\Hostx64\x64\link.exe') } |
+        Sort-Object Name -Descending | Select-Object -First 1
+    if (-not $existing) {
+        Write-Host '[aot] MSVC link.exe missing; downloading official 26 MB MSVC 14.44 toolset to local cache ...'
+        New-Item -ItemType Directory -Path $cacheRoot -Force | Out-Null
+        $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('msvc-toolset-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $tmp | Out-Null
+        try {
+            $vsix = Join-Path $tmp 'toolset.vsix'
+            $zip = Join-Path $tmp 'toolset.zip'
+            # Direct connection without system/local proxy (proxy may hijack or block VS CDN)
+            $wc = New-Object System.Net.WebClient
+            $wc.Proxy = $null
+            $wc.DownloadFile($url, $vsix)
+            $wc.Dispose()
+            $hash = (Get-FileHash -Path $vsix -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne $expectedSha) { throw "MSVC toolset download SHA256 mismatch: $hash" }
+            Copy-Item $vsix $zip -Force
+            Expand-Archive -Path $zip -DestinationPath $tmp\expanded -Force
+            $vcDir = Get-ChildItem (Join-Path $tmp 'expanded\Contents\VC\Tools\MSVC') -Directory | Select-Object -First 1
+            if (-not $vcDir) { throw 'downloaded toolset package has unexpected layout' }
+            $dest = Join-Path $cacheRoot $vcDir.Name
+            if (Test-Path $dest) { Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue }
+            Move-Item $vcDir.FullName $dest
+            $existing = Get-Item $dest
+        } finally {
+            Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+    $bin = Join-Path $existing.FullName 'bin\Hostx64\x64'
+    return @{ Root = $existing.FullName; Bin = $bin; Link = (Join-Path $bin 'link.exe'); Lib = (Join-Path $bin 'lib.exe') }
+}
+
 Write-Host "[aot] project : $proj"
 Write-Host "[aot] output  : $Output"
 Write-Host "[aot] config  : $Configuration / $Runtime"
@@ -110,26 +171,47 @@ $arch = if ($Runtime -like '*arm64*') { 'arm64' } elseif ($Runtime -like '*x86*'
 $publishArgs = @('publish', $proj, '-c', $Configuration, '-r', $Runtime, '-o', $Output, '--nologo')
 
 $sdkLibs = Find-WindowsSdkLibs $arch
+$vs = Find-VsInstall
+$msvc = Find-MsvcTools $vs
 
-if ($sdkLibs) {
-    Write-Host '[aot] Windows SDK found, using standard toolchain'
+if ($sdkLibs -and $msvc) {
+    Write-Host '[aot] Windows SDK and MSVC toolchain found, using standard toolchain'
     & dotnet @publishArgs
 } else {
-    $vs = Find-VsInstall
-    $msvc = Find-MsvcTools $vs
-    if (-not $msvc) { throw 'MSVC linker not found. Install Visual Studio "Desktop development with C++".' }
+    $linkExe = $null; $libExe = $null; $msvcBin = $null
+    $onecoreDirs = @()
+    if ($msvc) {
+        $linkExe = Join-Path $msvc 'bin\Hostx64\x64\link.exe'
+        $libExe = Join-Path $msvc 'bin\Hostx64\x64\lib.exe'
+        $msvcBin = Join-Path $msvc 'bin\Hostx64\x64'
+        $oc = Join-Path $msvc "lib\onecore\$arch"
+        if (Test-Path $oc) { $onecoreDirs += $oc }
+    } else {
+        $pt = Ensure-PortableMsvcToolset
+        $linkExe = $pt.Link; $libExe = $pt.Lib; $msvcBin = $pt.Bin
+    }
 
-    Write-Host '[aot] Windows SDK missing, falling back to NuGet SDK libs + MSVC onecore libs'
-    $pkg = Ensure-SdkLibPackage $arch
-    $ucrt = Join-Path $pkg "c\ucrt\$arch"
-    $um = Join-Path $pkg "c\um\$arch"
-    $onecore = Join-Path $msvc "lib\onecore\$arch"
-    if (-not (Test-Path $onecore)) { $onecore = Join-Path $msvc "lib\$arch" }
+    Write-Host '[aot] using fallback toolchain (portable/existing MSVC link.exe + NuGet Windows SDK libs)'
+    $onecoreShared = Find-OneCoreLibs $arch
+    if ($onecoreShared -and ($onecoreDirs -notcontains $onecoreShared)) { $onecoreDirs = @($onecoreShared) + $onecoreDirs }
+    if ($onecoreDirs.Count -eq 0) {
+        throw 'MSVC CRT libraries (lib/onecore/x64) not found in Visual Studio installation.'
+    }
 
-    $env:LIB = "$ucrt;$um;$onecore"
+    if ($sdkLibs) {
+        $libPaths = ($onecoreDirs + $sdkLibs)
+    } else {
+        $pkg = Ensure-SdkLibPackage $arch
+        $ucrt = Join-Path $pkg "c\ucrt\$arch"
+        $um = Join-Path $pkg "c\um\$arch"
+        $libPaths = ($onecoreDirs + @($ucrt, $um))
+    }
+
+    $env:LIB = ($libPaths -join ';')
+    $env:PATH = "$msvcBin;$env:PATH"
     $publishArgs += '-p:IlcUseEnvironmentalTools=true'
-    $publishArgs += ('-p:CppLinker=' + (Join-Path $msvc 'bin\Hostx64\x64\link.exe'))
-    $publishArgs += ('-p:CppLibCreator=' + (Join-Path $msvc 'bin\Hostx64\x64\lib.exe'))
+    $publishArgs += ('-p:CppLinker=' + $linkExe)
+    $publishArgs += ('-p:CppLibCreator=' + $libExe)
     & dotnet @publishArgs
 }
 

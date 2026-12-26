@@ -203,7 +203,7 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 
 | 文件 | 说明 |
 | --- | --- |
-| `tools/publish-aot.ps1` | AOT 发布脚本。自动探测本机 MSVC / Windows SDK 工具链；若 VS 未安装 Windows SDK，则回退使用 NuGet 的 `Microsoft.Windows.SDK.CPP.x64` + MSVC `lib/onecore/x64`，并注入 `LIB` 与 `IlcUseEnvironmentalTools` / `CppLinker` / `CppLibCreator` 参数 |
+| `tools/publish-aot.ps1` | AOT 发布脚本（兼容 Windows PowerShell 5.1 与 PowerShell 7）。自动探测本机 MSVC / Windows SDK 工具链；若缺 `link.exe` 会自动从微软官方下载 26 MB MSVC 14.44 工具链缓存到 `%LOCALAPPDATA%`，若缺 Windows SDK 则回退使用 NuGet 的 `Microsoft.Windows.SDK.CPP.x64` + MSVC `lib/onecore/x64`，并注入 `LIB` 与 `IlcUseEnvironmentalTools` / `CppLinker` / `CppLibCreator` 参数 |
 | `ThingsSimulator.slnx` | 新版解决方案文件（XML 格式），聚合 8 个项目 |
 
 ## 5. 插件注册的三处改动点
@@ -264,7 +264,7 @@ dotnet build ThingsSimulator.slnx -c Debug
 dotnet run --project src/ThingsSimulator.App
 
 # AOT 发布（产物落在 publish/win-x64）
-pwsh tools/publish-aot.ps1
+powershell -ExecutionPolicy Bypass -File tools\publish-aot.ps1
 ```
 
 AOT 发布后的典型产物：`ThingsSimulator.exe`（约 26 MB）+ `libSkiaSharp.dll` +

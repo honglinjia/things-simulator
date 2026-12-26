@@ -225,9 +225,13 @@ Modbus TCP、Modbus RTU（需虚拟串口对）、裸串口同理，先起从站
 
 ## AOT 发布
 
+使用 Windows 自带的 Windows PowerShell 5.1 即可（若已装 PowerShell 7，也可将 `powershell` 换成 `pwsh`）：
+
 ```powershell
-pwsh tools/publish-aot.ps1
+powershell -ExecutionPolicy Bypass -File tools\publish-aot.ps1
 ```
+
+脚本优先使用完整安装的 Visual Studio MSVC 工具链与 Windows SDK；若本机缺 `link.exe` 或 Windows SDK，会自动下载微软官方 26 MB MSVC 14.44 工具链到 `%LOCALAPPDATA%\ThingsSimulator\msvc-toolchain` 并用 NuGet 的 `Microsoft.Windows.SDK.CPP.x64` 导入库完成链接（无需管理员权限或改动 VS 安装）。
 
 产物在 `publish/win-x64/`，典型组成：
 
