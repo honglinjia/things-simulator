@@ -15,4 +15,6 @@ public interface IModbusMasterSession : IProtocolSession
     Task WriteTypedValueAsync(int address, string engineeringText);
     Task WriteMultipleCoilsAsync(int start, IReadOnlyList<bool> values);
     Task WriteMultipleRegistersAsync(int start, IReadOnlyList<int> values);
+    /// <summary>FC 43 (0x2B) 读设备标识：category 1=基本 2=常规 3=扩展 4=按对象单独读取。</summary>
+    Task<IReadOnlyDictionary<byte, string>> ReadDeviceIdentificationAsync(byte category = 1, byte objectId = 0);
 }

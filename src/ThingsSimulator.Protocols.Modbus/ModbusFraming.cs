@@ -25,8 +25,14 @@ internal static class ModbusFraming
     /// <summary>MBAP 帧总长：6 字节头 + 长度域（含单元标识）。</summary>
     public static int MbapLength(ReadOnlySpan<byte> buffer) => 6 + (buffer[4] << 8 | buffer[5]);
 
-    public static bool IsMbapComplete(ReadOnlySpan<byte> buffer) =>
-        buffer.Length >= 6 && buffer.Length >= MbapLength(buffer);
+    public static bool IsMbapComplete(ReadOnlySpan<byte> buffer)
+    {
+        if (buffer.Length < 6) return false;
+        int lengthField = buffer[4] << 8 | buffer[5];
+        // 长度域 = 单元标识(1) + PDU(1~253)，合法范围 2~254
+        if (lengthField is < 2 or > 254) return false;
+        return buffer.Length >= 6 + lengthField;
+    }
 
     public static (ushort TransactionId, byte UnitId, byte[] Pdu) ParseMbap(ReadOnlySpan<byte> frame)
     {
@@ -119,6 +125,20 @@ internal static class ModbusFraming
         {
             if (buffer.Length < 3) return false;
             length = 5 + buffer[2];
+            return buffer.Length >= length;
+        }
+        if (fc == ModbusDeviceId.Function)
+        {
+            // RTU: [站号][0x2B][0x0E][类别][一致性][后续][下一对象][数量][对象...][CRC×2]
+            if (buffer.Length < 8) return false;
+            int objects = buffer[7];
+            int pos = 8;
+            for (int i = 0; i < objects; i++)
+            {
+                if (buffer.Length < pos + 2) return false;
+                pos += 2 + buffer[pos + 1];
+            }
+            length = pos + 2;
             return buffer.Length >= length;
         }
         length = 8;

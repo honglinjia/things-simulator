@@ -62,7 +62,11 @@
                         <TextBlock Text="连接参数" Classes="h2" VerticalAlignment="Center"/>
                         <TextBlock Text="LINK PARAMETERS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="2" Text="MBAP / RTU CRC16；RTU 的「TCP」为裸 RTU 帧走 TCP 透传" Classes="dim" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="MBAP / RTU CRC16；RTU 的「TCP」为裸 RTU 帧走 TCP 透传" Classes="dim" VerticalAlignment="Center"/>
+                        <Button Content="刷新串口" Command="{Binding RefreshSerialPortsCommand}" Padding="10,4" FontSize="11"
+                                ToolTip.Tip="重新枚举本机串口"/>
+                    </StackPanel>
                 </Grid>
 
                 <Border Height="1" Background="#132234"/>
@@ -90,7 +94,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="5" Spacing="5">
                         <TextBlock Text="串口" Classes="field-label"/>
-                        <TextBox Text="{Binding SerialPort}"/>
+                        <ComboBox ItemsSource="{Binding SerialPorts}" SelectedItem="{Binding SerialPort}" HorizontalAlignment="Stretch"/>
                     </StackPanel>
                     <StackPanel Grid.Column="6" Spacing="5">
                         <TextBlock Text="波特率" Classes="field-label"/>
@@ -111,12 +115,26 @@
                         <TextBlock Text="停止位" Classes="field-label"/>
                         <TextBox Text="{Binding StopBits}"/>
                     </StackPanel>
-                    <Border Grid.Column="2" Grid.ColumnSpan="2" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                    <Border Grid.Column="2" Classes="subcard" Padding="8,4" VerticalAlignment="Bottom">
                         <CheckBox Content="自动轮询读取" IsChecked="{Binding AutoPoll}" Foreground="{DynamicResource TextPrimary}"/>
                     </Border>
-                    <Border Grid.Column="4" Grid.ColumnSpan="2" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                    <Border Grid.Column="3" Classes="subcard" Padding="8,4" VerticalAlignment="Bottom">
                         <CheckBox Content="断线自动重连" IsChecked="{Binding AutoReconnect}" Foreground="{DynamicResource TextPrimary}"/>
                     </Border>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                        <TextBlock Text="串口流控" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding Handshakes}" SelectedItem="{Binding Handshake}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <Border Grid.Column="5" Classes="subcard" Padding="8,4" VerticalAlignment="Bottom">
+                        <CheckBox Content="RTS" IsChecked="{Binding RtsEnable}" Foreground="{DynamicResource TextPrimary}"
+                                  ToolTip.Tip="Handshake=None 时生效，部分 USB-485 靠 RTS 切换收发方向"/>
+                    </Border>
+                    <Border Grid.Column="6" Classes="subcard" Padding="8,4" VerticalAlignment="Bottom">
+                        <CheckBox Content="DTR" IsChecked="{Binding DtrEnable}" Foreground="{DynamicResource TextPrimary}"
+                                  ToolTip.Tip="Handshake=None 时生效"/>
+                    </Border>
+                    <TextBlock Grid.Column="7" Text="RTS / DTR 仅在流控 None 时生效" Classes="dim"
+                               VerticalAlignment="Center" TextWrapping="Wrap"/>
                 </Grid>
 
                 <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="14">
@@ -169,9 +187,11 @@
                         <TextBlock Text="小数位" Classes="field-label"/>
                         <TextBox Text="{Binding Decimals}"/>
                     </StackPanel>
-                    <Border Grid.Column="5" Grid.ColumnSpan="3" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
-                        <CheckBox Content="使用 1-based 参考地址（如 40001）" IsChecked="{Binding OneBasedAddress}"
-                                  Foreground="{DynamicResource TextPrimary}"/>
+                    <Border Grid.Column="5" Classes="subcard" Padding="6,4" VerticalAlignment="Bottom"
+                            ToolTip.Tip="使用 1-based 参考地址（如 40001）读写与解析点位，换算规则见下方提示">
+                        <CheckBox IsChecked="{Binding OneBasedAddress}" Foreground="{DynamicResource TextPrimary}">
+                            <TextBlock Text="使用 1-based 参考地址（如 40001）" TextWrapping="Wrap"/>
+                        </CheckBox>
                     </Border>
                 </Grid>
                 <TextBlock Text="{Binding AddressModeHint}" Classes="dim" TextWrapping="Wrap"/>
@@ -235,6 +255,8 @@
                                 <Button Content="03 读保持寄存器" Command="{Binding ReadHoldingCommand}" Margin="0,5,5,0" HorizontalAlignment="Stretch"/>
                                 <Button Content="04 读输入寄存器" Command="{Binding ReadInputRegsCommand}" Margin="5,5,0,0" HorizontalAlignment="Stretch"/>
                             </UniformGrid>
+                            <Button Content="43 读设备标识 (0x2B)" Command="{Binding ReadDeviceIdCommand}" HorizontalAlignment="Stretch"
+                                    ToolTip.Tip="FC43 / MEI 0x0E 读取从站 0x00 厂商名称 / 0x01 产品代码 / 0x02 版本"/>
                         </StackPanel></Border>
 
                         <Border Classes="subcard"><StackPanel Spacing="6">

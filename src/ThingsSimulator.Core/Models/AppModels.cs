@@ -389,6 +389,35 @@ public sealed class ModbusConfig : SessionConfig
     public int ResponseDelayMs { get; set; } = 0;
     /// <summary>读取未定义地址时返回异常 02（默认 false，保持模拟器「返回 0」惯例）。</summary>
     public bool UndefinedAddressException { get; set; }
+
+    // ---- 从站异常注入 / 站号策略（第三批） ----
+    /// <summary>异常码注入：0=关闭；-1=随机异常码（01/02/03/04/06）；1/2/3/4/6=指定异常码。</summary>
+    public int ExceptionInjectCode { get; set; }
+    /// <summary>异常码注入触发概率（0~100，默认 100）。</summary>
+    public int ExceptionInjectPercent { get; set; } = 100;
+    /// <summary>无应答/丢包概率（0~100）：按概率不回应答帧，用于测试主站超时与重试。</summary>
+    public int DropResponsePercent { get; set; }
+    /// <summary>RTU 从站应答 CRC 错误注入：翻转校验字节，测试主站校验拦截。</summary>
+    public bool CorruptRtuCrc { get; set; }
+    /// <summary>忽略站号：任意站号请求都按本站点表应答（应答回显请求站号）；默认 false。</summary>
+    public bool IgnoreUnitId { get; set; }
+    /// <summary>多站号模拟：一台从站同时模拟多个站号，各站号拥有独立点表（1~8 个）。</summary>
+    public bool MultiUnitEnabled { get; set; }
+    /// <summary>多站号列表（逗号分隔，1~247）；未包含主站号时自动补入。</summary>
+    public string MultiUnitList { get; set; } = "1,2,3";
+
+    // ---- 从站设备标识（FC 43 / 0x2B） ----
+    public string DeviceVendorName { get; set; } = "ThingsSimulator";
+    public string DeviceProductCode { get; set; } = "TS-MB";
+    public string DeviceRevision { get; set; } = "1.0";
+
+    // ---- 串口流控（RTU 物理串口） ----
+    /// <summary>串口流控：None / XOnXOff / RequestToSend。</summary>
+    public string Handshake { get; set; } = "None";
+    /// <summary>RTS 使能（Handshake=None 时生效，部分 USB-485 靠 RTS 切换收发方向）。</summary>
+    public bool RtsEnable { get; set; }
+    /// <summary>DTR 使能（Handshake=None 时生效）。</summary>
+    public bool DtrEnable { get; set; }
 }
 
 /// <summary>裸串口（自定义文本帧）会话配置。TCP 虚拟串口与物理串口两种链路。</summary>

@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using NModbus;
+using NModbus.Data;
 using ThingsSimulator.Core.Models;
 using ThingsSimulator.Protocols.Abstractions;
 
@@ -63,6 +64,8 @@ public abstract class ModbusMasterSessionBase : ModbusSessionBase, IModbusMaster
         transport.ReadTimeout = Math.Clamp(Cfg.ReadTimeoutMs, 100, 60000);
         transport.WriteTimeout = Math.Clamp(Cfg.WriteTimeoutMs, 100, 60000);
         transport.WaitToRetryMilliseconds = Math.Clamp(Cfg.WaitToRetryMs, 0, 10000);
+        // NModbus 默认对异常码 06（从站设备忙）无限重试；改为受重试次数约束，避免主站卡死
+        transport.SlaveBusyUsesRetryCount = true;
     }
 
     /// <summary>链路层异常（非从站异常/超时）时由子类决定是否触发自动重连。</summary>
@@ -237,6 +240,25 @@ public abstract class ModbusMasterSessionBase : ModbusSessionBase, IModbusMaster
         catch (Exception ex) { Fail(label, ex); }
     }
 
+    public async Task<IReadOnlyDictionary<byte, string>> ReadDeviceIdentificationAsync(byte category = 1, byte objectId = 0)
+    {
+        const string label = "43 读设备标识";
+        var idCategory = (DeviceIdCategory)Math.Clamp(category, (byte)1, (byte)4);
+        try
+        {
+            var map = await Require().ReadDeviceIdentificationAsync(UnitId, idCategory, objectId);
+            var text = string.Join("；", map.OrderBy(kv => kv.Key)
+                .Select(kv => $"{ModbusDeviceId.ObjectName(kv.Key)}={kv.Value}"));
+            Notify($"{label} 成功：{text}");
+            return map;
+        }
+        catch (Exception ex)
+        {
+            Fail(label, ex);
+            return new Dictionary<byte, string>();
+        }
+    }
+
     // ---------------------------------------------------------------- 应答落点
 
     private void ApplyBits(MbArea area, int start, bool[] bits)
@@ -322,16 +344,34 @@ public abstract class ModbusMasterSessionBase : ModbusSessionBase, IModbusMaster
     private void Fail(string label, Exception ex)
     {
         Notify($"{label} 失败：{Describe(ex)}");
-        // 从站异常码与应答超时不代表 TCP/串口断开；真正的链路异常交给子类触发重连
-        if (ex is IOException or SocketException or ObjectDisposedException)
+        // 从站异常码、应答超时与应答校验失败不代表链路断开；真正的链路异常交给子类触发重连
+        bool linkBroken = ex is IOException or SocketException or ObjectDisposedException;
+        if (linkBroken && !IsTimeout(ex) && !IsChecksumError(ex))
             OnTransportError(ex);
     }
+
+    /// <summary>
+    /// 识别应答超时：NModbus 在 TCP 读超时时会抛 IOException（内层 SocketException 为 TimedOut），
+    /// 串口/网络也可能直接抛 TimeoutException，需要与真正的断链 IOException 区分。
+    /// </summary>
+    private static bool IsTimeout(Exception ex) =>
+        ex is TimeoutException ||
+        (ex is IOException &&
+         (ex.InnerException is TimeoutException ||
+          ex.InnerException is SocketException { SocketErrorCode: SocketError.TimedOut }));
+
+    /// <summary>NModbus RTU 校验失败（Checksums failed to match）抛的是 IOException，但链路本身仍可用。</summary>
+    private static bool IsChecksumError(Exception ex) =>
+        ex is IOException && ex.Message.Contains("Checksum", StringComparison.OrdinalIgnoreCase);
 
     private static string Describe(Exception ex) => ex switch
     {
         SlaveException slave => $"从站异常响应 {ModbusFraming.ExceptionText(slave.SlaveExceptionCode)}",
         TimeoutException => "应答超时",
+        IOException io when IsTimeout(io) => "应答超时",
+        IOException io when IsChecksumError(io) => $"应答校验失败：{io.Message}",
         IOException io => $"链路异常：{io.Message}",
+        _ when IsTimeout(ex) => "应答超时",
         _ => ex.Message
     };
 

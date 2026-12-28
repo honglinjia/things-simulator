@@ -52,6 +52,10 @@ public partial class ModbusMasterViewModel : SessionTabViewModel
     private double _offset = 0;
     private int _decimals = 2;
     private bool _oneBasedAddress;
+    private string _handshake = "None";
+    private bool _rtsEnable;
+    private bool _dtrEnable;
+    private IReadOnlyList<string> _serialPorts = Array.Empty<string>();
 
     public ModbusMasterViewModel(IProtocolSession session)
         : base(session,
@@ -100,6 +104,25 @@ public partial class ModbusMasterViewModel : SessionTabViewModel
         _parity = cfg.Parity;
         _dataBits = cfg.DataBits;
         _stopBits = cfg.StopBits;
+        _handshake = NormalizeHandshake(cfg.Handshake);
+        _rtsEnable = cfg.RtsEnable;
+        _dtrEnable = cfg.DtrEnable;
+        RefreshSerialPortsList();
+    }
+
+    private static string NormalizeHandshake(string? value) => value?.Trim().ToUpperInvariant() switch
+    {
+        "XONXOFF" or "XON/XOFF" => "XOnXOff",
+        "REQUESTTOSEND" or "RTSCTS" => "RequestToSend",
+        _ => "None"
+    };
+
+    private void RefreshSerialPortsList()
+    {
+        var list = RtuLink.GetPortNames().ToList();
+        if (!string.IsNullOrWhiteSpace(SerialPort) && !list.Contains(SerialPort)) list.Insert(0, SerialPort);
+        if (list.Count == 0) list.Add("COM1");
+        SerialPorts = list;
     }
 
     private IModbusMasterSession Mb => (IModbusMasterSession)Session;
@@ -118,6 +141,14 @@ public partial class ModbusMasterViewModel : SessionTabViewModel
     public IReadOnlyList<string> Parities { get; } = new[] { "None", "Even", "Odd" };
     public int DataBits { get => _dataBits; set => SetProperty(ref _dataBits, value); }
     public int StopBits { get => _stopBits; set => SetProperty(ref _stopBits, value); }
+    public IReadOnlyList<string> SerialPorts { get => _serialPorts; private set => SetProperty(ref _serialPorts, value); }
+    public string Handshake { get => _handshake; set => SetProperty(ref _handshake, value); }
+    public IReadOnlyList<string> Handshakes { get; } = new[] { "None", "XOnXOff", "RequestToSend" };
+    public bool RtsEnable { get => _rtsEnable; set => SetProperty(ref _rtsEnable, value); }
+    public bool DtrEnable { get => _dtrEnable; set => SetProperty(ref _dtrEnable, value); }
+
+    [RelayCommand]
+    private void RefreshSerialPorts() => RefreshSerialPortsList();
 
     // ---- 超时 / 重试 / 重连 ----
     public int ConnectTimeoutMs { get => _connectTimeoutMs; set => SetProperty(ref _connectTimeoutMs, value); }
@@ -215,6 +246,7 @@ public partial class ModbusMasterViewModel : SessionTabViewModel
     [RelayCommand] private Task ReadHolding() => Run(() => Mb.ReadHoldingRegistersAsync(StartAddress, Quantity));
     [RelayCommand] private Task ReadInputRegs() => Run(() => Mb.ReadInputRegistersAsync(StartAddress, Quantity));
     [RelayCommand] private Task WriteCoil() => Run(() => Mb.WriteSingleCoilAsync(WriteAddress, WriteOn));
+    [RelayCommand] private Task ReadDeviceId() => Run(() => Mb.ReadDeviceIdentificationAsync());
 
     [RelayCommand]
     private Task WriteRegister() => IsTypedValueMode
@@ -328,5 +360,8 @@ public partial class ModbusMasterViewModel : SessionTabViewModel
         cfg.Parity = Parity;
         cfg.DataBits = DataBits;
         cfg.StopBits = StopBits;
+        cfg.Handshake = Handshake;
+        cfg.RtsEnable = RtsEnable;
+        cfg.DtrEnable = DtrEnable;
     }
 }

@@ -1,11 +1,12 @@
+using CommunityToolkit.Mvvm.Input;
 using ThingsSimulator.Core.Models;
 using ThingsSimulator.Protocols.Abstractions;
 using ThingsSimulator.Protocols.Modbus;
 
 namespace ThingsSimulator.UI.ViewModels;
 
-/// <summary>Modbus 从站标签页（TCP/RTU 共用）：配置、点位模拟、删除点表。</summary>
-public sealed class ModbusSlaveViewModel : SlaveViewModelBase
+/// <summary>Modbus 从站标签页（TCP/RTU 共用）：配置、异常注入、多站号点表、FC43 标识与点位模拟。</summary>
+public sealed partial class ModbusSlaveViewModel : SlaveViewModelBase
 {
     private string _host = "0.0.0.0";
     private string _localAddress = "0.0.0.0";
@@ -28,6 +29,29 @@ public sealed class ModbusSlaveViewModel : SlaveViewModelBase
     private double _offset = 0;
     private int _decimals = 2;
     private bool _oneBasedAddress;
+
+    private bool _showAdvanced;
+    private string _exceptionInjectMode = "关闭";
+    private int _exceptionInjectPercent = 100;
+    private int _dropResponsePercent;
+    private bool _corruptRtuCrc;
+    private bool _ignoreUnitId;
+    private bool _multiUnitEnabled;
+    private string _multiUnitList = "1,2,3";
+    private IReadOnlyList<int> _unitIds = Array.Empty<int>();
+    private int _selectedUnit = 1;
+    private string _deviceVendorName = "ThingsSimulator";
+    private string _deviceProductCode = "TS-MB";
+    private string _deviceRevision = "1.0";
+    private string _handshake = "None";
+    private bool _rtsEnable;
+    private bool _dtrEnable;
+    private IReadOnlyList<string> _serialPorts = Array.Empty<string>();
+
+    private static readonly string[] InjectModeList =
+    {
+        "关闭", "随机异常码", "01 非法功能码", "02 非法数据地址", "03 非法数据值", "04 从站设备故障", "06 从站设备忙"
+    };
 
     public ModbusSlaveViewModel(IProtocolSession session)
         : base(session,
@@ -57,7 +81,30 @@ public sealed class ModbusSlaveViewModel : SlaveViewModelBase
         _offset = cfg.Offset;
         _decimals = cfg.Decimals;
         _oneBasedAddress = cfg.OneBasedAddress;
+
+        _exceptionInjectMode = InjectModeText(cfg.ExceptionInjectCode);
+        _exceptionInjectPercent = cfg.ExceptionInjectPercent;
+        _dropResponsePercent = cfg.DropResponsePercent;
+        _corruptRtuCrc = cfg.CorruptRtuCrc;
+        _ignoreUnitId = cfg.IgnoreUnitId;
+        _multiUnitEnabled = cfg.MultiUnitEnabled;
+        _multiUnitList = string.IsNullOrWhiteSpace(cfg.MultiUnitList) ? "1,2,3" : cfg.MultiUnitList;
+        _deviceVendorName = cfg.DeviceVendorName;
+        _deviceProductCode = cfg.DeviceProductCode;
+        _deviceRevision = cfg.DeviceRevision;
+        _handshake = NormalizeHandshake(cfg.Handshake);
+        _rtsEnable = cfg.RtsEnable;
+        _dtrEnable = cfg.DtrEnable;
+
+        RefreshSerialPortsList();
+        var units = ModbusUnits.Parse(cfg);
+        _unitIds = units;
+        _selectedUnit = units.Count > 0 ? units[0] : 1;
+        if (session is ModbusSlaveSessionBase sb) sb.SetActiveUnit(_selectedUnit);
     }
+
+    private ModbusConfig Cfg => (ModbusConfig)Session.Config;
+    private ModbusSlaveSessionBase? SlaveSession => Session as ModbusSlaveSessionBase;
 
     public string Host { get => _host; set => SetProperty(ref _host, value); }
     public string LocalAddress { get => _localAddress; set => SetProperty(ref _localAddress, value); }
@@ -77,6 +124,11 @@ public sealed class ModbusSlaveViewModel : SlaveViewModelBase
     public IReadOnlyList<string> Parities { get; } = new[] { "None", "Even", "Odd" };
     public int DataBits { get => _dataBits; set => SetProperty(ref _dataBits, value); }
     public int StopBits { get => _stopBits; set => SetProperty(ref _stopBits, value); }
+    public IReadOnlyList<string> SerialPorts { get => _serialPorts; private set => SetProperty(ref _serialPorts, value); }
+    public string Handshake { get => _handshake; set => SetProperty(ref _handshake, value); }
+    public IReadOnlyList<string> Handshakes { get; } = new[] { "None", "XOnXOff", "RequestToSend" };
+    public bool RtsEnable { get => _rtsEnable; set => SetProperty(ref _rtsEnable, value); }
+    public bool DtrEnable { get => _dtrEnable; set => SetProperty(ref _dtrEnable, value); }
 
     // ---- 数据解释（与主站共用同一套编解码规则） ----
     public string DataType { get => _dataType; set => SetProperty(ref _dataType, value); }
@@ -87,6 +139,128 @@ public sealed class ModbusSlaveViewModel : SlaveViewModelBase
     public double Offset { get => _offset; set => SetProperty(ref _offset, value); }
     public int Decimals { get => _decimals; set => SetProperty(ref _decimals, value); }
     public bool OneBasedAddress { get => _oneBasedAddress; set => SetProperty(ref _oneBasedAddress, value); }
+
+    // ---- 从站异常注入 ----
+    /// <summary>是否展开「高级仿真设置」（串口流控 / 注入 / 多站号），默认折叠避免挤压点位表。</summary>
+    public bool ShowAdvanced { get => _showAdvanced; set => SetProperty(ref _showAdvanced, value); }
+    public string ExceptionInjectMode { get => _exceptionInjectMode; set => SetProperty(ref _exceptionInjectMode, value); }
+    public IReadOnlyList<string> ExceptionInjectModes => InjectModeList;
+    public int ExceptionInjectPercent { get => _exceptionInjectPercent; set => SetProperty(ref _exceptionInjectPercent, value); }
+    public int DropResponsePercent { get => _dropResponsePercent; set => SetProperty(ref _dropResponsePercent, value); }
+    public bool CorruptRtuCrc { get => _corruptRtuCrc; set => SetProperty(ref _corruptRtuCrc, value); }
+    public bool IgnoreUnitId { get => _ignoreUnitId; set => SetProperty(ref _ignoreUnitId, value); }
+
+    // ---- 多站号模拟（每个站号独立点表） ----
+    public bool MultiUnitEnabled
+    {
+        get => _multiUnitEnabled;
+        set { if (SetProperty(ref _multiUnitEnabled, value)) RefreshUnitList(); }
+    }
+    public string MultiUnitList
+    {
+        get => _multiUnitList;
+        set { if (SetProperty(ref _multiUnitList, value)) RefreshUnitList(); }
+    }
+    public IReadOnlyList<int> UnitIds { get => _unitIds; private set => SetProperty(ref _unitIds, value); }
+    public int SelectedUnit
+    {
+        get => _selectedUnit;
+        set
+        {
+            if (value == _selectedUnit || !_unitIds.Contains(value)) return;
+            if (!SetProperty(ref _selectedUnit, value)) return;
+            SlaveSession?.SetActiveUnit(value);
+        }
+    }
+
+    // ---- FC43 设备标识 ----
+    public string DeviceVendorName { get => _deviceVendorName; set => SetProperty(ref _deviceVendorName, value); }
+    public string DeviceProductCode { get => _deviceProductCode; set => SetProperty(ref _deviceProductCode, value); }
+    public string DeviceRevision { get => _deviceRevision; set => SetProperty(ref _deviceRevision, value); }
+
+    private void RefreshUnitList()
+    {
+        var cfg = Cfg;
+        cfg.MultiUnitEnabled = MultiUnitEnabled;
+        cfg.MultiUnitList = MultiUnitList;
+        var units = ModbusUnits.Parse(cfg);
+        if (!units.SequenceEqual(_unitIds))
+        {
+            _unitIds = units;
+            OnPropertyChanged(nameof(UnitIds));
+        }
+        int target = _unitIds.Contains(_selectedUnit) ? _selectedUnit : _unitIds[0];
+        if (target != _selectedUnit)
+        {
+            _selectedUnit = target;
+            OnPropertyChanged(nameof(SelectedUnit));
+        }
+        SlaveSession?.SetActiveUnit(_selectedUnit);
+    }
+
+    private void RefreshSerialPortsList()
+    {
+        var list = RtuLink.GetPortNames().ToList();
+        if (!string.IsNullOrWhiteSpace(SerialPort) && !list.Contains(SerialPort)) list.Insert(0, SerialPort);
+        if (list.Count == 0) list.Add("COM1");
+        SerialPorts = list;
+    }
+
+    [RelayCommand]
+    private void RefreshSerialPorts() => RefreshSerialPortsList();
+
+    private static string NormalizeHandshake(string? value) => value?.Trim().ToUpperInvariant() switch
+    {
+        "XONXOFF" or "XON/XOFF" => "XOnXOff",
+        "REQUESTTOSEND" or "RTSCTS" => "RequestToSend",
+        _ => "None"
+    };
+
+    private static string InjectModeText(int code) => code switch
+    {
+        -1 => "随机异常码",
+        1 => "01 非法功能码",
+        2 => "02 非法数据地址",
+        3 => "03 非法数据值",
+        4 => "04 从站设备故障",
+        6 => "06 从站设备忙",
+        _ => "关闭"
+    };
+
+    private static int InjectModeCode(string? mode) => mode switch
+    {
+        "随机异常码" => -1,
+        "01 非法功能码" => 1,
+        "02 非法数据地址" => 2,
+        "03 非法数据值" => 3,
+        "04 从站设备故障" => 4,
+        "06 从站设备忙" => 6,
+        _ => 0
+    };
+
+    // ---- CSV 点表导入导出（作用于当前聚焦站号） ----
+    public string ExportPointsCsv() => ModbusPointCsv.Export(Points);
+
+    public void ImportPointsCsv(string? text)
+    {
+        if (!ModbusPointCsv.TryParse(text, OneBasedAddress, out var rows, out var error))
+        {
+            Report("CSV 导入失败：" + error);
+            return;
+        }
+        if (SlaveSession is { } sb)
+        {
+            sb.ImportPoints(rows);
+        }
+        else
+        {
+            Slave.ClearPoints();
+            foreach (var p in rows) Slave.AddPoint(p.IoA, p.Name, p.Value, p.Kind);
+        }
+        Report($"已从 CSV 导入 {rows.Count} 个点位（站号 {SelectedUnit}）");
+    }
+
+    public void ReportCsvMessage(string message) => Report(message);
 
     protected override PointKind ResolveNewKind() => NewArea switch
     {
@@ -127,7 +301,7 @@ public sealed class ModbusSlaveViewModel : SlaveViewModelBase
     protected override void ApplyConfig()
     {
         base.ApplyConfig();
-        var cfg = (ModbusConfig)Session.Config;
+        var cfg = Cfg;
         cfg.Host = Host;
         cfg.LocalAddress = LocalAddress;
         cfg.Port = Port;
@@ -142,11 +316,24 @@ public sealed class ModbusSlaveViewModel : SlaveViewModelBase
         cfg.Parity = Parity;
         cfg.DataBits = DataBits;
         cfg.StopBits = StopBits;
+        cfg.Handshake = Handshake;
+        cfg.RtsEnable = RtsEnable;
+        cfg.DtrEnable = DtrEnable;
         cfg.DataType = DataType;
         cfg.ByteOrder = ByteOrder;
         cfg.Scale = Scale;
         cfg.Offset = Offset;
         cfg.Decimals = Decimals;
         cfg.OneBasedAddress = OneBasedAddress;
+        cfg.ExceptionInjectCode = InjectModeCode(ExceptionInjectMode);
+        cfg.ExceptionInjectPercent = ExceptionInjectPercent;
+        cfg.DropResponsePercent = DropResponsePercent;
+        cfg.CorruptRtuCrc = CorruptRtuCrc;
+        cfg.IgnoreUnitId = IgnoreUnitId;
+        cfg.MultiUnitEnabled = MultiUnitEnabled;
+        cfg.MultiUnitList = MultiUnitList;
+        cfg.DeviceVendorName = DeviceVendorName;
+        cfg.DeviceProductCode = DeviceProductCode;
+        cfg.DeviceRevision = DeviceRevision;
     }
 }

@@ -128,11 +128,14 @@ ThingsSimulator 是一个面向工业物联网的**协议主从模拟器**。它
 | `ModbusPlugin.cs` | 4 个变体（TCP/RTU × 主/从），共用同一套界面 |
 | `ModbusSessionBase.cs` | 公共基类：点位模型映射（线圈 / 离散输入 / 保持寄存器 / 输入寄存器）、写非法地址抛 `0x02`；读非法地址由 `UndefinedAddressException` 决定返回 0 或 `0x02`；寄存器数据区按 `ModbusCodec` 成组编解码工程值 |
 | `ModbusCodec.cs` | 数据解释层：UInt16/Int16/UInt32/Int32/Float32 数据类型与寄存器跨度、ABCD/CDAB/BADC/DCBA 字节序、工程量换算（`工程值 = 原始值 × Scale + Offset`）、0/1-based 参考地址解析（00001/10001/30001/40001 及短写 4001，含跨区误填校验） |
-| `ModbusMasterSessionBase.cs` | 主站侧轮询与功能码下发（01/02/03/04 读、05/06/15/16 写、按类型编码的工程值写入）；`ApplyMasterOptions` 按配置应用连接/读写超时与重试参数；四区独立轮询地址与数量；`IModbusMasterSession` 定义 UI 可调用的命令集 |
-| `ModbusSlaveSessionBase.cs` | 从站侧 `IModbusSlave.ApplyRequest` 驱动，把请求落到 `ISlaveDataStore` |
+| `ModbusMasterSessionBase.cs` | 主站侧轮询与功能码下发（01/02/03/04 读、05/06/15/16 写、按类型编码的工程值写入、FC43/0x2B 读设备标识 `ReadDeviceIdentificationAsync`）；`ApplyMasterOptions` 按配置应用连接/读写超时与重试参数；四区独立轮询地址与数量；`IModbusMasterSession` 定义 UI 可调用的命令集 |
+| `ModbusSlaveSessionBase.cs` | 从站侧 `IModbusSlave.ApplyRequest` 驱动，把请求落到 `ISlaveDataStore`；支持异常码注入（指定/随机，按概率）、丢包（只丢应答不取消写入）、忽略站号（回显请求站号，0 广播不回包）与多站号独立点表 |
+| `ModbusUnits.cs` | 站号列表解析与归一化（逗号分隔 1~247，最多 8 个，未含主站号时自动补入） |
+| `ModbusPointCsv.cs` | Modbus 点表 CSV 导出与容错导入（地址/名称/数据区/当前值/自动变化/周期，1-based 参考地址与跨区校验，报错定位到行号） |
+| `ModbusDeviceId.cs` | FC43 设备标识对象名映射（0x00 厂商名称 / 0x01 产品代码 / 0x02 版本） |
 | `ModbusTcpMasterSession.cs` / `ModbusTcpSlaveSession.cs` | MBAP 头封装、监听端口、连接管理；TCP 主站支持连接超时、按 `ReconnectDelayMs` 在首次及运行中断线后自动重连 |
-| `ModbusRtuMasterSession.cs` / `ModbusRtuSlaveSession.cs` | CRC16 组帧、串口收发；RTU 主站同样支持运行中断线自动重连 |
-| `RtuTransport.cs` | 串口打开/关闭/参数应用，RTU 与裸串口共用同一套串口模型 |
+| `ModbusRtuMasterSession.cs` / `ModbusRtuSlaveSession.cs` | CRC16 组帧、串口收发；RTU 主站同样支持运行中断线自动重连；从站支持应答 CRC 错误注入（翻转校验字节） |
+| `RtuTransport.cs` | 串口打开/关闭/参数应用、串口枚举与流控（None/XOnXOff/RequestToSend、RTS/DTR）、连接超时、按波特率计算的 3.5 字符静默判帧，RTU 与裸串口共用同一套串口模型 |
 | `ModbusFraming.cs` | MBAP / RTU 组帧、CRC16 计算、异常 PDU、`TryResponseLength`（按功能码推算应答长度） |
 | `NModbusSupport.cs` | 共享 `ModbusFactory`、静默 `IModbusLogger`、`SimulatorDataStore`，以及核心的 `FrameLoggingStream` —— 包装 `NetworkStream` / `SerialPort.BaseStream`，按帧长切分后旁路到报文监视区 |
 

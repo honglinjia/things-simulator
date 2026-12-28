@@ -126,12 +126,12 @@ internal sealed class FrameLoggingStream : IStreamResource
 /// </summary>
 internal sealed class SimulatorDataStore : ISlaveDataStore
 {
-    public SimulatorDataStore(ModbusSessionBase session)
+    public SimulatorDataStore(ModbusSessionBase session, int unit)
     {
-        CoilDiscretes = new BitSource(session, MbArea.Coil);
-        CoilInputs = new BitSource(session, MbArea.DiscreteInput);
-        HoldingRegisters = new RegisterSource(session, MbArea.HoldingRegister);
-        InputRegisters = new RegisterSource(session, MbArea.InputRegister);
+        CoilDiscretes = new BitSource(session, unit, MbArea.Coil);
+        CoilInputs = new BitSource(session, unit, MbArea.DiscreteInput);
+        HoldingRegisters = new RegisterSource(session, unit, MbArea.HoldingRegister);
+        InputRegisters = new RegisterSource(session, unit, MbArea.InputRegister);
     }
 
     public IPointSource<bool> CoilDiscretes { get; }
@@ -139,21 +139,21 @@ internal sealed class SimulatorDataStore : ISlaveDataStore
     public IPointSource<ushort> HoldingRegisters { get; }
     public IPointSource<ushort> InputRegisters { get; }
 
-    private sealed class BitSource(ModbusSessionBase session, MbArea area) : IPointSource<bool>
+    private sealed class BitSource(ModbusSessionBase session, int unit, MbArea area) : IPointSource<bool>
     {
         public bool[] ReadPoints(ushort startAddress, ushort numberOfPoints) =>
-            session.ReadAreaBits(area, startAddress, numberOfPoints);
+            session.ReadAreaBits(unit, area, startAddress, numberOfPoints);
 
         public void WritePoints(ushort startAddress, bool[] points) =>
-            session.WriteAreaBits(area, startAddress, points);
+            session.WriteAreaBits(unit, area, startAddress, points);
     }
 
-    private sealed class RegisterSource(ModbusSessionBase session, MbArea area) : IPointSource<ushort>
+    private sealed class RegisterSource(ModbusSessionBase session, int unit, MbArea area) : IPointSource<ushort>
     {
         public ushort[] ReadPoints(ushort startAddress, ushort numberOfPoints) =>
-            session.ReadAreaRegisters(area, startAddress, numberOfPoints);
+            session.ReadAreaRegisters(unit, area, startAddress, numberOfPoints);
 
         public void WritePoints(ushort startAddress, ushort[] points) =>
-            session.WriteAreaRegisters(area, startAddress, points);
+            session.WriteAreaRegisters(unit, area, startAddress, points);
     }
 }

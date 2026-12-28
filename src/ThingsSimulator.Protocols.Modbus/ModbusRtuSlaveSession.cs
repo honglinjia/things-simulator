@@ -28,6 +28,7 @@ public sealed class ModbusRtuSlaveSession : ModbusSlaveSessionBase
             {
                 _link.OpenServer(Cfg);
                 Notify($"Modbus RTU 从站(TCP 虚拟串口)已监听 {Cfg.LocalAddress}:{Cfg.Port}，站号 {Cfg.SlaveId}");
+                EnsureConfiguredUnits();
                 _running = true;
                 SetState(LinkState.Online);
                 _runTask = ServerLoopAsync(token);
@@ -35,7 +36,8 @@ public sealed class ModbusRtuSlaveSession : ModbusSlaveSessionBase
             else
             {
                 _link.OpenSerial(Cfg);
-                Notify($"Modbus RTU 从站已打开串口 {Cfg.SerialPort} @ {Cfg.BaudRate}，站号 {Cfg.SlaveId}");
+                Notify($"Modbus RTU 从站已打开串口 {Cfg.SerialPort} @ {Cfg.BaudRate}（静默 {RtuLink.FrameSilenceMs(Cfg):0.00} ms 判帧）");
+                EnsureConfiguredUnits();
                 _running = true;
                 SetState(LinkState.Online);
                 _runTask = ClientLoopAsync(_link.Stream, token);
@@ -65,9 +67,13 @@ public sealed class ModbusRtuSlaveSession : ModbusSlaveSessionBase
 
     private async Task ClientLoopAsync(Stream stream, CancellationToken token)
     {
+        // 物理串口按波特率/数据位/校验/停止位计算 3.5 字符静默；TCP 虚拟串口保持 20ms 吸收网络抖动
+        int silenceMs = Cfg.Transport == TransportMode.Tcp
+            ? 20
+            : Math.Max(2, (int)Math.Ceiling(RtuLink.FrameSilenceMs(Cfg)));
         while (!token.IsCancellationRequested && _running)
         {
-            var frame = await RtuLink.ReadFrameAsync(stream, token);
+            var frame = await RtuLink.ReadFrameAsync(stream, token, silenceMs);
             if (frame is null) break;
 
             Log(FrameDirection.Rx, $"RTU 请求 站号={frame[0]}", frame);
@@ -81,6 +87,12 @@ public sealed class ModbusRtuSlaveSession : ModbusSlaveSessionBase
             if (responsePdu is null) continue;
 
             var response = ModbusFraming.WrapRtu(unitId, responsePdu);
+            if (Cfg.CorruptRtuCrc)
+            {
+                // CRC 错误注入：翻转校验字节高字节，主站应按校验失败丢弃
+                response[^1] ^= 0xFF;
+                Notify("CRC 错误注入：已破坏应答帧校验");
+            }
             if (Cfg.ResponseDelayMs > 0) await Task.Delay(Cfg.ResponseDelayMs, token);
             await stream.WriteAsync(response, token);
             Log(FrameDirection.Tx,

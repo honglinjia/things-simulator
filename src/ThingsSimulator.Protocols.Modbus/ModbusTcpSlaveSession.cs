@@ -27,6 +27,7 @@ public sealed class ModbusTcpSlaveSession : ModbusSlaveSessionBase
         {
             _listener = new TcpListener(IPAddress.Parse(Cfg.LocalAddress), Cfg.Port);
             _listener.Start();
+            EnsureConfiguredUnits();
             _running = true;
             SetState(LinkState.Online);
             Notify($"Modbus TCP 从站已监听 {Cfg.LocalAddress}:{Cfg.Port}，站号 {Cfg.SlaveId}（NModbus 从站引擎）");
