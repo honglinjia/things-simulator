@@ -344,17 +344,51 @@ public sealed class ModbusConfig : SessionConfig
     public string SerialPort { get; set; } = "COM1";
     public int BaudRate { get; set; } = 9600;
 
-    // ---- 主站轮询 ----
-    public int PollIntervalMs { get; set; } = 1000;
-    public int ReadStartAddress { get; set; } = 0;
-    public int ReadQuantity { get; set; } = 16;
-    public bool AutoPoll { get; set; } = true;
+    // ---- 主站超时 / 重试 / 重连 ----
+    public int ConnectTimeoutMs { get; set; } = 3000;
+    public int ReadTimeoutMs { get; set; } = 3000;
+    public int WriteTimeoutMs { get; set; } = 3000;
+    public int Retries { get; set; } = 1;
+    public int WaitToRetryMs { get; set; } = 150;
+    public int ReconnectDelayMs { get; set; } = 3000;
     public bool AutoReconnect { get; set; } = true;
+
+    // ---- 主站自动轮询（四区独立，ReadStartAddress/ReadQuantity 对应线圈） ----
+    public int PollIntervalMs { get; set; } = 1000;
+    public bool AutoPoll { get; set; } = true;
+    public bool PollCoils { get; set; } = true;
+    public int ReadStartAddress { get; set; } = 0;
+    public int ReadQuantity { get; set; } = 8;
+    public bool PollDiscreteInputs { get; set; } = true;
+    public int DiscreteStartAddress { get; set; } = 100;
+    public int DiscreteQuantity { get; set; } = 4;
+    public bool PollHoldingRegisters { get; set; } = true;
+    public int HoldingStartAddress { get; set; } = 200;
+    public int HoldingQuantity { get; set; } = 4;
+    public bool PollInputRegisters { get; set; } = true;
+    public int InputStartAddress { get; set; } = 300;
+    public int InputQuantity { get; set; } = 2;
+
+    // ---- 数据解释（主/从站共用） ----
+    /// <summary>寄存器数据类型：UInt16 / Int16 / UInt32 / Int32 / Float32（默认 UInt16）。</summary>
+    public string DataType { get; set; } = "UInt16";
+    /// <summary>多寄存器字节序：ABCD / CDAB / BADC / DCBA（默认 ABCD 大端）。</summary>
+    public string ByteOrder { get; set; } = "ABCD";
+    /// <summary>工程量倍率：工程值 = 原始值 × Scale + Offset。</summary>
+    public double Scale { get; set; } = 1;
+    /// <summary>工程量偏移。</summary>
+    public double Offset { get; set; }
+    /// <summary>工程值显示小数位（0~6）。</summary>
+    public int Decimals { get; set; } = 2;
+    /// <summary>地址输入模式：false=0-based PDU 地址；true=1-based 参考地址（如 40001 / 4001）。</summary>
+    public bool OneBasedAddress { get; set; }
 
     // ---- 从站模拟 ----
     public bool SimEnabled { get; set; } = true;
     public int TickMs { get; set; } = 500;
     public int ResponseDelayMs { get; set; } = 0;
+    /// <summary>读取未定义地址时返回异常 02（默认 false，保持模拟器「返回 0」惯例）。</summary>
+    public bool UndefinedAddressException { get; set; }
 }
 
 /// <summary>裸串口（自定义文本帧）会话配置。TCP 虚拟串口与物理串口两种链路。</summary>

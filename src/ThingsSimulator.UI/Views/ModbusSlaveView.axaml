@@ -106,10 +106,43 @@
                         <TextBlock Text="停止位" Classes="field-label"/>
                         <TextBox Text="{Binding StopBits}"/>
                     </StackPanel>
-                    <Border Grid.Column="3" Grid.ColumnSpan="3" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                    <Border Grid.Column="3" Grid.ColumnSpan="2" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
                         <CheckBox Content="启用模拟" IsChecked="{Binding SimEnabled}" Foreground="{DynamicResource TextPrimary}"/>
                     </Border>
+                    <Border Grid.Column="5" Grid.ColumnSpan="3" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                        <CheckBox Content="未定义地址回异常 02" IsChecked="{Binding UndefinedAddressException}"
+                                  Foreground="{DynamicResource TextPrimary}" ToolTip.Tip="勾选后读未定义地址回标准异常 02；不勾选则按 0 返回"/>
+                    </Border>
                 </Grid>
+
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="14">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="数据类型" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding DataTypes}" SelectedItem="{Binding DataType}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="字节序" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding ByteOrders}" SelectedItem="{Binding ByteOrder}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                        <TextBlock Text="倍率 Scale" Classes="field-label"/>
+                        <TextBox Text="{Binding Scale}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="5">
+                        <TextBlock Text="偏移 Offset" Classes="field-label"/>
+                        <TextBox Text="{Binding Offset}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                        <TextBlock Text="小数位" Classes="field-label"/>
+                        <TextBox Text="{Binding Decimals}"/>
+                    </StackPanel>
+                    <Border Grid.Column="5" Grid.ColumnSpan="3" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                        <CheckBox Content="新增点位按 1-based 参考地址输入" IsChecked="{Binding OneBasedAddress}"
+                                  Foreground="{DynamicResource TextPrimary}"/>
+                    </Border>
+                </Grid>
+                <TextBlock Text="点位值按工程值编辑，从站按数据类型/字节序/倍率编码为寄存器；需与主站配置一致"
+                           Classes="dim" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
 
@@ -170,7 +203,7 @@
                                 <TextBox Grid.Column="1" Text="{Binding NewName}" PlaceholderText="名称"/>
                             </Grid>
                             <Grid ColumnDefinitions="*,110" ColumnSpacing="8">
-                                <ComboBox ItemsSource="{Binding PointKinds}" SelectedItem="{Binding NewKind}" HorizontalAlignment="Stretch"/>
+                                <ComboBox ItemsSource="{Binding ModbusAreas}" SelectedItem="{Binding NewArea}" HorizontalAlignment="Stretch"/>
                                 <TextBox Grid.Column="1" Text="{Binding NewValue}" PlaceholderText="初值"/>
                             </Grid>
                             <Button Content="添加点位" Command="{Binding AddPointCommand}" HorizontalAlignment="Stretch"/>
@@ -178,7 +211,7 @@
                                     ToolTip.Tip="删除全部点位"/>
                         </StackPanel></Border>
 
-                        <TextBlock Text="区映射：Boolean=线圈，Double=离散输入，Scaled/Float=保持寄存器，IntegratedTotal=输入寄存器"
+                        <TextBlock Text="新增点位按所选数据区映射；多寄存器类型按元素跨度自动递增地址；UInt16 负值按 16 位补码传输"
                                    Classes="dim" TextWrapping="Wrap"/>
                     </StackPanel>
                 </ScrollViewer>

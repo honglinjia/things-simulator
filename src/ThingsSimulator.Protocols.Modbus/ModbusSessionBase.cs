@@ -169,40 +169,58 @@ public abstract class ModbusSessionBase : IProtocolSession
     protected static bool IsOnValue(string value) =>
         value.Trim() is "1" or "ON" or "on" or "On" or "合" or "TRUE" or "true";
 
-    protected static ushort ToRegister(string value) =>
-        ushort.TryParse(value.Trim(), out var v) ? v : (ushort)0;
-
     // ---------------------------------------------------------------- 四区读写（NModbus 从站数据区回调）
 
-    /// <summary>读点位：未定义地址按 0/false 返回（模拟器惯例，便于主站任意范围轮询）。</summary>
+    /// <summary>读点位：未定义地址默认按 0/false 返回；开启 UndefinedAddressException 时回标准异常 02。</summary>
     internal bool[] ReadAreaBits(MbArea area, int start, int quantity)
     {
         lock (Gate)
         {
             var result = new bool[quantity];
             for (int i = 0; i < quantity; i++)
+            {
                 if (_points.TryGetValue(start + i, out var p) && AreaOf(p.Kind) == area)
                     result[i] = IsOnValue(p.Value);
+                else if (Cfg.UndefinedAddressException)
+                    throw new InvalidModbusRequestException(0x02);
+            }
             return result;
         }
     }
 
-    /// <summary>读寄存器：未定义地址按 0 返回。</summary>
+    /// <summary>
+    /// 读寄存器：按数据类型的寄存器跨度分组，把点位工程值编码为原始寄存器返回。
+    /// 未定义地址默认按 0 返回；开启 UndefinedAddressException 时回标准异常 02。
+    /// </summary>
     internal ushort[] ReadAreaRegisters(MbArea area, int start, int quantity)
     {
+        int words = ModbusCodec.WordsPerElement(Cfg.DataType);
+        var result = new ushort[quantity];
         lock (Gate)
         {
-            var result = new ushort[quantity];
-            for (int i = 0; i < quantity; i++)
-                if (_points.TryGetValue(start + i, out var p) && AreaOf(p.Kind) == area)
-                    result[i] = ToRegister(p.Value);
-            return result;
+            for (int i = 0; i + words <= quantity; i += words)
+            {
+                int addr = start + i;
+                if (_points.TryGetValue(addr, out var p) && AreaOf(p.Kind) == area)
+                {
+                    double engineering = ModbusCodec.TryParseEngineering(p.Value, out var v) ? v : 0;
+                    var regs = ModbusCodec.Encode(Cfg.DataType, Cfg.ByteOrder, engineering, Cfg.Scale, Cfg.Offset);
+                    regs.CopyTo(result, i);
+                }
+                else if (Cfg.UndefinedAddressException)
+                    throw new InvalidModbusRequestException(0x02);
+            }
+            // 非对齐读取导致尾部不足一个完整元素：按非法数据地址处理
+            if (quantity % words != 0 && Cfg.UndefinedAddressException)
+                throw new InvalidModbusRequestException(0x02);
         }
+        return result;
     }
 
     internal void WriteAreaBits(MbArea area, int start, bool[] values)
     {
-        var updated = WriteArea(area, start, values.Length, i => values[i] ? "合" : "分");
+        var items = values.Select((v, i) => (start + i, v ? "合" : "分"));
+        var updated = WriteArea(area, items);
         if (updated.Count > 0)
             RaiseCommand(start, updated.Count == 1 ? "写单线圈" : "写多线圈",
                 string.Join(",", values.Select(v => v ? "合" : "分")));
@@ -210,26 +228,37 @@ public abstract class ModbusSessionBase : IProtocolSession
 
     internal void WriteAreaRegisters(MbArea area, int start, ushort[] values)
     {
-        var updated = WriteArea(area, start, values.Length, i => values[i].ToString());
+        int words = ModbusCodec.WordsPerElement(Cfg.DataType);
+        if (values.Length % words != 0)
+            throw new InvalidModbusRequestException(0x03);
+
+        var items = new List<(int addr, string value)>(values.Length / words);
+        for (int i = 0; i < values.Length; i += words)
+        {
+            double raw = ModbusCodec.DecodeRaw(Cfg.DataType, Cfg.ByteOrder, values, i);
+            double engineering = ModbusCodec.ToEngineering(raw, Cfg.Scale, Cfg.Offset);
+            items.Add((start + i, ModbusCodec.FormatEngineering(engineering, Cfg)));
+        }
+
+        var updated = WriteArea(area, items);
         if (updated.Count > 0)
             RaiseCommand(start, updated.Count == 1 ? "写单寄存器" : "写多寄存器",
-                string.Join(",", values));
+                string.Join(",", updated.Select(p => p.Value)));
     }
 
     /// <summary>按区域写入点位；地址不存在或类型不匹配时抛 02 非法数据地址，由 NModbus 生成异常应答。</summary>
-    private List<PointItem> WriteArea(MbArea area, int start, int count, Func<int, string> valueOf)
+    private List<PointItem> WriteArea(MbArea area, IEnumerable<(int addr, string value)> items)
     {
-        var updated = new List<PointItem>(count);
+        var updated = new List<PointItem>();
         lock (Gate)
         {
-            for (int i = 0; i < count; i++)
+            foreach (var (addr, value) in items)
             {
-                int addr = start + i;
                 if (!_points.TryGetValue(addr, out var point) || AreaOf(point.Kind) != area)
                     throw new InvalidModbusRequestException(0x02);
 
                 var clone = Clone(point);
-                clone.Value = valueOf(i);
+                clone.Value = value;
                 clone.Time = DateTime.Now;
                 clone.Source = "Modbus 主站";
                 _points[addr] = clone;

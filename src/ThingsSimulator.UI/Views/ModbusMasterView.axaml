@@ -62,7 +62,7 @@
                         <TextBlock Text="连接参数" Classes="h2" VerticalAlignment="Center"/>
                         <TextBlock Text="LINK PARAMETERS" Classes="eyebrow" VerticalAlignment="Center" Margin="4,1,0,0"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="2" Text="MBAP / RTU CRC16，按链路方式选用对应字段" Classes="dim" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="MBAP / RTU CRC16；RTU 的「TCP」为裸 RTU 帧走 TCP 透传" Classes="dim" VerticalAlignment="Center"/>
                 </Grid>
 
                 <Border Height="1" Background="#132234"/>
@@ -111,10 +111,70 @@
                         <TextBlock Text="停止位" Classes="field-label"/>
                         <TextBox Text="{Binding StopBits}"/>
                     </StackPanel>
-                    <Border Grid.Column="2" Grid.ColumnSpan="3" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                    <Border Grid.Column="2" Grid.ColumnSpan="2" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
                         <CheckBox Content="自动轮询读取" IsChecked="{Binding AutoPoll}" Foreground="{DynamicResource TextPrimary}"/>
                     </Border>
+                    <Border Grid.Column="4" Grid.ColumnSpan="2" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                        <CheckBox Content="断线自动重连" IsChecked="{Binding AutoReconnect}" Foreground="{DynamicResource TextPrimary}"/>
+                    </Border>
                 </Grid>
+
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="14">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="连接超时 (ms)" Classes="field-label"/>
+                        <TextBox Text="{Binding ConnectTimeoutMs}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="读超时 (ms)" Classes="field-label"/>
+                        <TextBox Text="{Binding ReadTimeoutMs}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                        <TextBlock Text="写超时 (ms)" Classes="field-label"/>
+                        <TextBox Text="{Binding WriteTimeoutMs}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="5">
+                        <TextBlock Text="重试次数" Classes="field-label"/>
+                        <TextBox Text="{Binding Retries}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                        <TextBlock Text="重试间隔 (ms)" Classes="field-label"/>
+                        <TextBox Text="{Binding WaitToRetryMs}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="5" Spacing="5">
+                        <TextBlock Text="重连间隔 (ms)" Classes="field-label"/>
+                        <TextBox Text="{Binding ReconnectDelayMs}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="6" Grid.ColumnSpan="2" Text="超时/重连参数在启动连接时生效，运行中修改需重启会话"
+                               Classes="dim" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="14">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="数据类型" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding DataTypes}" SelectedItem="{Binding DataType}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="字节序" Classes="field-label"/>
+                        <ComboBox ItemsSource="{Binding ByteOrders}" SelectedItem="{Binding ByteOrder}" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                        <TextBlock Text="倍率 Scale" Classes="field-label"/>
+                        <TextBox Text="{Binding Scale}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Spacing="5">
+                        <TextBlock Text="偏移 Offset" Classes="field-label"/>
+                        <TextBox Text="{Binding Offset}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Spacing="5">
+                        <TextBlock Text="小数位" Classes="field-label"/>
+                        <TextBox Text="{Binding Decimals}"/>
+                    </StackPanel>
+                    <Border Grid.Column="5" Grid.ColumnSpan="3" Classes="subcard" Padding="10,4" VerticalAlignment="Bottom">
+                        <CheckBox Content="使用 1-based 参考地址（如 40001）" IsChecked="{Binding OneBasedAddress}"
+                                  Foreground="{DynamicResource TextPrimary}"/>
+                    </Border>
+                </Grid>
+                <TextBlock Text="{Binding AddressModeHint}" Classes="dim" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
 
@@ -177,21 +237,59 @@
                             </UniformGrid>
                         </StackPanel></Border>
 
+                        <Border Classes="subcard"><StackPanel Spacing="6">
+                            <TextBlock Text="自动轮询范围（四区独立）" Classes="h3"/>
+                            <Grid ColumnDefinitions="86,*,*" ColumnSpacing="6">
+                                <TextBlock Text="区" Classes="field-label"/>
+                                <TextBlock Grid.Column="1" Text="起始地址" Classes="field-label"/>
+                                <TextBlock Grid.Column="2" Text="数量" Classes="field-label"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="86,*,*" ColumnSpacing="6">
+                                <CheckBox Content="01 线圈" IsChecked="{Binding PollCoils}"/>
+                                <TextBox Grid.Column="1" Text="{Binding PollCoilStartAddress}"/>
+                                <TextBox Grid.Column="2" Text="{Binding PollCoilQuantity}"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="86,*,*" ColumnSpacing="6">
+                                <CheckBox Content="02 离散" IsChecked="{Binding PollDiscreteInputs}"/>
+                                <TextBox Grid.Column="1" Text="{Binding DiscreteStartAddress}"/>
+                                <TextBox Grid.Column="2" Text="{Binding DiscreteQuantity}"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="86,*,*" ColumnSpacing="6">
+                                <CheckBox Content="03 保持" IsChecked="{Binding PollHoldingRegisters}"/>
+                                <TextBox Grid.Column="1" Text="{Binding HoldingStartAddress}"/>
+                                <TextBox Grid.Column="2" Text="{Binding HoldingQuantity}"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="86,*,*" ColumnSpacing="6">
+                                <CheckBox Content="04 输入" IsChecked="{Binding PollInputRegisters}"/>
+                                <TextBox Grid.Column="1" Text="{Binding InputStartAddress}"/>
+                                <TextBox Grid.Column="2" Text="{Binding InputQuantity}"/>
+                            </Grid>
+                        </StackPanel></Border>
+
                         <Border Classes="subcard"><StackPanel Spacing="8">
-                            <TextBlock Text="写入 (05 / 06)" Classes="h3"/>
+                            <TextBlock Text="写入 (05 / 06 / 15 / 16)" Classes="h3"/>
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                 <StackPanel Spacing="5">
-                                    <TextBlock Text="地址" Classes="field-label"/>
+                                    <TextBlock Text="起始地址" Classes="field-label"/>
                                     <TextBox Text="{Binding WriteAddress}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Spacing="5">
-                                    <TextBlock Text="数值" Classes="field-label"/>
-                                    <TextBox Text="{Binding WriteValue}"/>
+                                    <TextBlock Text="原始寄存器值 (0~65535)" Classes="field-label" IsVisible="{Binding !IsTypedValueMode}"/>
+                                    <TextBox Text="{Binding WriteValue}" IsVisible="{Binding !IsTypedValueMode}"/>
+                                    <TextBlock Text="工程值（按类型/倍率编码）" Classes="field-label" IsVisible="{Binding IsTypedValueMode}"/>
+                                    <TextBox Text="{Binding WriteEngineeringText}" IsVisible="{Binding IsTypedValueMode}"/>
                                 </StackPanel>
                             </Grid>
                             <CheckBox Content="线圈合（未勾选为分）" IsChecked="{Binding WriteOn}"/>
                             <Button Content="05 写单线圈" Command="{Binding WriteCoilCommand}" HorizontalAlignment="Stretch"/>
-                            <Button Content="06 写单寄存器" Classes="accent" Command="{Binding WriteRegisterCommand}" HorizontalAlignment="Stretch"/>
+                            <Button Content="{Binding WriteRegisterButtonText}" Classes="accent"
+                                    Command="{Binding WriteRegisterCommand}" HorizontalAlignment="Stretch"/>
+                            <TextBlock Text="批量值（逗号分隔，按原始寄存器 0~65535 连续写入）" Classes="field-label"/>
+                            <TextBox Text="{Binding BulkWriteText}" FontFamily="Consolas"/>
+                            <UniformGrid Columns="2" Rows="1" Margin="0,2">
+                                <Button Content="15 写多线圈" Command="{Binding WriteBulkCoilsCommand}" Margin="0,0,4,0" HorizontalAlignment="Stretch"/>
+                                <Button Content="16 写多寄存器" Command="{Binding WriteBulkRegistersCommand}" Margin="4,0,0,0" HorizontalAlignment="Stretch"/>
+                            </UniformGrid>
                         </StackPanel></Border>
 
                         <TextBlock Text="提示：双击左侧点位可将地址填入命令目标" Classes="dim" TextWrapping="Wrap"/>

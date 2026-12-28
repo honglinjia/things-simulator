@@ -14,6 +14,7 @@ public sealed class ModbusTcpMasterSession : ModbusMasterSessionBase
     private FrameLoggingStream? _stream;
     private readonly SemaphoreSlim _connectLock = new(1, 1);
     private CancellationTokenSource? _reconnectCts;
+    private Task? _reconnectTask;
 
     public ModbusTcpMasterSession(SessionConfig config) : base(config) { }
 
@@ -21,20 +22,11 @@ public sealed class ModbusTcpMasterSession : ModbusMasterSessionBase
     {
         if (await ConnectOnceAsync())
         {
+            ApplyMasterOptions();
             SetState(LinkState.Online);
             Notify($"Modbus TCP 主站已连接 {Cfg.Host}:{Cfg.Port}（NModbus MBAP）");
             return;
         }
-
-        if (!Cfg.AutoReconnect)
-        {
-            SetState(LinkState.Fault);
-            return;
-        }
-
-        SetState(LinkState.Starting);
-        _reconnectCts = new CancellationTokenSource();
-        _ = ReconnectLoopAsync(_reconnectCts.Token);
     }
 
     private async Task<bool> ConnectOnceAsync()
@@ -44,7 +36,18 @@ public sealed class ModbusTcpMasterSession : ModbusMasterSessionBase
         {
             CloseClient();
             _client = new TcpClient { NoDelay = true };
-            await _client.ConnectAsync(Cfg.Host, Cfg.Port);
+            int connectTimeout = Math.Clamp(Cfg.ConnectTimeoutMs, 100, 60000);
+            using var timeoutCts = new CancellationTokenSource(connectTimeout);
+            try
+            {
+                await _client.ConnectAsync(Cfg.Host, Cfg.Port, timeoutCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                Notify($"Modbus TCP 连接超时（{connectTimeout} ms）");
+                CloseClient();
+                return false;
+            }
             var network = _client.GetStream();
             _stream = new FrameLoggingStream(network, tcp: true, Log, "MBAP 请求", "MBAP 应答", () => Drain(network));
             Master = NModbusHost.Factory.CreateIpMaster(_stream);
@@ -59,27 +62,48 @@ public sealed class ModbusTcpMasterSession : ModbusMasterSessionBase
         finally { _connectLock.Release(); }
     }
 
+    private void BeginReconnect()
+    {
+        if (!Cfg.AutoReconnect || !Running)
+        {
+            SetState(LinkState.Fault);
+            return;
+        }
+        if (_reconnectTask is { IsCompleted: false }) return;
+        _reconnectCts?.Cancel();
+        _reconnectCts?.Dispose();
+        _reconnectCts = new CancellationTokenSource();
+        _reconnectTask = ReconnectLoopAsync(_reconnectCts.Token);
+        SetState(LinkState.Starting);
+    }
+
     private async Task ReconnectLoopAsync(CancellationToken token)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(3000));
-        while (!token.IsCancellationRequested && Running && Master is null)
+        var delay = Math.Clamp(Cfg.ReconnectDelayMs, 200, 30000);
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(delay));
+        while (!token.IsCancellationRequested && Running)
         {
             try { await timer.WaitForNextTickAsync(token); } catch (OperationCanceledException) { break; }
-            if (Master is not null) break;
+            if (!Running || Master is not null) break;
             if (!await ConnectOnceAsync()) continue;
-            ApplyOptions();
+            ApplyMasterOptions();
             SetState(LinkState.Online);
             Notify($"Modbus TCP 已重连 {Cfg.Host}:{Cfg.Port}");
             break;
         }
     }
 
-    private void ApplyOptions()
+    protected override void OnTransportError(Exception ex)
     {
-        if (Master is null) return;
-        Master.Transport.Retries = 1;
-        Master.Transport.ReadTimeout = 3000;
-        Master.Transport.WriteTimeout = 3000;
+        if (!Cfg.AutoReconnect || !Running)
+        {
+            SetState(LinkState.Fault);
+            return;
+        }
+        Notify($"Modbus TCP 链路断开，准备重连：{ex.Message}");
+        CloseClient();
+        SetState(LinkState.Fault);
+        BeginReconnect();
     }
 
     private static void Drain(NetworkStream stream)
@@ -102,7 +126,9 @@ public sealed class ModbusTcpMasterSession : ModbusMasterSessionBase
     protected override void CloseTransport()
     {
         try { _reconnectCts?.Cancel(); } catch { /* ignore */ }
+        _reconnectCts?.Dispose();
         _reconnectCts = null;
+        _reconnectTask = null;
         CloseClient();
     }
 }

@@ -53,8 +53,9 @@ public class OrderTimeoutReconnectTests
         var first = await h.ConnectAsync();
         var obs1 = new LinkObserver(first);
         first.SendControl(Iec104Frame.StartDtAct);
-        await WaitHelper.AssertUntilAsync(() => first.IsActive, "首次连接应激活");
-        Assert.Equal(1, obs1.ActivatedCount);
+        await WaitHelper.AssertUntilAsync(() => first.IsActive && Volatile.Read(ref obs1.ActivatedCount) == 1,
+            "首次连接应激活并触发 Activated 事件");
+        Assert.Equal(1, Volatile.Read(ref obs1.ActivatedCount));
 
         first.Dispose();
         await WaitHelper.AssertUntilAsync(() => obs1.ClosedCount == 1, "应触发 Closed 事件");
@@ -63,8 +64,9 @@ public class OrderTimeoutReconnectTests
         var second = await h.ConnectAsync();
         using var obs2 = new LinkObserver(second);
         second.SendControl(Iec104Frame.StartDtAct);
-        await WaitHelper.AssertUntilAsync(() => second.IsActive && h.Server.ActiveCount == 1, "重连后应重新激活");
-        Assert.Equal(1, obs2.ActivatedCount);
+        await WaitHelper.AssertUntilAsync(() => second.IsActive && h.Server.ActiveCount == 1 &&
+            Volatile.Read(ref obs2.ActivatedCount) == 1, "重连后应重新激活");
+        Assert.Equal(1, Volatile.Read(ref obs2.ActivatedCount));
         second.Dispose();
     }
 

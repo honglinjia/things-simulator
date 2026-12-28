@@ -11,4 +11,8 @@ public interface IModbusMasterSession : IProtocolSession
     Task ReadInputRegistersAsync(int start, int quantity);
     Task WriteSingleCoilAsync(int address, bool on);
     Task WriteSingleRegisterAsync(int address, int value);
+    /// <summary>按当前数据类型/字节序/倍率偏移把工程值文本编码并写入保持寄存器。</summary>
+    Task WriteTypedValueAsync(int address, string engineeringText);
+    Task WriteMultipleCoilsAsync(int start, IReadOnlyList<bool> values);
+    Task WriteMultipleRegistersAsync(int start, IReadOnlyList<int> values);
 }

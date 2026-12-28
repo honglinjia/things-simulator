@@ -52,6 +52,7 @@ public abstract partial class SlaveViewModelBase : SessionTabViewModel
     }
 
     protected virtual int ResolveNewIoA() => NewIoA;
+    protected virtual PointKind ResolveNewKind() => NewKind;
 
     protected virtual void SyncNewIoAAfterAdd(int addedIoA)
     {
@@ -65,7 +66,7 @@ public abstract partial class SlaveViewModelBase : SessionTabViewModel
         try
         {
             int ioa = ResolveNewIoA();
-            Slave.AddPoint(ioa, NewName, NewValue, NewKind);
+            Slave.AddPoint(ioa, NewName, NewValue, ResolveNewKind());
             Report($"已添加点位 IOA={ioa}");
             SyncNewIoAAfterAdd(ioa);
         }

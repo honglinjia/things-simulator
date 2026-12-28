@@ -11,11 +11,14 @@ public sealed class ModbusRtuMasterSession : ModbusMasterSessionBase
 {
     private RtuLink? _link;
     private FrameLoggingStream? _stream;
+    private CancellationTokenSource? _reconnectCts;
+    private Task? _reconnectTask;
 
     public ModbusRtuMasterSession(SessionConfig config) : base(config) { }
 
     protected override async Task OpenTransportAsync()
     {
+        CloseTransport();
         _link = new RtuLink();
         try
         {
@@ -25,6 +28,7 @@ public sealed class ModbusRtuMasterSession : ModbusMasterSessionBase
                 {
                     SetState(LinkState.Fault);
                     Notify($"Modbus RTU 主站连接失败 {Cfg.Host}:{Cfg.Port}");
+                    CloseTransport();
                     return;
                 }
                 Notify($"Modbus RTU 主站(TCP 虚拟串口)已连接 {Cfg.Host}:{Cfg.Port}");
@@ -37,6 +41,7 @@ public sealed class ModbusRtuMasterSession : ModbusMasterSessionBase
 
             _stream = new FrameLoggingStream(_link.Stream, tcp: false, Log, "RTU 请求", "RTU 应答", _link.DiscardInput);
             Master = NModbusHost.Factory.CreateRtuMaster(_stream);
+            ApplyMasterOptions();
             SetState(LinkState.Online);
         }
         catch (Exception ex)
@@ -47,11 +52,51 @@ public sealed class ModbusRtuMasterSession : ModbusMasterSessionBase
         }
     }
 
+    protected override void OnTransportError(Exception ex)
+    {
+        if (!Cfg.AutoReconnect || !Running)
+        {
+            SetState(LinkState.Fault);
+            return;
+        }
+        Notify($"Modbus RTU 链路断开，准备重连：{ex.Message}");
+        CloseTransport();
+        SetState(LinkState.Fault);
+        if (_reconnectTask is { IsCompleted: false }) return;
+        _reconnectCts?.Cancel();
+        _reconnectCts?.Dispose();
+        _reconnectCts = new CancellationTokenSource();
+        _reconnectTask = ReconnectLoopAsync(_reconnectCts.Token);
+    }
+
+    private async Task ReconnectLoopAsync(CancellationToken token)
+    {
+        var delay = Math.Clamp(Cfg.ReconnectDelayMs, 200, 30000);
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(delay));
+        while (!token.IsCancellationRequested && Running)
+        {
+            try { await timer.WaitForNextTickAsync(token); } catch (OperationCanceledException) { break; }
+            if (!Running || Master is not null) break;
+            await OpenTransportAsync();
+            if (Master is null) continue;
+            SetState(LinkState.Online);
+            Notify("Modbus RTU 已重连");
+            break;
+        }
+    }
+
     protected override void CloseTransport()
     {
         try { _stream?.Dispose(); } catch { /* ignore */ }
         _stream = null;
         _link?.Dispose();
         _link = null;
+        if (!Running)
+        {
+            try { _reconnectCts?.Cancel(); } catch { /* ignore */ }
+            _reconnectCts?.Dispose();
+            _reconnectCts = null;
+            _reconnectTask = null;
+        }
     }
 }
